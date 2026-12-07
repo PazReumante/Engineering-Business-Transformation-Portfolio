@@ -2,7 +2,7 @@
 
 ## Overview
 
-Este proyecto corresponde al Trabajo de Fin de Grado desarrollado para la obtención del título de Ingeniera en Minas.
+Este proyecto corresponde al seminario de título de Ingeniería en Minas (Chile, 2018), realizado en coautoría y orientado a evaluar la factibilidad técnica y económica de una operación de pequeña minería de cobre.
 
 Se desarrolló sobre un caso real del sector minero, aplicando metodologías de ingeniería para analizar un problema operacional, evaluar alternativas y diseñar una solución técnicamente viable.
 
