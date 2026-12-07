@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository documents real engineering and business transformation projects developed throughout my academic and professional career.
+This repository documents engineering and business transformation work drawn from my academic and professional career. Case studies are being built progressively; the status of each one is shown in the table below.
 
 Rather than showcasing technologies in isolation, each project demonstrates how engineering thinking, structured problem-solving and data-driven decision-making can improve operational performance, standardize business processes and create measurable value.
 
@@ -10,7 +10,7 @@ The portfolio reflects the evolution of my professional journey:
 
 **Engineering → Operations → Data Analytics → Process Improvement → Automation → Applied Artificial Intelligence**
 
-Every case study has been professionally reconstructed using anonymized or synthetic data to protect confidential information while preserving the technical, operational and business value of the original work.
+Where original material is confidential or no longer available, the work is reconstructed with synthetic data and labelled as a reconstruction. Historical facts, reconstructions and new implementations are always kept distinct.
 
 ---
 
@@ -52,7 +52,7 @@ Business needs are.
 
 ## Core Principles
 
-Every project has been developed following these principles:
+Every project is developed following these principles:
 
 - Engineering before technology.
 - Business value before implementation.
@@ -104,14 +104,10 @@ Each case study documents:
 Engineering Business Transformation Portfolio
 │
 ├── 01 Engineering Degree Project
-├── 02 SCADA Operational Data Processing
-├── 03 Business Operations
-├── 04 Process Improvement
-├── 05 Automation Projects
-├── 06 Business Intelligence
-├── 07 Artificial Intelligence
-│
-└── Shared Resources
+├── 02 SCADA Operational Data Processing Toolkit
+├── 03 Real Estate Operations Optimisation
+├── 04 Business Process Automation
+└── 05 Applied AI for Business Operations
 ```
 
 ---
@@ -145,7 +141,7 @@ Engineering Business Transformation Portfolio
 - Data Cleaning
 - Data Standardisation
 
-### Automation and knewlegde
+### Automation and Tools
 
 - Microsoft Excel
 - VBA
@@ -176,13 +172,13 @@ Current areas of development:
 
 ## Confidentiality
 
-This portfolio has been developed under strict confidentiality standards.
+This portfolio follows strict confidentiality rules.
 
 To protect previous employers, clients and business partners:
 
-- All confidential information has been removed.
-- All datasets are synthetic or anonymised.
-- Business-sensitive documentation has been reconstructed.
+- Confidential information is never published.
+- Demo and example datasets are synthetic, generated from scratch, and labelled as such.
+- Business-sensitive documentation is reconstructed, not reproduced.
 - No proprietary operational information is disclosed.
 
 The purpose of this repository is to demonstrate engineering methodology, problem-solving capabilities and business impact while fully respecting confidentiality obligations.
@@ -208,6 +204,5 @@ Future areas of development include:
 
 ## Connect
 
-- LinkedIn
-- GitHub
-- Website
+- GitHub: [PazReumante](https://github.com/PazReumante)
+- Website: frompaz.com (in development)
