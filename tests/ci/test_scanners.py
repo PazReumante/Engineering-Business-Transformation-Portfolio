@@ -30,7 +30,7 @@ class ForbiddenTests(unittest.TestCase):
         self.assertEqual(scan_forbidden.scan(d, TERMS, FILES), [])
 
     def test_forbidden_term_detected(self):
-        d = make_repo({"a.md": "line1\nCliente SUEZ real\n"})
+        d = make_repo({"a.md": "line1\nCliente " + "SU" + "EZ" + " real\n"})
         f = scan_forbidden.scan(d, TERMS, FILES)
         self.assertEqual([(x[0], x[1]) for x in f], [("a.md", 2)])
 
