@@ -30,9 +30,21 @@ class ForbiddenTests(unittest.TestCase):
         self.assertEqual(scan_forbidden.scan(d, TERMS, FILES), [])
 
     def test_forbidden_term_detected(self):
-        d = make_repo({"a.md": "line1\nCliente " + "SU" + "EZ" + " real\n"})
+        d = make_repo({"a.md": "line1\nINTERNAL USE " + "ONLY\n"})
         f = scan_forbidden.scan(d, TERMS, FILES)
         self.assertEqual([(x[0], x[1]) for x in f], [("a.md", 2)])
+
+    def test_private_term_detected_and_not_echoed(self):
+        # Simulated private list: a fictitious name, never a real one.
+        env = {"FORBIDDEN_TERMS_PRIVATE": "# c\n\\bAcmeFicticia\\b\n"}
+        private = scan_forbidden.load_private_rules(env)
+        d = make_repo({"a.md": "ok\nsocio AcmeFicticia aqui\n"})
+        f = scan_forbidden.scan(d, TERMS + private, FILES, private=private)
+        self.assertEqual([(x[0], x[1]) for x in f], [("a.md", 2)])
+        self.assertNotIn("AcmeFicticia", repr(f))
+
+    def test_private_list_absent_is_empty(self):
+        self.assertEqual(scan_forbidden.load_private_rules({}), [])
 
     def test_forbidden_file_type_detected(self):
         d = make_repo({"data/model.xlsx": "x"})

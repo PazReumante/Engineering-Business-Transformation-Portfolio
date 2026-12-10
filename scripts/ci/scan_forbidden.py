@@ -4,6 +4,7 @@
 Exit 0 = clean, 1 = findings, 2 = usage/config error. Standard library only.
 Findings print file:line and the rule, never the matched secret/context body.
 """
+import os
 import re
 import subprocess
 import sys
@@ -22,13 +23,28 @@ def load_rules(path):
     return rules
 
 
+def load_private_rules(env=None):
+    """Private terms from the FORBIDDEN_TERMS_PRIVATE secret (newline-separated regexes).
+
+    The list is never stored in the repository. Absent/empty (e.g. PRs from forks) -> [].
+    """
+    env = os.environ if env is None else env
+    rules = []
+    for raw in env.get("FORBIDDEN_TERMS_PRIVATE", "").splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            rules.append(re.compile(line, re.IGNORECASE))
+    return rules
+
+
 def tracked_files(root):
     out = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True,
                          capture_output=True).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
-def scan(root, terms, files_rules, exclude=()):
+def scan(root, terms, files_rules, exclude=(), private=()):
+    private_set = set(private)
     findings = []
     for rel in tracked_files(root):
         if rel in exclude:
@@ -46,7 +62,7 @@ def scan(root, terms, files_rules, exclude=()):
         for n, line in enumerate(text.splitlines(), 1):
             for rule in terms:
                 if rule.search(line):
-                    findings.append((rel, n, f"forbidden term: /{rule.pattern}/"))
+                    findings.append((rel, n, "forbidden term: " + ("<private rule>" if rule in private_set else f"/{rule.pattern}/")))
     return findings
 
 
@@ -54,12 +70,16 @@ def main():
     try:
         terms = load_rules(CONFIG / "forbidden-terms.txt")
         files_rules = load_rules(CONFIG / "forbidden-files.txt")
+        private = load_private_rules()
     except (OSError, re.error) as exc:
         print(f"config error: {exc}", file=sys.stderr)
         return 2
+    if not private:
+        print("note: FORBIDDEN_TERMS_PRIVATE not set; private-term check skipped")
+    terms = terms + private
     # The rule files themselves legitimately contain the terms.
     exclude = {".github/forbidden-terms.txt", ".github/forbidden-files.txt"}
-    findings = scan(ROOT, terms, files_rules, exclude)
+    findings = scan(ROOT, terms, files_rules, exclude, private)
     for rel, n, msg in findings:
         print(f"{rel}:{n}: {msg}")
     print(f"forbidden-terms scan: {len(findings)} finding(s)")
