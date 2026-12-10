@@ -55,3 +55,13 @@ jobs:
           persist-credentials: false
       - name: Forbidden terms and file types
         run: python3 scripts/ci/scan_forbidden.py
+
+  structure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Repository structure (docs/conventions.md)
+        run: python3 scripts/ci/check_structure.py
