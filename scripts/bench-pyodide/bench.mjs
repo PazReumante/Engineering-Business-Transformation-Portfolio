@@ -1,5 +1,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path';
-import puppeteer from 'puppeteer-core';
+import { createRequire } from 'node:module';
+// puppeteer-core se resuelve desde el directorio de trabajo (donde se hizo npm i), no desde el repo.
+const puppeteer=(await import(createRequire(process.cwd()+'/').resolve('puppeteer-core'))).default;
 const ROOT=process.env.PYODIDE_DIR||process.argv[2];
 const PAGE=`<!doctype html><meta charset=utf-8><script src="/pyodide.js"></script><script>
 (async()=>{const t0=performance.now();const py=await loadPyodide({indexURL:'/'});const t1=performance.now();
