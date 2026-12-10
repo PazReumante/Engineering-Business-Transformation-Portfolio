@@ -69,4 +69,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Forbidden terms and file types
+        env:
+          FORBIDDEN_TERMS_PRIVATE: ${{ secrets.FORBIDDEN_TERMS_PRIVATE }}
         run: python3 scripts/ci/scan_forbidden.py
