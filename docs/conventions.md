@@ -1,10 +1,10 @@
 # Repository conventions and project template
 
-Status: proposed (P02-004, FRO-3). Owner: Software Architect. Reviewer: Repository Engineer. Approval: Paz.
+Status: proposed (P02-004). Changes arrive by pull request and are approved by the repository owner.
 
-This document sets the naming, structure and documentation rules for the five portfolio projects (DEG, SCADA, RE, BPA, AI), and explains how to use the project template in [`templates/project/`](../templates/project/README.md).
+This document sets the naming, structure and documentation rules for the five portfolio projects (DEG, SCADA, RE, BPA, AI), and explains how to use the project template in [`docs/templates/project/`](templates/project/README.md).
 
-**Source note:** the master document §13 was not available in the repository or the task when this was written. The template follows the "Repository Standards" section of the root [README](../README.md), the registry proposed in FRO-6 (`projects.yaml`, `docs/registry.md`) and the demo contract proposed in FRO-9 (`docs/demo-contract.md`). Neither is on `main` yet, so they are cited by name, not linked. It must be checked against §13 before approval (see [Open items](#open-items)).
+It follows the master specification: §5 (repository structure), §7 (twelve documentation sections per project) and §13 (internal structure of each project). The master specification is private and is not reproduced here.
 
 ## 1. Structure
 
@@ -12,101 +12,128 @@ This document sets the naming, structure and documentation rules for the five po
 
 ```text
 /
-├── README.md                 portfolio overview and official table of 5 projects
-├── projects.yaml             master registry (single source of truth; proposed in FRO-6)
-├── NN-project-slug/          one folder per project, created from templates/project/
-├── docs/                     cross-project documents (conventions, registry, demo contract)
-│   └── adr/                  architecture decision records
-├── templates/project/        project template (this document, §2)
-├── scripts/                  automation (CI checks, validators), grouped by purpose
+├── README.md                 navigation, official table of 5 projects, real links and status
+├── 01-engineering-degree-project/
+├── 02-…/ to 05-…/            one folder per project, named after its registry slug
+├── docs/                     cross-project architecture, methodology, registry, conventions
+│   ├── adr/                  architecture decision records
+│   └── templates/project/    project template (§2)
+├── assets/                   authorised cross-project material and diagrams (only when needed)
+├── scripts/                  CI checks and validators, grouped by purpose
 ├── tests/                    tests for scripts/, mirroring its subfolders
-└── .github/                  CI workflows and scanner rules
+├── .github/                  CI workflows and scanner rules
+├── .gitignore, SECURITY.md   repository hygiene and security policy
+└── LICENSE                   only for material the owner has the right to license
 ```
 
-No other top-level folders without an ADR or a reviewed PR that updates this section.
+The index always has exactly five projects. `scripts/` and `tests/` hold the repository's own CI tooling, which is shared and not part of any project. No other top-level folder is added without a reviewed PR that updates this section.
 
 ### 1.2 Project folder
 
-| Path | Required | Content |
+| Path | When | Content |
 |---|---|---|
-| `README.md` | Yes | Case summary: problem, decision, result, how to review, evidence labels |
-| `docs/business-context.md` | Yes | Organisation, stakeholders, why it mattered |
-| `docs/problem-statement.md` | Yes | Problem, constraints, out of scope |
-| `docs/solution-design.md` | Yes | Options, decision, assumptions |
-| `docs/implementation.md` | Yes | Steps, tools, how to reproduce |
-| `docs/business-impact.md` | Yes | Results with evidence and limits |
-| `docs/lessons-learned.md` | Yes | What worked, what to change, next steps |
-| `deliverables/executive-summary.md` | Yes | One-page summary |
-| `assets/README.md` | Yes | Index of figures and diagrams, with source and alt text |
-| `docs/<topic>.md` | Optional | Extra technical notes (for example `technical-analysis.md`) |
-| `data/README.md` | Only with data | Provenance, generator, seed and licence; "synthetic" label (demo contract DC-21) |
-| `references/README.md` | Only with references | Bibliography and standards cited |
-| `demo/` | Only with a demo | Demo code, with its own `README.md` (install, run, test) and tests (DC-20 to DC-23) |
+| `README.md` | Always | Case summary: problem, decision, result, individual contribution, evidence, demo status, links |
+| `docs/01-…` to `docs/12-…` | Always | The twelve documentation sections (§3.2) |
+| `assets/` | Only with figures | The project's own diagrams and screenshots, with an `assets/README.md` index giving source and alt text |
+| `src/` | Only with code | Project code |
+| `demo/` | Only with a demo | Demo code, or configuration and a link to the associated public repository |
+| `data/` | Only with data | Public or authorised synthetic examples only, with a `README.md` giving provenance, generator, seed and licence |
+| `tests/` | Only with code | Tests appropriate to the project; they run in CI |
+| `.env.example` | Only with configuration | Documented variables with placeholder values; never real secrets |
+| Dependency manifest | Only with code | The real file for the chosen stack (for example `requirements.txt` or `package.json` with its lockfile), with pinned versions |
 
-The required set maps one to one to the root README "Repository Standards": README, Business Context, Problem Statement, Solution Design, Implementation, Business Impact, Lessons Learned, Documentation (`docs/`), Deliverables and Assets.
+### 1.3 No empty folders, no filler
 
-### 1.3 No empty folders
-
-A folder exists only when it holds real content. Placeholder files (`.gitkeep`, `.keep`) do not count. Optional folders are created together with their first real file, never in advance. CI enforces this (§4).
+- A folder exists only when it holds real content. Placeholder files (`.gitkeep`, `.keep`) do not count. CI enforces this (§5).
+- Optional folders and files are created together with their first real content, never in advance.
+- No dummy files to look more mature: no empty test suites, no `src/` with a stub, no manifest without code.
+- A section that does not apply (for example `07-data-architecture.md` in a project without data) states that in one sentence and why. It is not padded.
+- Dataset terms are documented in `data/README.md`, separately from the code licence.
+- Code is not duplicated between projects or with an associated repository: link it instead.
 
 ## 2. Using the template
 
 1. Check the project's `slug` in `projects.yaml`.
-2. Copy `templates/project/` to `<slug>/` at the root.
-3. Replace every `{{...}}` placeholder and delete every `<!-- TEMPLATE: ... -->` comment. A file still containing `{{` is not ready for review.
-4. Set `repo_path` in `projects.yaml` to the slug (the registry validator then requires `<slug>/README.md`).
-5. Open a PR. The reviewer checks it against §3 and the common rules.
+2. Copy `docs/templates/project/` to `<slug>/` at the repository root. Leave out `assets/` until the project has its first figure.
+3. Replace every `{{...}}` placeholder and delete every `<!-- TEMPLATE: ... -->` comment. A file that still contains `{{` is not ready for review.
+4. Add `src/`, `demo/`, `data/`, `tests/`, `.env.example` and the manifest only when there is real content for them (§1.2).
+5. Set `repo_path` in `projects.yaml` to the slug.
+6. Open a PR. The reviewer checks it against §3 and §4.
 
 ## 3. Naming
 
+### 3.1 General rules
+
 | Item | Rule | Example |
 |---|---|---|
-| Project folder | `NN-kebab-case`, where `NN` is the registry `order` and the rest is the registry `slug` | `02-scada-operational-data-processing-toolkit` |
-| Markdown files | lowercase `kebab-case.md`, English, no numeric prefix | `business-impact.md` |
+| Project folder | `NN-kebab-case`, where `NN` is the registry `order` and the whole name is the registry `slug` | `02-scada-operational-data-processing-toolkit` |
+| Documentation sections | `docs/NN-kebab-case.md`, fixed numbers and names (§3.2) | `docs/10-business-impact.md` |
+| Other Markdown files | lowercase `kebab-case.md`, no number | `docs/technical-analysis.md` |
 | Index file of a folder | `README.md` (uppercase) | `assets/README.md` |
 | Assets | lowercase `kebab-case`, descriptive, open formats (`.svg`, `.png`, `.csv`) | `cash-flow-sensitivity.svg` |
 | Scripts | `snake_case.py`, grouped in `scripts/<purpose>/` | `scripts/ci/check_structure.py` |
 | Tests | `test_<module>.py` in `tests/<purpose>/` | `tests/ci/test_structure.py` |
 | ADRs | `docs/adr/ADR-NNN-kebab-title.md`, numbers never reused | `ADR-002-pyodide.md` |
-| Branches | `fro-<task number>/<short-kebab-description>` | `fro-3/project-template` |
-| Commits | Conventional Commits: `type(scope): summary`, with the task ID (P0x-NNN) in the body or summary | `docs(template): add project template (P02-004)` |
+| Branches | `<task-id>/<short-kebab-description>`, task ID in lowercase | `p02-004/project-template` |
+| Commits | Conventional Commits, `type(scope): summary`, with the task ID (for example P02-004) in the summary or body | `docs(template): add project template (P02-004)` |
 
-Office formats (`.xlsx`, `.xlsm`, `.docx`, `.pptx`, `.pdf`) are blocked by CI because private originals must never reach the repository. Exceptions need a decision recorded in an ADR and a change to `.github/forbidden-files.txt`.
+Office formats (`.xlsx`, `.xlsm`, `.docx`, `.pptx`, `.pdf`) are blocked by CI because private originals must never reach the repository. Any exception needs an ADR and a change to `.github/forbidden-files.txt`.
+
+### 3.2 The twelve documentation sections
+
+| File | Section |
+|---|---|
+| `docs/01-executive-summary.md` | Executive summary |
+| `docs/02-business-context.md` | Business context |
+| `docs/03-problem-statement.md` | Problem statement |
+| `docs/04-requirements.md` | Requirements |
+| `docs/05-methodology.md` | Methodology (including options, decision, assumptions and references) |
+| `docs/06-system-architecture.md` | System architecture |
+| `docs/07-data-architecture.md` | Data architecture |
+| `docs/08-implementation.md` | Implementation |
+| `docs/09-validation-and-testing.md` | Validation and testing |
+| `docs/10-business-impact.md` | Business impact |
+| `docs/11-live-demo.md` | Live demo, with explicit scope and limitations |
+| `docs/12-lessons-learned.md` | Lessons learned |
+
+Extra technical notes go in `docs/` without a number and are linked from the section they support.
 
 ## 4. Documentation rules
 
-- **One claim, one label.** Each document in `docs/` and `deliverables/` starts with an evidence label: historical (declared), inspected artefact, reconstruction, simulation or prototype. The README explains the labels.
-- **No invented facts.** No experience, authorship, metric or result without evidence. If something was not measured, say so in `business-impact.md`.
-- **Privacy.** No original company files, names, figures or personal data. Data is synthetic, generated from scratch, and labelled as synthetic wherever it appears.
-- **Links.** Relative links only inside the repository. Every document links to the previous and next document in the reading order of the README.
-- **Language.** File names and template headings are in English. Body text may be Spanish or English, but one language per document. Visitor-facing demo text is ES/EN (DC-19).
-- **Markdown.** Must pass `markdownlint-cli2` with the repository config. One H1 per file, matching the document's purpose.
-- **Status.** Project status lives only in `projects.yaml`. The README may repeat it but must match.
+- **One claim, one label.** Each section starts with an evidence label: historical (declared), inspected artefact, reconstruction, simulation or prototype. The project README explains the labels.
+- **No invented facts.** No experience, authorship, metric or result without evidence. If something was not measured, say so in `10-business-impact.md`.
+- **Privacy.** No original company files, names, figures or personal data. Data is synthetic and generated from scratch, or public, and is labelled as such wherever it appears.
+- **Project status and demo status are different.** Both come from `projects.yaml`. `11-live-demo.md` shows the real demo status in words and has no link until the demo is live.
+- **Links.** Use relative links inside the repository. Each section links to the previous and next section. Never link to a folder that does not exist.
+- **Language.** File names and template headings are in English. The body text of each document may be Spanish or English, but uses one language throughout. Visitor-facing demo text is ES/EN.
+- **Markdown.** Must pass `markdownlint-cli2` with the repository config. One H1 per file.
+- **No agent documentation.** Internal process material (agent instructions, task tracking, private specifications) is never published.
 
 ## 5. Verification
 
-CI job `structure` runs `python3 scripts/ci/check_structure.py`:
+The CI job `structure` runs `python3 scripts/ci/check_structure.py`:
 
 | Rule | Check |
 |---|---|
 | S1 | No tracked folder contains only placeholder files |
 | S2 | Every `NN-kebab-case` folder at the root has a `README.md` |
-| S3 | `templates/project/` contains every required file of §1.2 |
+| S3 | `docs/templates/project/` contains the README, the twelve sections of §3.2 and the assets index |
 
 Unit tests: `python3 -m unittest discover -s tests/ci`.
 
-Naming (§3) and documentation (§4) rules are checked by the PR reviewer. They are not automated yet, because the existing DEG folder predates them (see Open items) and a script would fail on it.
+The PR reviewer checks the naming rules (§3) and documentation rules (§4). They are not automated yet, because the existing DEG folder predates them and a script would fail on it (see Open items).
 
 ## Design decisions
 
-- **Template as a plain folder copy**, rather than a generator (cookiecutter or similar). There are only five projects and no new ones are allowed, so a generator would add a dependency for five uses.
-- **Mandatory files are few; optional folders appear only with content.** This keeps the "no empty folders" rule true by construction, instead of shipping `.gitkeep` files that CI would then reject.
-- **Structure check in CI with the standard library**, like the existing scanners. No new dependency.
-- **Naming not enforced by script yet.** Enforcing it now would block CI on DEG. A reviewer checks it until DEG is migrated; then the rule can move into `check_structure.py`.
-- **Consequences:** every new project starts with nine files to fill in. DEG does not follow §1.2 and §3 yet and needs its own migration task. Changes to this document go through a PR reviewed by the Software Architect and approved by Paz.
+- **Template location: `docs/templates/project/`** rather than a new top-level `templates/` folder. The §5 root layout has no templates folder, and `docs/` is the place for cross-project material.
+- **Plain folder copy** rather than a generator (cookiecutter or similar). There are exactly five projects and no new ones are allowed, so a generator would add a dependency for five uses.
+- **Only the parts that always apply are in the template** (README and the twelve sections), plus an `assets/README.md` index to copy when the first figure is added. `src/`, `demo/`, `data/`, `tests/`, `.env.example` and the manifest depend on each project's stack, so they are described here, not shipped as stubs. This keeps the "no empty folders, no filler" rule true by construction.
+- **Numbered section files** (`01-` to `12-`), so the reading order of the twelve sections is visible in any file listing and stays the same in every project.
+- **Structure check in CI using only the Python standard library**, like the existing scanners. No new dependency.
+- **Consequences:** every project starts with thirteen files to fill in (fourteen with figures). DEG does not follow these rules yet and needs its own migration task. Changes to this document go through a reviewed PR.
 
 ## Open items
 
-1. **Check against master §13.** The master document was not available to the author. Before approval, a reviewer with access must compare §13 with §1 and §2 here and record differences in the PR.
-2. **DEG migration (follow-up task, not in this PR).** `01-engineering-degree-project/` uses numbered `docs/NN_Title.md` files, has misspelled names (`references/standars.md`, `assets/worflow.md`), and has no `assets/README.md` or `docs/` files matching §1.2. Renaming affects links and needs its own PR.
-3. **`.xlsm` for SCADA.** The forbidden-files rule blocks `.xlsm`, which is a SCADA deliverable. This is already raised in FRO-11 and needs an ADR before SCADA starts.
+1. **DEG migration (separate PR).** `01-engineering-degree-project/` uses `docs/NN_Title.md` files whose numbers and titles do not match §3.2. It also has folders outside §1.2 (`deliverables/`, `references/`), misspelled file names (`references/standars.md`, `assets/worflow.md`) and no `assets/README.md`. Renaming breaks links, so it needs its own PR. The migration must not move folders only for appearance: each change must fix a mismatch with §1.2 or §3.
+2. **Root README "Repository Standards".** It still lists "Deliverables" and a six-part structure. It should point to this document. This belongs to the README owner's task.
+3. **`.xlsm` for SCADA.** The forbidden-files rule blocks `.xlsm`, which is a SCADA deliverable. This was raised in the Phase 02 QA review and needs an ADR before SCADA starts.

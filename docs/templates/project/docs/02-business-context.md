@@ -1,4 +1,4 @@
-# Business context
+# 02 Business context
 
 **Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
 
@@ -16,4 +16,4 @@
 
 {{The operational or business reason the work was needed. No figures unless they are synthetic or public.}}
 
-Next: [Problem statement](problem-statement.md).
+Previous: [Executive summary](01-executive-summary.md). Next: [Problem statement](03-problem-statement.md).

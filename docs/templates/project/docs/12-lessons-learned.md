@@ -1,4 +1,4 @@
-# Lessons learned
+# 12 Lessons learned
 
 ## What worked
 
@@ -12,4 +12,4 @@
 
 - {{Concrete next steps, including where automation or AI could help. Mark them as proposals.}}
 
-Previous: [Business impact](business-impact.md). Back to the [case summary](../README.md).
+Previous: [Live demo](11-live-demo.md). Back to the [case summary](../README.md).

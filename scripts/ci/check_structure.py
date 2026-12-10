@@ -16,17 +16,22 @@ from pathlib import PurePosixPath
 
 PLACEHOLDERS = {".gitkeep", ".keep", ".gitignore"}
 PROJECT_DIR = re.compile(r"^\d{2}-[a-z0-9]+(-[a-z0-9]+)*$")
-TEMPLATE_DIR = "templates/project"
+TEMPLATE_DIR = "docs/templates/project"
 TEMPLATE_FILES = (
     "README.md",
-    "docs/business-context.md",
-    "docs/problem-statement.md",
-    "docs/solution-design.md",
-    "docs/implementation.md",
-    "docs/business-impact.md",
-    "docs/lessons-learned.md",
-    "deliverables/executive-summary.md",
     "assets/README.md",
+    "docs/01-executive-summary.md",
+    "docs/02-business-context.md",
+    "docs/03-problem-statement.md",
+    "docs/04-requirements.md",
+    "docs/05-methodology.md",
+    "docs/06-system-architecture.md",
+    "docs/07-data-architecture.md",
+    "docs/08-implementation.md",
+    "docs/09-validation-and-testing.md",
+    "docs/10-business-impact.md",
+    "docs/11-live-demo.md",
+    "docs/12-lessons-learned.md",
 )
 
 

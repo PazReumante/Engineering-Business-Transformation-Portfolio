@@ -1,4 +1,4 @@
-# Problem statement
+# 03 Problem statement
 
 **Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
 
@@ -14,4 +14,4 @@
 
 - {{What the work did not try to solve.}}
 
-Previous: [Business context](business-context.md). Next: [Solution design](solution-design.md).
+Previous: [Business context](02-business-context.md). Next: [Requirements](04-requirements.md).

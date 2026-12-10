@@ -1,4 +1,4 @@
-# Business impact
+# 10 Business impact
 
 **Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
 
@@ -14,4 +14,4 @@
 
 {{Be explicit. If impact was never measured, say so.}}
 
-Previous: [Implementation](implementation.md). Next: [Lessons learned](lessons-learned.md).
+Previous: [Validation and testing](09-validation-and-testing.md). Next: [Live demo](11-live-demo.md).
