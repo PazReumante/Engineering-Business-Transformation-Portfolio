@@ -1,0 +1,4 @@
+# Exact repo-relative paths exempt from forbidden-files.txt (one per line, no globs).
+# Only ONE exception is approved (Paz, 2026-12-10): the reconstructed SCADA workbook
+# (100% synthetic data) inside the SCADA project's excel/ folder.
+02-scada-operational-data-processing-toolkit/excel/scada-reconstructed-workbook.xlsm
