@@ -1,0 +1,4 @@
+# Forbidden file extensions/paths (case-insensitive regex on the tracked path).
+# Private originals (thesis, Excel, PPT, CV) must never reach the public repo.
+\.(xlsx|xlsm|xls|pptx|ppt|docx|doc|pdf|pem|p12|pfx|key)$
+(^|/)\.env(\..*)?$
