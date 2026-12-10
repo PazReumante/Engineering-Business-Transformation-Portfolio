@@ -202,6 +202,18 @@ Future areas of development include:
 
 ---
 
+## License
+
+Licensing differs by material; the exact map is in [NOTICE.md](NOTICE.md).
+
+- **Own code** (scripts, tests, demos, configuration): [MIT](LICENSE), © Paz Reumante.
+- **Case-study texts, narrative documentation, figures and own datasets**: all rights reserved, © Paz Reumante ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)).
+- **Third-party material cited** (survey authors, thesis co-author, standards): not licensed here; rights remain with their authors.
+
+Security reports: see [SECURITY.md](SECURITY.md).
+
+---
+
 ## Connect
 
 - GitHub: [PazReumante](https://github.com/PazReumante)

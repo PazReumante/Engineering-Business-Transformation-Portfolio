@@ -1,0 +1,42 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Private originals (must never be committed; also blocked by CI)
+*.xlsx
+*.xlsm
+*.xls
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Local tooling and QA scratch
+.qa-*/
+*.log
+*.tmp
