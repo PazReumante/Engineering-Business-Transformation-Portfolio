@@ -57,6 +57,7 @@ cleaning code). `generate(..., inject=False)` returns a clean series.
 from scada_toolkit import generate
 df = generate(start="2026-03-14 12:00:00", hours=24, seed=42)
 ```
+
 Same arguments ⇒ identical output (checked by `tests/test_generator.py`, which
 also compares the committed CSV byte for byte).
 
