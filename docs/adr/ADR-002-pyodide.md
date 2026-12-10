@@ -28,7 +28,7 @@ Las demos son estáticas y se ejecutan en el navegador; Pyodide permitiría corr
   - 4G rápida: 9 Mbps bajada, 1,5 Mbps subida, 170 ms de latencia;
   - 4G lenta: 1,6 Mbps bajada, 0,75 Mbps subida, 150 ms de latencia.
 - Caché fría = contexto de navegador nuevo; caché caliente = segunda carga en el mismo contexto. n = 3 por perfil y condición; se informa la mediana.
-- Métrica «Python listo»: desde el inicio de `loadPyodide()` hasta que resuelve la promesa y un `runPython('sum(range(10))')` devuelve 45 (`pyodide.js` ya cargado: 6,2 KB transferidos, despreciable).
+- Métrica «Python listo»: desde el inicio de `loadPyodide()` hasta que resuelve la promesa y un `runPython('sum(range(10))')` termina sin error (`pyodide.js` ya cargado: 6,2 KB transferidos, despreciable).
 - Peso transferido: `encodedDataLength` de cada respuesta (bytes en el cable), con su `Content-Encoding`.
 - Datos brutos: `docs/adr/evidence/ADR-002-browser-measurement.json`. Script: `scripts/bench-pyodide/`.
 
