@@ -39,6 +39,59 @@ class ForbiddenTests(unittest.TestCase):
         self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES)), 1)
 
 
+SCADA_XLSM = "02-scada-operational-data-processing-toolkit/excel/scada-reconstructed-workbook.xlsm"
+ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
+
+
+class ExceptionTests(unittest.TestCase):
+    def test_exception_is_one_exact_path(self):
+        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM}))
+
+    def test_xlsm_in_allowed_path_passes(self):
+        d = make_repo({SCADA_XLSM: "x"})
+        self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED), [])
+
+    def test_xlsm_elsewhere_fails(self):
+        for other in ("other/book.xlsm", "02-scada-operational-data-processing-toolkit/book.xlsm",
+                      "02-scada-operational-data-processing-toolkit/excel/other.xlsm",
+                      "01-engineering-degree-project/excel/scada-reconstructed-workbook.xlsm"):
+            d = make_repo({other: "x"})
+            self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
+
+    def test_xlsx_in_allowed_folder_still_fails(self):
+        d = make_repo({"02-scada-operational-data-processing-toolkit/excel/x.xlsx": "x"})
+        self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1)
+
+
+class PrivateTermTests(unittest.TestCase):
+    SIM = "zzq-simulated-private-term"
+
+    def test_private_term_detected_without_echo(self):
+        d = make_repo({"a.md": "ok\nhello " + self.SIM.upper() + " there\n"})
+        priv = scan_forbidden.parse_private_terms("other\n" + self.SIM + "\n")
+        f = scan_forbidden.scan(d, TERMS, FILES, private_terms=priv)
+        self.assertEqual(f, [("a.md", 2, "término privado")])
+        self.assertNotIn(self.SIM, repr(f).lower())
+
+    def test_empty_or_missing_list_finds_nothing(self):
+        d = make_repo({"a.md": self.SIM + "\n"})
+        for raw in ("", None, "\n  \n"):
+            priv = scan_forbidden.parse_private_terms(raw)
+            self.assertEqual(priv, [])
+            self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, private_terms=priv), [])
+
+    def test_cli_warns_when_secret_missing_and_never_prints_term(self):
+        script = Path(scan_forbidden.__file__)
+        env = {k: v for k, v in __import__("os").environ.items() if k != "FORBIDDEN_TERMS_PRIVATE"}
+        r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, env=env)
+        self.assertIn("::warning", r.stdout)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        env["FORBIDDEN_TERMS_PRIVATE"] = self.SIM
+        r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, env=env)
+        self.assertNotIn("::warning", r.stdout)
+        self.assertNotIn(self.SIM, r.stdout + r.stderr)
+
+
 class SecretTests(unittest.TestCase):
     def test_secret_detected_and_not_echoed(self):
         fake = "AKIA" + "A" * 16  # synthetic, not a real key

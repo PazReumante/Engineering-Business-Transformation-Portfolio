@@ -36,6 +36,21 @@ jobs:
       - name: Scanner unit tests
         run: python -m unittest discover -s tests/ci -v
 
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Registry validator unit tests
+        run: python -m unittest discover -s tests/registry -v
+      - name: Validate projects.yaml
+        run: python scripts/registry/validate_projects.py
+
   secrets-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -54,4 +69,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Forbidden terms and file types
+        env:
+          FORBIDDEN_TERMS_PRIVATE: ${{ secrets.FORBIDDEN_TERMS_PRIVATE }}
         run: python3 scripts/ci/scan_forbidden.py
