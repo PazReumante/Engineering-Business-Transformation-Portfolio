@@ -1,71 +1,202 @@
 # Master registry of the portfolio projects (single source of truth).
 # Validated by scripts/registry/validate_projects.py (CI job "registry").
 #
-# Rules (see docs/registry.md):
+# Rules (see docs/registry.md, schema version 2):
 # - Exactly 5 projects: DEG, SCADA, RE, BPA, AI. No other main projects.
-# - Statuses are separate: content, demo and publication evolve independently.
-# - URLs stay null until the target really exists. repo_path must exist if set.
-# - Restricted YAML subset: no inline comments, no anchors, no flow style;
-#   strings with special characters must be double-quoted.
-schema_version: 1
+# - Four separate statuses: project, demo, publication and quality gate.
+# - title_en, industry, focus and project_status must match the official
+#   inventory embedded in the validator.
+# - Every field is present. Unknown or unverified values are explicit null
+#   (or [] for lists); nothing is filled in without evidence.
+# - URLs, commit_ref and release_version stay null until they really exist
+#   and have been checked. Paths must exist if set.
+# - Restricted YAML subset: no inline comments, no anchors, no flow style
+#   except the empty list []; strings with special characters, dates and
+#   versions must be double-quoted.
+schema_version: 2
 projects:
   - id: DEG
     order: 1
     slug: 01-engineering-degree-project
-    title: "Engineering Degree Project"
+    title_en: "Engineering Degree Project"
+    title_es: "Proyecto de Titulación de Ingeniería"
+    description_en: null
+    description_es: null
     industry: "Mining"
     focus: "Technical and Economic Feasibility"
-    content_status: in_progress
+    category: null
+    competencies: []
+    project_type: academic
+    project_status: in_progress
     demo_status: not_started
     publication_status: unpublished
+    quality_gate_status: not_started
+    test_status: not_started
+    context: null
+    problem: null
+    individual_contribution: null
+    stack_verified: []
+    methodology: null
+    data_sources: []
+    constraints: null
+    permissions: null
     repo_path: 01-engineering-degree-project
+    docs_path: 01-engineering-degree-project/docs
+    commit_ref: null
+    release_version: null
     case_url: null
     demo_url: null
+    results: []
+    results_evidence_path: null
+    limitations: []
+    submodules: []
+    review_date: "2026-12-10"
+    owner: "Portfolio owner"
   - id: SCADA
     order: 2
     slug: 02-scada-operational-data-processing-toolkit
-    title: "SCADA Operational Data Processing Toolkit"
+    title_en: "SCADA Operational Data Processing Toolkit"
+    title_es: "Kit de Procesamiento de Datos Operacionales SCADA"
+    description_en: null
+    description_es: null
     industry: "Water Treatment"
     focus: "Data Automation"
-    content_status: planned
+    category: null
+    competencies: []
+    project_type: null
+    project_status: planned
     demo_status: not_started
     publication_status: unpublished
+    quality_gate_status: not_started
+    test_status: not_started
+    context: null
+    problem: null
+    individual_contribution: null
+    stack_verified: []
+    methodology: null
+    data_sources: []
+    constraints: null
+    permissions: null
     repo_path: null
+    docs_path: null
+    commit_ref: null
+    release_version: null
     case_url: null
     demo_url: null
+    results: []
+    results_evidence_path: null
+    limitations: []
+    submodules: []
+    review_date: "2026-12-10"
+    owner: "Portfolio owner"
   - id: RE
     order: 3
     slug: 03-real-estate-operations-optimisation
-    title: "Real Estate Operations Optimisation"
+    title_en: "Real Estate Operations Optimisation"
+    title_es: "Optimización de Operaciones Inmobiliarias"
+    description_en: null
+    description_es: null
     industry: "Real Estate"
     focus: "Business Operations"
-    content_status: planned
+    category: null
+    competencies: []
+    project_type: null
+    project_status: planned
     demo_status: not_started
     publication_status: unpublished
+    quality_gate_status: not_started
+    test_status: not_started
+    context: null
+    problem: null
+    individual_contribution: null
+    stack_verified: []
+    methodology: null
+    data_sources: []
+    constraints: null
+    permissions: null
     repo_path: null
+    docs_path: null
+    commit_ref: null
+    release_version: null
     case_url: null
     demo_url: null
+    results: []
+    results_evidence_path: null
+    limitations: []
+    submodules: []
+    review_date: "2026-12-10"
+    owner: "Portfolio owner"
   - id: BPA
     order: 4
     slug: 04-business-process-automation
-    title: "Business Process Automation"
+    title_en: "Business Process Automation"
+    title_es: "Automatización de Procesos de Negocio"
+    description_en: null
+    description_es: null
     industry: "Multiple Industries"
     focus: "Process Improvement"
-    content_status: planned
+    category: null
+    competencies: []
+    project_type: null
+    project_status: planned
     demo_status: not_started
     publication_status: unpublished
+    quality_gate_status: not_started
+    test_status: not_started
+    context: null
+    problem: null
+    individual_contribution: null
+    stack_verified: []
+    methodology: null
+    data_sources: []
+    constraints: null
+    permissions: null
     repo_path: null
+    docs_path: null
+    commit_ref: null
+    release_version: null
     case_url: null
     demo_url: null
+    results: []
+    results_evidence_path: null
+    limitations: []
+    submodules: []
+    review_date: "2026-12-10"
+    owner: "Portfolio owner"
   - id: AI
     order: 5
     slug: 05-applied-ai-for-business-operations
-    title: "Applied AI for Business Operations"
+    title_en: "Applied AI for Business Operations"
+    title_es: "IA Aplicada a Operaciones de Negocio"
+    description_en: null
+    description_es: null
     industry: "Cross-Industry"
     focus: "Artificial Intelligence"
-    content_status: in_progress
+    category: null
+    competencies: []
+    project_type: null
+    project_status: ongoing
     demo_status: not_started
     publication_status: unpublished
+    quality_gate_status: not_started
+    test_status: not_started
+    context: null
+    problem: null
+    individual_contribution: null
+    stack_verified: []
+    methodology: null
+    data_sources: []
+    constraints: null
+    permissions: null
     repo_path: null
+    docs_path: null
+    commit_ref: null
+    release_version: null
     case_url: null
     demo_url: null
+    results: []
+    results_evidence_path: null
+    limitations: []
+    submodules: []
+    review_date: "2026-12-10"
+    owner: "Portfolio owner"
