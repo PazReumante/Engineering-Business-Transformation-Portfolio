@@ -1,6 +1,6 @@
 # Evidencia geológica y alcance de campo
 
-**Fuente técnica:** Parra, F. y Zúñiga, A. (2018), levantamiento geológico del caso. Secciones 3.4 y 3.6 según los encabezados del informe. La interpretación siguiente resume el antecedente con atribución.
+**Fuente técnica:** Levantamiento geológico de terceros (2018) del caso; la atribución completa se conserva solo en un registro privado. Secciones 3.4 y 3.6 según los encabezados del informe. La interpretación siguiente resume el antecedente con atribución.
 
 | Observación documentada | Uso en el estudio | Límite |
 | --- | --- | --- |

@@ -2,8 +2,8 @@
 # '#' starts a comment. Scanned in all tracked text files by scripts/ci/scan_forbidden.py.
 # Source of rules: privacy rules of the portfolio (no private originals, no client names,
 # anonymised FIN-RISK-01, 100% synthetic demo data). DRAFT list: Board (Paz) must confirm.
-\bSUEZ\b
-\bClikalia\b
+# Names of employers, clients and third parties are NOT listed here (a public list would reveal them).
+# They live in the private secret FORBIDDEN_TERMS_PRIVATE (same format), read by the scanner from the environment.
 \bFIN-RISK-01[-_ ]?(original|raw|real)\b
 \bCONFIDENCIAL\b
 \bINTERNAL USE ONLY\b

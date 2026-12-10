@@ -1,0 +1,186 @@
+{
+ "browser": "Edg/158.0.4370.61",
+ "node": "v24.22.3",
+ "os": "darwin arm64",
+ "N": 3,
+ "sin_throttling": {
+  "cold_ready_ms": [
+   1464,
+   1359,
+   1351
+  ],
+  "cold_median_ms": 1359,
+  "warm_ready_ms": [
+   579,
+   590,
+   574
+  ],
+  "warm_median_ms": 579,
+  "cold_transferred_bytes": [
+   5767011,
+   5766868,
+   5766868
+  ],
+  "warm_transferred_bytes": [
+   0,
+   0,
+   0
+  ],
+  "heap_MB": 17,
+  "wasmMem_MB": 21,
+  "cold_files": [
+   {
+    "url": "pyodide.js",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 6213
+   },
+   {
+    "url": "python_stdlib.zip",
+    "enc": "none",
+    "fromCache": false,
+    "wire": 2360948
+   },
+   {
+    "url": "pyodide.asm.wasm",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 3137836
+   },
+   {
+    "url": "pyodide-lock.json",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 26057
+   },
+   {
+    "url": "favicon.ico",
+    "enc": "none",
+    "fromCache": false,
+    "wire": 143
+   },
+   {
+    "url": "pyodide.asm.js",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 235814
+   }
+  ]
+ },
+ "4G_rapida_9Mbps_170ms": {
+  "cold_ready_ms": [
+   5861,
+   5828,
+   5873
+  ],
+  "cold_median_ms": 5861,
+  "warm_ready_ms": [
+   603,
+   607,
+   600
+  ],
+  "warm_median_ms": 603,
+  "cold_transferred_bytes": [
+   5766868,
+   5766868,
+   5766868
+  ],
+  "warm_transferred_bytes": [
+   0,
+   0,
+   0
+  ],
+  "heap_MB": 17,
+  "wasmMem_MB": 21,
+  "cold_files": [
+   {
+    "url": "pyodide.js",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 6213
+   },
+   {
+    "url": "python_stdlib.zip",
+    "enc": "none",
+    "fromCache": false,
+    "wire": 2360948
+   },
+   {
+    "url": "pyodide.asm.wasm",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 3137836
+   },
+   {
+    "url": "pyodide-lock.json",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 26057
+   },
+   {
+    "url": "pyodide.asm.js",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 235814
+   }
+  ]
+ },
+ "4G_lenta_1.6Mbps_150ms": {
+  "cold_ready_ms": [
+   29521,
+   29532,
+   29519
+  ],
+  "cold_median_ms": 29521,
+  "warm_ready_ms": [
+   582,
+   594,
+   580
+  ],
+  "warm_median_ms": 582,
+  "cold_transferred_bytes": [
+   5766868,
+   5766868,
+   5766868
+  ],
+  "warm_transferred_bytes": [
+   0,
+   0,
+   0
+  ],
+  "heap_MB": 18,
+  "wasmMem_MB": 21,
+  "cold_files": [
+   {
+    "url": "pyodide.js",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 6213
+   },
+   {
+    "url": "python_stdlib.zip",
+    "enc": "none",
+    "fromCache": false,
+    "wire": 2360948
+   },
+   {
+    "url": "pyodide.asm.wasm",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 3137836
+   },
+   {
+    "url": "pyodide-lock.json",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 26057
+   },
+   {
+    "url": "pyodide.asm.js",
+    "enc": "gzip",
+    "fromCache": false,
+    "wire": 235814
+   }
+  ]
+ }
+}
