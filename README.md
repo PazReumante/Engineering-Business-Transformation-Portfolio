@@ -124,6 +124,13 @@ Engineering Business Transformation Portfolio
 
 ---
 
+## Documentation
+
+- [Developer guide](docs/developer-guide/README.md) ([Español](docs/developer-guide/README.es.md)): setup, local CI checks, branch and pull request rules, the project registry and how to add content.
+- [User manual](docs/user-manual/README.md) ([Español](docs/user-manual/README.es.md)): one section per project with the honest status of its demo (none is published yet).
+
+---
+
 ## Technical Areas
 
 ### Engineering

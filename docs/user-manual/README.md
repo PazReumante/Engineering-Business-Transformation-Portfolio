@@ -1,0 +1,63 @@
+# User manual
+
+Spanish version: [README.es.md](README.es.md).
+
+This manual is for people who want to explore the portfolio: read a case study, run a demo and check the evidence behind it. It has one section per project. **No demo is published yet.** Each section states the real status of its project and demo, and says what you will be able to do once the demo exists. The usage sections are completed as each demo is released; until then they say so instead of describing features that do not exist.
+
+The status values below come from [`projects.yaml`](../../projects.yaml), the single source of truth (reviewed 2026-12-10). If this manual and `projects.yaml` ever disagree, `projects.yaml` is right.
+
+## Status at a glance
+
+| Project | Project status | Demo status | Published case | Quality gate |
+|---|---|---|---|---|
+| [DEG: Engineering Degree Project](#deg-engineering-degree-project) | in progress | not started | no | not started |
+| [SCADA: Operational Data Processing Toolkit](#scada-operational-data-processing-toolkit) | planned | not started | no | not started |
+| [RE: Real Estate Operations Optimisation](#re-real-estate-operations-optimisation) | planned | not started | no | not started |
+| [BPA: Business Process Automation](#bpa-business-process-automation) | planned | not started | no | not started |
+| [AI: Applied AI for Business Operations](#ai-applied-ai-for-business-operations) | ongoing | not started | no | not started |
+
+## How to read the portfolio
+
+- Each project folder has a `README.md` with its case summary and links to its documents.
+- Every claim is labelled as **historical (declared)**, **inspected artefact**, **reconstruction**, **simulation** or **prototype**. A simulation or prototype makes no claim about a real system.
+- All data in the repository is synthetic, generated from scratch, and labelled as such. Private originals are never published.
+- A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a synthetic sample.
+
+## DEG: Engineering Degree Project
+
+- **Status:** project in progress. Demo not started. Case not published.
+- **What exists today:** a case summary written in Spanish about a 2018 academic feasibility study, with an executive summary, a technical note, a workflow description, field-evidence notes and a worked cash-flow example that uses fictitious data. Start at [the project README](../../01-engineering-degree-project/README.md).
+- **What you will be able to do once the demo exists:** not yet defined: the repository defines no demo scope for this project. The result of the study is an academic projection; the documentation does not confirm that the proposal was carried out.
+- **Usage instructions:** to be written when a demo exists.
+
+## SCADA: Operational Data Processing Toolkit
+
+- **Status:** project planned. Demo not started. Case not published.
+- **What exists today:** a generator of synthetic reverse-osmosis plant data, a 24-hour sample dataset, a data dictionary and a test suite. See [the project README](../../02-scada-operational-data-processing-toolkit/README.md). These are developer artefacts: there is nothing to open or click yet.
+- **What you will be able to do once the demo exists:** not yet defined: the repository defines no demo scope for this project.
+- **Usage instructions:** to be written when a demo exists. To run the existing tests, see the [developer guide](../developer-guide/README.md#project-tests-not-run-by-ci).
+
+## RE: Real Estate Operations Optimisation
+
+- **Status:** project planned. Demo not started. Case not published.
+- **What exists today:** an AS-IS / TO-BE analysis of a simulated property-appraisal request process and an executable state machine with tests on synthetic fixtures. The AS-IS part is an anonymised summary of an inspected internal procedure; the TO-BE part and the code are a prototype. No results are claimed. See [the project README](../../03-real-estate-operations-optimisation/README.md).
+- **What you will be able to do once the demo exists:** not yet defined. No demo is live.
+- **Usage instructions:** to be written when a demo exists.
+
+## BPA: Business Process Automation
+
+- **Status:** project planned. Demo not started. Case not published.
+- **What exists today:** a KPI dictionary for seven fictitious service contracts. It is a simulation: the figures are examples computed from synthetic parameters, nothing was measured on real data. See [the project README](../../04-business-process-automation/README.md).
+- **What you will be able to do once the demo exists:** not yet defined. The dictionary is meant to let every figure of a later demo be recomputed by hand.
+- **Usage instructions:** to be written when a demo exists.
+
+## AI: Applied AI for Business Operations
+
+- **Status:** project ongoing. Demo not started. Case not published.
+- **What exists today:** one document of academic evidence about a 2024 group project (draft, pending quality review). The business case, code, tests and demo are not written yet. See [the project README](../../05-applied-ai-for-business-operations/README.md).
+- **What you will be able to do once the demo exists:** not yet defined. The planned business case is a prototype on synthetic data, compared with a baseline and reviewed by a person.
+- **Usage instructions:** to be written when a demo exists.
+
+## Out of scope for the current stage
+
+The portfolio has exactly these five projects. There is no personal-website integration, chatbot or career-matching feature at this stage, and this manual does not describe any.
