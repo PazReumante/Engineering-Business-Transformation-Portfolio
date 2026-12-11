@@ -7,7 +7,7 @@ Simulated case on automating operational reporting and billing for service contr
 **Nature of the work:** simulation. See [Evidence labels](#evidence-labels).  
 **Project status:** planned  
 **Demo:** not started. No demo is live.  
-**Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md)
+**Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md)
 
 ## Problem and constraints
 
@@ -19,11 +19,12 @@ So far, one decision is documented: ratio KPIs are aggregated as the sum of nume
 
 ## Result and validation
 
-No results are claimed. The KPI dictionary uses synthetic parameters and example figures only. Nothing has been measured, tested or run against real data, and no QA verdict exists yet.
+No results are claimed. The KPI dictionary and the BPA-02 code use synthetic data only. BPA-02 has 21 automated tests (reconciliation, idempotence, KPI against fixtures: `python3 -m unittest discover -s tests`, run from this folder); nothing has been run against real data, and no QA verdict exists yet.
 
 ## Documentation
 
 1. [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) (BPA-01)
+2. [ETL, migration and KPI calculation](docs/etl-migration.md) (BPA-02, [ES](docs/etl-migracion.es.md))
 2. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulation; not a proven incident.
 
 The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not yet written and are not linked here.
