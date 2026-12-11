@@ -34,3 +34,11 @@ Behaviour:
 - If the secret does not exist or is empty, the job shows a visible warning
   (`::warning`) and does not fail, so PRs are not blocked until the secret is created.
 - Secrets are not passed to workflows from forks, so fork PRs also see the warning.
+
+## Docs impact check (`docs-impact`)
+
+On pull requests, `scripts/ci/check_docs_impact.py` fails if a project folder changes files under
+`src/`, `data/` or `demo/` without any `.md` change in that project or in `docs/`. The PR body can
+waive it by writing `Documentación: no aplica` followed by a reason (the template comment does not
+count). Tests: `python3 -m unittest tests/ci/test_docs_impact.py`. PR template:
+`.github/pull_request_template.md`.
