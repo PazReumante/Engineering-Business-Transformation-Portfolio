@@ -35,8 +35,49 @@ jobs:
           python-version: "3.12"
       - name: Scanner unit tests
         run: python -m unittest discover -s tests/ci -v
-      - name: BPA ETL/migration/KPI tests
-        run: python -m unittest discover -s 04-business-process-automation/tests -v
+
+  projects-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 01-engineering-degree-project
+          - 02-scada-operational-data-processing-toolkit
+          - 03-real-estate-operations-optimisation
+          - 04-business-process-automation
+          - 05-applied-ai-for-business-operations
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ${{ matrix.project }}/requirements.txt
+      - name: Install pinned dependencies
+        working-directory: ${{ matrix.project }}
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          else
+            python -m pip install pytest==8.4.2
+          fi
+      - name: Project tests
+        working-directory: ${{ matrix.project }}
+        run: python -m pytest -q tests
+
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Internal Markdown links and anchors
+        run: python3 scripts/ci/check_links.py
 
   registry:
     runs-on: ubuntu-latest

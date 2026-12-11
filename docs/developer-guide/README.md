@@ -39,7 +39,7 @@ CI (`.github/workflows/ci.yml`) has six jobs. Run all of them before opening a p
 
 | CI job | Command | Expected result |
 |---|---|---|
-| `tests` | `python3 -m unittest discover -s tests/ci` | `Ran 18 tests` ... `OK` |
+| `tests` | `python3 -m unittest discover -s tests/ci` | `Ran 37 tests` ... `OK` |
 | `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 40 tests` ... `OK` |
 | `registry` (validation) | `python3 scripts/registry/validate_projects.py` | `projects.yaml: OK (5 projects)`, exit 0 |
 | `secrets-scan` | `python3 scripts/ci/scan_secrets.py` | `secret scan: 0 finding(s)`, exit 0 |
@@ -47,6 +47,8 @@ CI (`.github/workflows/ci.yml`) has six jobs. Run all of them before opening a p
 | `forbidden-terms` | `python3 scripts/ci/scan_forbidden.py` | `forbidden-terms scan: 0 finding(s)`, exit 0 |
 | `structure` | `python3 scripts/ci/check_structure.py` | `structure: OK`, exit 0 |
 | `lint` | `npx --yes markdownlint-cli2@0.17.2` | `Summary: 0 error(s)` |
+| `links` | `python3 scripts/ci/check_links.py` | `link check: 0 finding(s)`, exit 0. Internal links and anchors only; external links are not checked |
+| `projects-tests` | `python -m pytest -q tests`, run inside each project folder | all tests pass in each of the five projects (install `requirements.txt` first where the project has one) |
 
 Notes:
 
