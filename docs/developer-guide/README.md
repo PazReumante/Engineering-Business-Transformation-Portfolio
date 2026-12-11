@@ -43,6 +43,7 @@ CI (`.github/workflows/ci.yml`) has six jobs. Run all of them before opening a p
 | `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 40 tests` ... `OK` |
 | `registry` (validation) | `python3 scripts/registry/validate_projects.py` | `projects.yaml: OK (5 projects)`, exit 0 |
 | `secrets-scan` | `python3 scripts/ci/scan_secrets.py` | `secret scan: 0 finding(s)`, exit 0 |
+| `secrets-scan` (history) | `python3 scripts/ci/scan_secrets.py --history` | `secret history scan (--all): N commit(s), 0 finding(s)`, exit 0. Needs full history: in a shallow clone run `git fetch --unshallow` first |
 | `forbidden-terms` | `python3 scripts/ci/scan_forbidden.py` | `forbidden-terms scan: 0 finding(s)`, exit 0 |
 | `structure` | `python3 scripts/ci/check_structure.py` | `structure: OK`, exit 0 |
 | `lint` | `npx --yes markdownlint-cli2@0.17.2` | `Summary: 0 error(s)` |
@@ -50,7 +51,7 @@ CI (`.github/workflows/ci.yml`) has six jobs. Run all of them before opening a p
 Notes:
 
 - `scan_forbidden.py` prints a warning that `FORBIDDEN_TERMS_PRIVATE` is not set. That is expected locally: the private term list is a CI secret ([.github/CI-README.md](../../.github/CI-README.md)). Locally only the public list is checked, so a green local run does not prove the private list passes.
-- The scanners and the structure check read `git ls-files`, so they only see files that are tracked. Run `git add` on new files before running them.
+- The scanners and the structure check read `git ls-files`, so they only see files that are tracked. Run `git add` on new files before running them. The exception is `scan_secrets.py --history`, which reads committed history: uncommitted changes are not in it.
 - A non-zero exit code means findings. Each finding is printed with its rule ID.
 
 ### Project tests (not run by CI)
