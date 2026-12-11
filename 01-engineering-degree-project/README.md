@@ -27,3 +27,27 @@ Empieza por el [resumen ejecutivo](deliverables/executive-summary.md) y revisa l
 El [levantamiento geológico documentado](docs/field-evidence.md) explica qué observaciones respaldaron el enfoque subterráneo y dónde terminaba la evidencia. El [ejemplo reproducible de flujo de caja](data/cash-flow-example.md) muestra cuánto puede cambiar la conclusión si cae el flujo esperado. Usa datos ficticios.
 
 La principal lección fue tratar la continuidad de la veta y el rendimiento económico como supuestos que requieren comprobaciones distintas. El mapeo permite acotar el diseño conceptual. Una proyección de caja permite evaluar el escenario antes de comprometer inversión.
+
+## Motor de factibilidad (DEG-03)
+
+Implementación en Python de las fórmulas de [docs/method.md](docs/method.md) (costos unitarios en CLP/t y VAN). Usa solo parámetros sintéticos de referencia y la biblioteca estándar; no incluye datos privados. Los costos de referencia salen de los parámetros publicados y se verifican contra las tolerancias de la sección 4 del método (total ≈ 8.488 CLP/t).
+
+English: `src/deg_feasibility/model.py` implements the unit-cost and NPV formulas from `docs/method.md` with Decimal arithmetic, input validation (types, finiteness, ranges, units) and a one-variable sensitivity helper. Reference inputs are synthetic.
+
+```bash
+cd 01-engineering-degree-project
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest tests -v
+PYTHONPATH=src python -c "from deg_feasibility import *; print(unit_costs()['total'])"
+```
+
+API:
+
+- `unit_costs(params=None) -> dict`: perforación, tronadura, carguío, transporte y total (`Decimal`, CLP/t). Sin argumento usa `REFERENCE_PARAMS`.
+- `npv(cashflows, rate) -> Decimal`: `CF₀` en t = 0; `rate` como fracción (0,10 = 10 %).
+- `sensitivity(params, var, values) -> list`: recalcula el total variando un parámetro; devuelve `value`, `total` y `delta_vs_base`.
+
+Entradas inválidas (faltantes, desconocidas, no numéricas, no finitas, booleanos o fuera de rango) lanzan `ValidationError`.
+
+Límites: el motor no reproduce el flujo de caja real (cuadros pendientes, ver método §3 y §5) ni sustituye una evaluación económica; las discrepancias D1–D8 de la fuente se mantienen sin corregir.
