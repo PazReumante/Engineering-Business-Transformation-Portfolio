@@ -7,7 +7,7 @@
 
 - **Proyecto:** BPA (Business Process Automation)
 - **Fase / tarea:** Fase 03 · FRO-22
-- **Versión:** 0.2 (corrección tras dictamen QA FAIL del PR #18; pendiente de nueva QA)
+- **Versión:** 0.3 (corrección tras dictámenes QA sobre PR #18 y rama v3; pendiente de nueva QA)
 - **Estado de evidencia:** simulación (no es histórico declarado, ni artefacto inspeccionado)
 
 ## 1. Propósito y alcance
@@ -60,7 +60,7 @@ Contrato de configuración del demo. Todos los valores son ficticios.
 | Tolerancia de ventana de OT | KPI-04 | ± 2 días corridos | KPI-04 `N/A` / `CONFIG_FALTANTE` |
 | Plazo de entrega del informe | KPI-06 | Hasta las 23:59:59 del 5.º día laborable del mes siguiente | KPI-06 `N/A` / `CONFIG_FALTANTE` |
 | Calendario laborable | KPI-06, KPI-08 | Lunes a viernes, sin festivos (lista de festivos sintética vacía) | KPI-06 y KPI-08 `N/A` / `CONFIG_FALTANTE` |
-| Rango de control de calidad | KPI-09 | Índice sintético adimensional: [40, 60] en C-01, C-02, C-06; [30, 70] en C-04, C-07; no aplica en C-03 y C-05 | Muestras sin rango no entran; sin rango en todo el contrato, KPI-09 `N/A` |
+| Rango de control de calidad | KPI-09 | Índice sintético adimensional: [40, 60] en C-01, C-02, C-06; [30, 70] en C-04, C-07; no aplica en C-03 y C-05 | C-03 y C-05: KPI-09 no aplicable por diseño (`N/A`, estado `NO_APLICA`, no es defecto). En contratos aplicables, falta de rango en cualquier muestra o parte del contrato = configuración ausente: el KPI del contrato es `N/A` / `CONFIG_FALTANTE` (no se calcula con las muestras restantes). Casos: C-01 con rango en todas las muestras → se calcula; C-01 con rango ausente en parte o en todas las muestras → `N/A` / `CONFIG_FALTANTE`. |
 
 ## 4. Reglas de agregación (ponderación de ratios)
 
@@ -100,7 +100,7 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 | Periodo | Mes calendario, por fecha de cierre del ticket |
 | Fuente | Registro de tickets de operación (S1) |
 | Ponderación | Por número de tickets cerrados (denominador) |
-| Excepción | Población única: se excluyen solo los tickets «cancelado» y duplicados. Los tickets con pausa por causa del cliente **permanecen** en numerador y denominador y su tiempo pausado se resta del tiempo de resolución (tiempo neto). Caso: objetivo 8 h, ticket abierto 10 h con 3 h pausadas por el cliente → neto 7 h ≤ 8 h, cumple. Caso: ticket cancelado → fuera de ambos. |
+| Excepción | Población única: se excluyen solo los tickets «cancelado» y duplicados. Los tickets con pausa por causa del cliente siguen siendo elegibles: entran siempre al denominador y solo entran al numerador si su tiempo neto (tiempo abierto − tiempo pausado) ≤ objetivo SLA. Caso: objetivo 8 h, abierto 10 h con 3 h pausadas → neto 7 h, cumple (numerador y denominador). Caso: abierto 13 h con 3 h pausadas → neto 10 h > 8 h, solo denominador. Caso: ticket cancelado → fuera de ambos. |
 
 ### KPI-02 — Disponibilidad de planta
 
@@ -302,4 +302,4 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 | D1 · KPI-06 con peso contractual | Ponderación por denominador y ejemplo 1/7 frente a 20 % | Toda ficha de ratio debe declarar `Σ num / Σ den`; revisar que ninguna ficha contradiga la sección 4 |
 | D2 · Población ambigua en KPI-01 y KPI-06 | Población única y casos con resultado esperado | Cada regla de excepción lleva un caso con resultado esperado y comprueba numerador ≤ denominador |
 | D3 · KPI-C sin tratar exclusiones y estados | Pesos efectivos, renormalización, `N/A` y `PROVISIONAL` con ejemplos | Todo índice compuesto define denominador efectivo, ausencia total y propagación de estados |
-| D4 · Parámetros sin declarar | Sección 3.1 y regla `CONFIG_FALTANTE` | Cada parámetro citado en una ficha debe aparecer en la sección 3.1 |
+| D4 · Parámetros sin declarar | Sección 3.1 y regla `CONFIG_FALTANTE`; v0.3 unifica KPI-09 (`NO_APLICA` frente a `CONFIG_FALTANTE`) y aclara numerador de KPI-01 | Cada parámetro citado en una ficha debe aparecer en la sección 3.1 |
