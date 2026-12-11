@@ -1,0 +1,18 @@
+# 06 System architecture
+
+**Evidence label:** reconstruction (of the study's logic) and prototype (planned engine).
+
+There was no software system in the original study. The "architecture" is the chain of technical decisions:
+
+1. Characterise the deposit (survey and geotechnical observations).
+2. Select the extraction approach (geometry, selectivity, rock mass).
+3. Plan operations (production scope, equipment assumptions).
+4. Compute unit costs per operation: drilling, blasting, loading and hauling, transport.
+5. Evaluate cash flow (revenue by grade tier, variable and fixed costs, tax, discount rate).
+6. Add environmental assessment and closure.
+
+**Planned DEG-03 engine (prototype, not started):** a calculation module that implements steps 4 and 5 with synthetic inputs, following the formulas and tolerance table in [method](method.md). No design is committed here until the work starts.
+
+Previous: [Methodology](05-methodology.md). Next: [Data architecture](07-data-architecture.md).
+
+Español: [06-arquitectura-del-sistema.md](es/06-arquitectura-del-sistema.md)
