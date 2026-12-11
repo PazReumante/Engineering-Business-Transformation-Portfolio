@@ -9,11 +9,11 @@ kept as complementary evidence.
 **Nature of the work:** historical (declared) for the academic evidence; the business case will be a prototype with synthetic data. See [Evidence labels](#evidence-labels).  
 **Project status:** ongoing (same value as in `projects.yaml`).  
 **Demo:** not started.  
-**Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft, pending QA).
+**Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft, pending QA); [Model card](docs/model-card.md) ([ES](docs/model-card.es.md)) and [Data card](docs/data-card.md) ([ES](docs/data-card.es.md)) for the synthetic prioritisation case.
 
 ## Status
 
-This folder is under construction. Only the academic evidence (AI-01) exists so far. The
+This folder is under construction. The academic evidence (AI-01) and the synthetic dataset, baseline, model and evaluation (AI-02) exist so far. Run `PYTHONPATH=src python -m ai_ops.evaluate` and `python -m pytest tests` from this folder (standard library only; Python 3.9+). On synthetic data the transparent baseline is used because the model does not beat it. The
 business case, the twelve documentation sections, the code, the tests and the demo will be
 added in later pull requests, and this README will link to them when they exist.
 
