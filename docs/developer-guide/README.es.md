@@ -39,7 +39,7 @@ El CI (`.github/workflows/ci.yml`) tiene seis jobs. Ejecútalos todos antes de a
 
 | Job del CI | Comando | Resultado esperado |
 |---|---|---|
-| `tests` | `python3 -m unittest discover -s tests/ci` | `Ran 18 tests` ... `OK` |
+| `tests` | `python3 -m unittest discover -s tests/ci` | `Ran 37 tests` ... `OK` |
 | `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 40 tests` ... `OK` |
 | `registry` (validación) | `python3 scripts/registry/validate_projects.py` | `projects.yaml: OK (5 projects)`, código 0 |
 | `secrets-scan` | `python3 scripts/ci/scan_secrets.py` | `secret scan: 0 finding(s)`, código 0 |
@@ -47,6 +47,8 @@ El CI (`.github/workflows/ci.yml`) tiene seis jobs. Ejecútalos todos antes de a
 | `forbidden-terms` | `python3 scripts/ci/scan_forbidden.py` | `forbidden-terms scan: 0 finding(s)`, código 0 |
 | `structure` | `python3 scripts/ci/check_structure.py` | `structure: OK`, código 0 |
 | `lint` | `npx --yes markdownlint-cli2@0.17.2` | `Summary: 0 error(s)` |
+| `links` | `python3 scripts/ci/check_links.py` | `link check: 0 finding(s)`, código 0. Solo enlaces internos y anclas; los enlaces externos no se comprueban |
+| `projects-tests` | `python -m pytest -q tests`, dentro de la carpeta de cada proyecto | todos los tests pasan en los cinco proyectos (instala antes `requirements.txt` donde el proyecto lo tenga) |
 
 Notas:
 
