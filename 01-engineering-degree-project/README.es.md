@@ -4,7 +4,7 @@ Seminario de título de Ingeniería en Minas realizado en Chile en 2018. El equi
 
 **Rol:** coautora del seminario de título.  
 **Enfoque oficial:** Factibilidad Técnica y Económica. **Estado del proyecto:** En curso. **Demo:** no iniciada; no hay ninguna demo en vivo.
-**Naturaleza:** histórico (declarado); el motor DEG-03 es un prototipo planificado.
+**Naturaleza:** histórico (declarado); el motor DEG-03 es un prototipo con datos sintéticos.
 **Versión en inglés:** [README](README.md).  
 **Evidencia principal:** [Nota técnica pública](docs/technical-analysis.md).
 
@@ -33,6 +33,19 @@ La principal lección fue tratar la continuidad de la veta y el rendimiento econ
 ## Documentación
 
 Las doce secciones están en [docs/es/](docs/es/01-resumen-ejecutivo.md): 1 [Resumen ejecutivo](docs/es/01-resumen-ejecutivo.md), 2 [Contexto de negocio](docs/es/02-contexto-de-negocio.md), 3 [Planteamiento del problema](docs/es/03-planteamiento-del-problema.md), 4 [Requisitos](docs/es/04-requisitos.md), 5 [Metodología](docs/es/05-metodologia.md), 6 [Arquitectura del sistema](docs/es/06-arquitectura-del-sistema.md), 7 [Arquitectura de datos](docs/es/07-arquitectura-de-datos.md), 8 [Implementación](docs/es/08-implementacion.md), 9 [Validación y pruebas](docs/es/09-validacion-y-pruebas.md), 10 [Impacto de negocio](docs/es/10-impacto-de-negocio.md), 11 [Demo en vivo](docs/es/11-demo-en-vivo.md), 12 [Lecciones aprendidas](docs/es/12-lecciones-aprendidas.md). El [método y las fórmulas](docs/method.md) (DEG-01) complementan la sección 5.
+
+## Código y datos
+
+`src/deg_feasibility/model.py` implementa las fórmulas de costos unitarios y VAN de [docs/method.md](docs/method.md) con aritmética `Decimal`, validación de entradas (tipos, valores finitos, rangos y unidades) y una función de sensibilidad de una variable. Usa solo parámetros sintéticos de referencia; no incluye datos privados. Los costos de referencia se verifican contra las tolerancias de la sección 4 del método (total ≈ 8.488 CLP/t). Las pruebas están en [tests/](tests/).
+
+```bash
+cd 01-engineering-degree-project
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest tests -v
+```
+
+Límites: el motor no reproduce el flujo de caja original (cuadros pendientes, ver método §3 y §5) ni sustituye una evaluación económica; las discrepancias D1–D8 de la fuente se mantienen tal como se registraron.
 
 ## Etiquetas de evidencia
 
