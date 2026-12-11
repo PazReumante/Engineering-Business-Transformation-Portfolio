@@ -4,13 +4,13 @@
 
 This repository documents engineering and business transformation work drawn from my academic and professional career. Case studies are being built progressively; the status of each one is shown in the table below.
 
-Rather than showcasing technologies in isolation, each project demonstrates how engineering thinking, structured problem-solving and data-driven decision-making can improve operational performance, standardize business processes and create measurable value.
+Rather than showcasing technologies in isolation, the goal of each project is to show how engineering thinking, structured problem-solving and data-driven decision-making can improve operational performance and standardise business processes. No measured business result is claimed anywhere in this repository today; see [What exists today](#what-exists-today).
 
-The portfolio reflects the evolution of my professional journey:
+The portfolio is meant to reflect the evolution of my professional journey (declared by the author, not evidenced by this repository):
 
 **Engineering → Operations → Data Analytics → Process Improvement → Automation → Applied Artificial Intelligence**
 
-Where original material is confidential or no longer available, the work is reconstructed with synthetic data and labelled as a reconstruction. Historical facts, reconstructions and new implementations are always kept distinct.
+Where original material is confidential or no longer available, the work is reconstructed with synthetic data and labelled as a reconstruction. Historical facts, reconstructions, prototypes and pending work are kept distinct (see the evidence table below).
 
 ---
 
@@ -18,15 +18,15 @@ Where original material is confidential or no longer available, the work is reco
 
 Engineering is more than a technical discipline—it is a structured way of understanding complex systems and improving how they operate.
 
-Throughout my career, I have consistently focused on identifying operational bottlenecks, analysing business processes, designing scalable solutions and implementing improvements that enhance efficiency, standardisation and decision-making.
+My career focus, as declared by the author, is on identifying operational bottlenecks, analysing business processes and improving efficiency, standardisation and decision-making. This statement is not itself evidence; individual claims are evidenced, or marked pending, in the table below.
 
-Today, my professional goal is to integrate Engineering, Business Operations, Data Analytics and Artificial Intelligence to build intelligent operational systems that generate measurable business value.
+My professional goal is to integrate Engineering, Business Operations, Data Analytics and Artificial Intelligence to build intelligent operational systems that generate measurable business value. This is a goal, not an achieved result.
 
 ---
 
 ## Engineering Approach
 
-Every project in this portfolio follows the same engineering methodology.
+This is the engineering methodology the projects aim to follow. It is a working method, not a claim that every step has been completed for every project.
 
 ```text
 Understand
@@ -52,7 +52,7 @@ Business needs are.
 
 ## Core Principles
 
-Every project is developed following these principles:
+These are the principles the projects are developed against:
 
 - Engineering before technology.
 - Business value before implementation.
@@ -69,7 +69,7 @@ Every project is developed following these principles:
 
 ## Repository Standards
 
-Every project follows the same documentation framework to ensure consistency, reproducibility and professional quality.
+The target for every project is the same documentation framework, to ensure consistency and reproducibility. It is a requirement, not the current state: the twelve standard sections are defined in [conventions](docs/conventions.md) and only some projects have them (see [What exists today](#what-exists-today)).
 
 ```text
 Project
@@ -86,7 +86,7 @@ Project
 └── Assets
 ```
 
-Each case study documents:
+Each case study is required to document:
 
 - Business context
 - Operational challenge
@@ -96,9 +96,13 @@ Each case study documents:
 - Engineering knowledge acquired
 - Future improvement opportunities using Artificial Intelligence
 
+Each project is also required to offer a live demo with explicit scope and limitations ([demo contract](docs/demo-contract.md)). No demo is live today.
+
 ---
 
 ## Portfolio Structure
+
+Folders of the five official projects (the index always keeps exactly five entries):
 
 ```text
 Engineering Business Transformation Portfolio
@@ -124,14 +128,37 @@ Engineering Business Transformation Portfolio
 
 ---
 
+## What exists today
+
+Verified against the repository tree on 2026-12-11. Status labels: **historical (declared)**, **reconstruction**, **prototype**, **pending**. The official project status above is the declared baseline and is not evidence of code, tests or deployments.
+
+| Statement | Evidence | State |
+|---|---|---|
+| DEG: degree seminar (Chile, 2018) documented with the twelve sections in EN and ES | [README](01-engineering-degree-project/README.md), [docs](01-engineering-degree-project/docs/), [ES](01-engineering-degree-project/docs/es/) | historical (declared) + reconstruction; drafts, pending QA |
+| DEG: unit-cost method and reference case re-derived | [Method](01-engineering-degree-project/docs/method.md) | reconstruction |
+| DEG: feasibility engine (DEG-03) | none in `main` | pending |
+| SCADA: synthetic plant data, generator and tests | [folder](02-scada-operational-data-processing-toolkit/), [data dictionary](02-scada-operational-data-processing-toolkit/docs/data-dictionary.md), [temporal contract](02-scada-operational-data-processing-toolkit/docs/temporal-contract.md) | prototype (synthetic data) |
+| SCADA: case study with twelve sections | none | pending |
+| RE: AS-IS/TO-BE and state machine on synthetic data | [README](03-real-estate-operations-optimisation/README.md), [AS-IS/TO-BE](03-real-estate-operations-optimisation/docs/as-is-to-be.md) | prototype (AS-IS from an inspected internal procedure, anonymised) |
+| BPA: KPI dictionary for seven fictitious contracts; anonymous recovery case | [KPI dictionary](04-business-process-automation/docs/kpi-dictionary.md), [recovery case](04-business-process-automation/docs/service-recovery-case.md) | simulation / prototype |
+| AI: academic group project evidence (2024) | [Academic evidence](05-applied-ai-for-business-operations/docs/academic-evidence.md) | historical (declared); draft, pending QA |
+| AI: business case, code and tests | none | pending |
+| A live demo for each project | none; every `demo_status` is not started in [projects.yaml](projects.yaml) | pending |
+| Implementation documentation and business impact for every case | only where linked above; remaining sections are not written | pending |
+| Measured business results | none claimed | pending |
+
+---
+
 ## Documentation
 
 - [Developer guide](docs/developer-guide/README.md) ([Español](docs/developer-guide/README.es.md)): setup, local CI checks, branch and pull request rules, the project registry and how to add content.
-- [User manual](docs/user-manual/README.md) ([Español](docs/user-manual/README.es.md)): one section per project with the honest status of its demo (none is published yet).
+- [User manual](docs/user-manual/README.md) ([Español](docs/user-manual/README.es.md)): one section per project with the honest status of its demo (none is published yet). Also see the [registry](docs/registry.md), [conventions](docs/conventions.md) and [demo contract](docs/demo-contract.md).
 
 ---
 
 ## Technical Areas
+
+The lists below are areas of interest and experience as declared by the author. They are not a statement that each is evidenced in this repository; see [What exists today](#what-exists-today).
 
 ### Engineering
 
@@ -196,9 +223,9 @@ The purpose of this repository is to demonstrate engineering methodology, proble
 
 This is a living portfolio.
 
-New case studies, technical implementations and AI-driven solutions will be continuously incorporated as my professional experience evolves.
+New case studies and implementations are planned and will be added through reviewed pull requests; none is promised for a given date.
 
-Future areas of development include:
+Possible future areas of development include:
 
 - Artificial Intelligence
 - Intelligent Automation
