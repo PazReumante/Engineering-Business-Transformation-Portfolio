@@ -25,7 +25,7 @@ No results are claimed. The KPI dictionary and the BPA-02 code use synthetic dat
 
 1. [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) (BPA-01)
 2. [ETL, migration and KPI calculation](docs/etl-migration.md) (BPA-02, [ES](docs/etl-migracion.es.md))
-2. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulation; not a proven incident.
+3. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulation; not a proven incident.
 
 The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not yet written and are not linked here.
 
