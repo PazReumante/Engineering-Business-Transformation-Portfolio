@@ -24,6 +24,7 @@ No results are claimed. The KPI dictionary uses synthetic parameters and example
 ## Documentation
 
 1. [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) (BPA-01)
+2. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulation; not a proven incident.
 
 The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not yet written and are not linked here.
 
