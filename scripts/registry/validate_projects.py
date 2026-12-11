@@ -211,8 +211,14 @@ def _is_str(v):
     return isinstance(v, str) and v.strip() != ""
 
 
+def _in(v, allowed):
+    """Type check before membership: lists ('[]') and other unhashable or
+    non-string values are schema errors, never exceptions (D-16-01)."""
+    return isinstance(v, str) and v in allowed
+
+
 def validate_project(p, root):
-    pid = p.get("id", "?")
+    pid = p.get("id") if _is_str(p.get("id")) else "?"
     errs = []
 
     def err(msg):
@@ -235,10 +241,10 @@ def validate_project(p, root):
                        or not all(_is_str(i) for i in p[k])):
             err(f"'{k}' must be a list of non-empty strings ('[]' if none)")
     for k, allowed in ENUMS.items():
-        if k in p and p[k] not in allowed:
+        if k in p and not _in(p[k], allowed):
             err(f"{k} must be one of {sorted(allowed)}")
     for k, allowed in NULLABLE_ENUMS.items():
-        if p.get(k) is not None and p[k] not in allowed:
+        if p.get(k) is not None and not _in(p[k], allowed):
             err(f"{k} must be null or one of {sorted(allowed)}")
     for k in NULLABLE_URL:
         v = p.get(k)
@@ -255,7 +261,7 @@ def validate_project(p, root):
         err("review_date must be a quoted 'YYYY-MM-DD' date")
 
     # Official inventory.
-    official = OFFICIAL_BY_ID.get(pid)
+    official = OFFICIAL_BY_ID.get(pid) if pid != "?" else None
     if official:
         for k in OFFICIAL_CHECKED:
             if k in p and p[k] != official[k]:
@@ -287,7 +293,10 @@ def validate_project(p, root):
     # Paths stay null until they exist, always inside the project folder.
     repo_path = p.get("repo_path")
     if repo_path is not None:
-        if repo_path != slug:
+        if not isinstance(repo_path, str):
+            err("repo_path must be null or a relative path")
+            repo_path = None
+        elif repo_path != slug:
             err("repo_path must equal slug when set")
         elif not (root / repo_path / "README.md").is_file():
             err(f"repo_path '{repo_path}' has no README.md (keep null until "

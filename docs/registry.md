@@ -60,7 +60,7 @@ Tests are in `tests/registry/test_validate_projects.py`. `test_absence_of_each_f
 | `description_en`, `description_es`, `category`, `context`, `problem`, `individual_contribution`, `methodology`, `constraints`, `permissions` | string or null |
 | `competencies`, `stack_verified`, `data_sources`, `results`, `limitations`, `submodules` | list of strings (`[]` if none) |
 | `project_type` | enum or null |
-| `project_status`, `demo_status`, `publication_status`, `quality_gate_status`, `test_status` | enum |
+| `project_status`, `demo_status`, `publication_status`, `quality_gate_status`, `test_status` | enum (string; `[]` or other types are schema errors) |
 | `repo_path`, `docs_path`, `results_evidence_path` | relative path or null |
 | `commit_ref` | hex SHA or null |
 | `release_version` | `"vX.Y.Z"` or null |
@@ -76,6 +76,14 @@ The validator uses only the Python standard library (like the rest of CI), so it
 - Top-level `key: value` pairs; `projects` is a list of mappings (2-space list indent, 4-space field indent). A field is a scalar, `[]`, or a block list of scalars (6-space `- item`).
 - Scalars: `null`, integers, plain words (`A-Z a-z 0-9 space _ . / : -`) or double-quoted strings without escapes.
 - Not allowed: inline comments, tabs, flow style other than `[]`, anchors, multi-line strings, duplicate keys, nested lists, and unquoted `yes/no/true/false/on/off`, dates or decimals (other readers would convert them).
+
+## Type robustness (prevention measure for defect D-16-01)
+
+Any value the parser accepts (`null`, integer, string, `[]` or a list) may appear in any field. The validator must report it as a schema error and exit with code 1, never raise an exception. Rules:
+
+- Check the type before any set or dictionary lookup (`_in()` for enums; `id` and `repo_path` are type-checked before use).
+- `TypeRobustnessTests` puts every parser value type into every field, checks `[]` in each of the six enum fields, and runs the CLI to confirm there is no traceback.
+- A new field or rule is not accepted until it passes `TypeRobustnessTests` unchanged.
 
 ## Changing the schema
 
