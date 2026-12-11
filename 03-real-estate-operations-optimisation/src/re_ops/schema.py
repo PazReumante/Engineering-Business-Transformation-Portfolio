@@ -24,7 +24,7 @@ from dataclasses import dataclass, fields
 from enum import Enum
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
-from .states import ALLOWED_TRANSITIONS, Appraisal, ClosureEvidence, InvalidTransition, State, Urgency, WorkStatus
+from .states import Appraisal, ClosureEvidence, InvalidTransition, State, Urgency, WorkStatus
 
 ID_PREFIX = "SYN-"
 _STATE_ORDER = tuple(State)
