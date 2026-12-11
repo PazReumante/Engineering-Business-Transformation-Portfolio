@@ -74,16 +74,12 @@ The target for every project is the same documentation framework, to ensure cons
 ```text
 Project
 │
-├── README
-├── Business Context
-├── Problem Statement
-├── Solution Design
-├── Implementation
-├── Business Impact
-├── Lessons Learned
-├── Documentation
-├── Deliverables
-└── Assets
+├── README (EN) and README.es.md (ES)
+├── docs/01-executive-summary … docs/12-lessons-learned
+├── src/        code, when the project has code
+├── tests/      automated tests
+├── data/       synthetic or public data only
+└── demo        (published under docs/demos/ when it exists)
 ```
 
 Each case study is required to document:
@@ -121,10 +117,10 @@ Engineering Business Transformation Portfolio
 | Project | Industry | Primary Focus | Status |
 |----------|----------|---------------|--------|
 | [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress |
-| SCADA Operational Data Processing Toolkit | Water Treatment | Data Automation | Planned |
-| Real Estate Operations Optimisation | Real Estate | Business Operations | Planned |
-| Business Process Automation | Multiple Industries | Process Improvement | Planned |
-| Applied AI for Business Operations | Cross-Industry | Artificial Intelligence | Ongoing |
+| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | Planned |
+| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | Planned |
+| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | Planned |
+| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing |
 
 ---
 
@@ -136,13 +132,17 @@ Verified against the repository tree on 2026-12-11. Status labels: **historical 
 |---|---|---|
 | DEG: degree seminar (Chile, 2018) documented with the twelve sections in EN and ES | [README](01-engineering-degree-project/README.md), [docs](01-engineering-degree-project/docs/), [ES](01-engineering-degree-project/docs/es/) | historical (declared) + reconstruction; drafts, pending QA |
 | DEG: unit-cost method and reference case re-derived | [Method](01-engineering-degree-project/docs/method.md) | reconstruction |
-| DEG: feasibility engine (DEG-03) | none in `main` | pending |
+| DEG: feasibility engine (DEG-03): unit costs, NPV and sensitivity with tests | [Code and data](01-engineering-degree-project/README.md#code-and-data) | prototype (synthetic inputs); pending QA |
 | SCADA: synthetic plant data, generator and tests | [folder](02-scada-operational-data-processing-toolkit/), [data dictionary](02-scada-operational-data-processing-toolkit/docs/data-dictionary.md), [temporal contract](02-scada-operational-data-processing-toolkit/docs/temporal-contract.md) | prototype (synthetic data) |
+| SCADA: exact-mode time filter in Python, CSV export and benchmark | [Filter](02-scada-operational-data-processing-toolkit/docs/filter.md), [benchmark](02-scada-operational-data-processing-toolkit/docs/benchmark.md) | reconstruction (synthetic data); pending QA |
+| SCADA: Excel/VBA filter rebuilt from scratch | [VBA modules and build steps](02-scada-operational-data-processing-toolkit/docs/excel-filter.md) | reconstruction; the `.xlsm` workbook is not built or verified in Excel yet |
 | SCADA: case study with twelve sections | none | pending |
-| RE: AS-IS/TO-BE and state machine on synthetic data | [README](03-real-estate-operations-optimisation/README.md), [AS-IS/TO-BE](03-real-estate-operations-optimisation/docs/as-is-to-be.md) | prototype (AS-IS from an inspected internal procedure, anonymised) |
-| BPA: KPI dictionary for seven fictitious contracts; anonymous recovery case | [KPI dictionary](04-business-process-automation/docs/kpi-dictionary.md), [recovery case](04-business-process-automation/docs/service-recovery-case.md) | simulation / prototype |
+| RE: AS-IS/TO-BE, state machine, 16-entity data model and seeded synthetic dataset | [README](03-real-estate-operations-optimisation/README.md), [AS-IS/TO-BE](03-real-estate-operations-optimisation/docs/as-is-to-be.md), [data model](03-real-estate-operations-optimisation/docs/data-model.md) | prototype (AS-IS from an inspected internal procedure, anonymised) |
+| RE: financial control and reconciliation | none | pending |
+| BPA: KPI dictionary for seven fictitious contracts, ETL, migration and KPI code with tests; anonymous recovery case | [KPI dictionary](04-business-process-automation/docs/kpi-dictionary.md), [ETL and migration](04-business-process-automation/docs/etl-migration.md), [recovery case](04-business-process-automation/docs/service-recovery-case.md) | simulation / prototype |
 | AI: academic group project evidence (2024) | [Academic evidence](05-applied-ai-for-business-operations/docs/academic-evidence.md) | historical (declared); draft, pending QA |
-| AI: business case, code and tests | none | pending |
+| AI: business case (exception prioritisation): synthetic dataset, rule baseline, model and evaluation | [Model card](05-applied-ai-for-business-operations/docs/model-card.md), [data card](05-applied-ai-for-business-operations/docs/data-card.md) | prototype (synthetic data); pending QA |
+| Case studies with twelve sections for SCADA, RE, BPA and AI | none | pending |
 | A live demo for each project | none; every `demo_status` is not started in [projects.yaml](projects.yaml) | pending |
 | Implementation documentation and business impact for every case | only where linked above; remaining sections are not written | pending |
 | Measured business results | none claimed | pending |
