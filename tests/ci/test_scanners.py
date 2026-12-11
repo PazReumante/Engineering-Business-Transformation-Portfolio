@@ -105,5 +105,42 @@ class SecretTests(unittest.TestCase):
         self.assertEqual(scan_secrets.scan(d), [])
 
 
+def commit(d, msg):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                    "commit", "-q", "-m", msg], cwd=d, check=True)
+
+
+class SecretHistoryTests(unittest.TestCase):
+    FAKE = "AKIA" + "B" * 16  # synthetic, not a real key
+
+    def test_deleted_secret_found_in_history_not_in_tree(self):
+        d = make_repo({"a.txt": f"key={self.FAKE}\n"})
+        commit(d, "add")
+        (d / "a.txt").write_text("clean\n", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=d, check=True)
+        commit(d, "remove")
+        self.assertEqual(scan_secrets.scan(d), [])
+        f, n = scan_secrets.scan_history(d)
+        self.assertEqual(n, 2)
+        self.assertEqual([(x[1], x[2]) for x in f], [("a.txt", "AWS access key id")])
+        self.assertNotIn(self.FAKE, repr(f))
+
+    def test_secret_on_other_branch_found_with_all(self):
+        d = make_repo({"a.txt": "clean\n"})
+        commit(d, "base")
+        subprocess.run(["git", "checkout", "-q", "-b", "side"], cwd=d, check=True)
+        (d / "b.txt").write_text(f"{self.FAKE}\n", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=d, check=True)
+        commit(d, "side")
+        subprocess.run(["git", "checkout", "-q", "-"], cwd=d, check=True)
+        self.assertEqual(len(scan_secrets.scan_history(d)[0]), 1)
+        self.assertEqual(scan_secrets.scan_history(d, ["HEAD"])[0], [])
+
+    def test_clean_history_passes(self):
+        d = make_repo({"a.txt": "nothing\n"})
+        commit(d, "c")
+        self.assertEqual(scan_secrets.scan_history(d), ([], 1))
+
+
 if __name__ == "__main__":
     unittest.main()

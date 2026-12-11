@@ -43,6 +43,7 @@ El CI (`.github/workflows/ci.yml`) tiene seis jobs. Ejecútalos todos antes de a
 | `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 40 tests` ... `OK` |
 | `registry` (validación) | `python3 scripts/registry/validate_projects.py` | `projects.yaml: OK (5 projects)`, código 0 |
 | `secrets-scan` | `python3 scripts/ci/scan_secrets.py` | `secret scan: 0 finding(s)`, código 0 |
+| `secrets-scan` (historial) | `python3 scripts/ci/scan_secrets.py --history` | `secret history scan (--all): N commit(s), 0 finding(s)`, código 0. Necesita el historial completo: en un clon superficial ejecuta antes `git fetch --unshallow` |
 | `forbidden-terms` | `python3 scripts/ci/scan_forbidden.py` | `forbidden-terms scan: 0 finding(s)`, código 0 |
 | `structure` | `python3 scripts/ci/check_structure.py` | `structure: OK`, código 0 |
 | `lint` | `npx --yes markdownlint-cli2@0.17.2` | `Summary: 0 error(s)` |
@@ -50,7 +51,7 @@ El CI (`.github/workflows/ci.yml`) tiene seis jobs. Ejecútalos todos antes de a
 Notas:
 
 - `scan_forbidden.py` muestra una advertencia de que `FORBIDDEN_TERMS_PRIVATE` no está definido. Es normal en local: la lista privada de términos es un secreto del CI ([.github/CI-README.md](../../.github/CI-README.md)). En local solo se revisa la lista pública, así que un resultado verde local no demuestra que pase la lista privada.
-- Los escáneres y el check de estructura leen `git ls-files`, así que solo ven archivos rastreados. Ejecuta `git add` sobre los archivos nuevos antes de correrlos.
+- Los escáneres y el check de estructura leen `git ls-files`, así que solo ven archivos rastreados. Ejecuta `git add` sobre los archivos nuevos antes de correrlos. La excepción es `scan_secrets.py --history`, que lee el historial confirmado: los cambios sin commit no están en él.
 - Un código de salida distinto de cero indica hallazgos. Cada hallazgo se imprime con el ID de su regla.
 
 ### Tests de proyectos (no los ejecuta el CI)

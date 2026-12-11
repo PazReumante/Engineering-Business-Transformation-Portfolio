@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Basic high-confidence secret scan over git-tracked text files (stdlib only).
+"""Basic high-confidence secret scan (stdlib only).
+
+Default mode scans git-tracked text files of the working tree.
+``--history [REV ...]`` scans every line added in the git history instead
+(default revisions: ``--all``, every ref), so a secret that was committed and
+later deleted is still found. History findings give the commit SHA and path.
 
 Complements, not replaces, GitHub secret scanning/push protection.
 Never prints the matched value.
 """
+import argparse
 import re
 import subprocess
 import sys
@@ -41,7 +47,49 @@ def scan(root, exclude=()):
     return findings
 
 
-def main():
+def _match(line):
+    return [name for name, rx in PATTERNS.items() if rx.search(line)]
+
+
+def scan_history(root, revs=("--all",)):
+    """Scan lines added by every commit reachable from ``revs``.
+
+    Returns (findings, commits) where findings are (sha, path, pattern name)
+    and commits is the number of commits inspected.
+    """
+    revs = list(revs) or ["--all"]
+    # --diff-merges=first-parent also shows lines introduced while resolving
+    # a merge; the extra repetition of merged lines is deduplicated per commit.
+    cmd = ["git", "log", "-p", "--no-color", "--no-ext-diff", "--unified=0",
+           "--diff-merges=first-parent",
+           "--format=commit %H", *revs, "--"]
+    out = subprocess.run(cmd, cwd=root, check=True, capture_output=True).stdout
+    findings, commits, sha, path = [], 0, None, None
+    for raw in out.split(b"\n"):
+        line = raw.decode("utf-8", errors="replace")
+        if line.startswith("commit ") and len(line) == 47:
+            sha, path, commits = line[7:], None, commits + 1
+        elif line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else None
+        elif line.startswith("+") and path is not None:
+            for name in _match(line[1:]):
+                findings.append((sha, path, name))
+    return sorted(set(findings)), commits
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--history", nargs="*", metavar="REV",
+                    help="scan lines added in git history (default: --all)")
+    args = ap.parse_args(argv)
+    if args.history is not None:
+        revs = args.history or ["--all"]
+        findings, commits = scan_history(ROOT, revs)
+        for sha, rel, name in findings:
+            print(f"{sha[:12]}:{rel}: possible secret ({name})")
+        print(f"secret history scan ({' '.join(revs)}): {commits} commit(s), "
+              f"{len(findings)} finding(s)")
+        return 1 if findings else 0
     findings = scan(ROOT)
     for rel, n, name in findings:
         print(f"{rel}:{n}: possible secret ({name})")
