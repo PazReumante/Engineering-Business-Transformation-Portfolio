@@ -82,3 +82,20 @@ jobs:
           persist-credentials: false
       - name: Repository structure (docs/conventions.md)
         run: python3 scripts/ci/check_structure.py
+
+  docs-impact:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Docs impact (src/data/demo changes need a .md)
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/ci/check_docs_impact.py "origin/${{ github.base_ref }}"
