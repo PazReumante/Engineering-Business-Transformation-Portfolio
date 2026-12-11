@@ -1,29 +1,54 @@
-# Factibilidad técnica y económica en pequeña minería de cobre
+# Technical and Economic Feasibility in Small-Scale Copper Mining
 
-Seminario de título de Ingeniería en Minas realizado en Chile en 2018. El equipo estudió si un yacimiento vetiforme de óxidos de cobre podía explotarse a pequeña escala tras intentos previos que no prosperaron. La propuesta integró caracterización geológica y geotécnica, planificación minera, evaluación económica y un plan de cierre.
+Degree seminar in Mining Engineering carried out in Chile in 2018. The team studied whether a vein-type copper-oxide deposit could be mined at small scale after earlier attempts did not succeed. The proposal integrated geological and geotechnical characterisation, mine planning, an economic evaluation and a closure plan.
 
-**Rol:** coautora del seminario de título.  
-**Estado:** estudio académico de factibilidad con propuesta evaluada.  
-**Evidencia principal:** [Nota técnica pública](docs/technical-analysis.md).
+**Project ID:** DEG  
+**Individual contribution:** co-author of the degree seminar; the co-author is cited without a name and the share of work is not declared.  
+**Nature of the work:** historical (declared) study, documented through inspected artefacts and a documentary reconstruction. The DEG-03 engine is a planned prototype. See [Evidence labels](#evidence-labels).  
+**Project status:** In Progress  
+**Demo:** not started. No demo is live. See [Live demo](docs/11-live-demo.md).  
+**Main evidence:** [Method, formulas and reference case](docs/method.md)  
+**Spanish version:** [README.es.md](README.es.md)
 
-## Problema y restricciones
+## Problem and constraints
 
-El equipo debía fundamentar cómo extraer el mineral de forma selectiva y determinar si el proyecto justificaba la inversión bajo los supuestos del estudio. El alcance se concentró en labores de mina y comercialización del mineral. La falta de sondajes limitó la certeza sobre la continuidad del yacimiento.
+Decide whether the deposit justified an investment. Lack of drilling limited certainty about vein continuity, rock-mass quality varied, and the economics assumed existing equipment. See [Problem statement](docs/03-problem-statement.md).
 
-## Enfoque y decisión
+## Approach and decision
 
-El estudio propuso explotación subterránea siguiendo la veta para favorecer la selectividad y reducir el movimiento de estéril. La decisión consideró la geometría mineralizada y la caracterización del macizo rocoso. El equipo también evaluó los costos y aprovechó como supuesto la disponibilidad de equipos existentes. El [flujo de trabajo](docs/workflow.md) muestra cómo se conectaron estas etapas.
+Selective underground mining following the vein, chosen for selectivity and lower waste movement. See [Methodology](docs/05-methodology.md) and [System architecture](docs/06-system-architecture.md).
 
-## Resultado y validación
+## Result and validation
 
-El estudio obtuvo indicadores económicos favorables bajo los supuestos del escenario evaluado en 2018. El resultado corresponde a una proyección académica. La documentación disponible para este caso no confirma la ejecución de la propuesta ni un impacto operativo medido. La [nota técnica](docs/technical-analysis.md) explica los supuestos y los límites de la evaluación.
+The study reported favourable economic indicators under its 2018 assumptions (original figures not published). Execution and operating impact are not documented. The method note re-derives the unit costs and records eight source discrepancies, two unresolved. The DEG-03 engine, its tests and the demo are not started. See [Validation and testing](docs/09-validation-and-testing.md) and [Business impact](docs/10-business-impact.md).
 
-## Cómo revisar el caso
+## Documentation
 
-Empieza por el [resumen ejecutivo](deliverables/executive-summary.md) y revisa la [nota técnica](docs/technical-analysis.md) para seguir la decisión. La [nota sobre datos](data/metadata.md) describe el alcance de la versión pública.
+English (the Spanish equivalents are in [docs/es/](docs/es/01-resumen-ejecutivo.md)):
 
-## Evidencia y aprendizajes
+1. [Executive summary](docs/01-executive-summary.md)
+2. [Business context](docs/02-business-context.md)
+3. [Problem statement](docs/03-problem-statement.md)
+4. [Requirements](docs/04-requirements.md)
+5. [Methodology](docs/05-methodology.md)
+6. [System architecture](docs/06-system-architecture.md)
+7. [Data architecture](docs/07-data-architecture.md)
+8. [Implementation](docs/08-implementation.md)
+9. [Validation and testing](docs/09-validation-and-testing.md)
+10. [Business impact](docs/10-business-impact.md)
+11. [Live demo](docs/11-live-demo.md)
+12. [Lessons learned](docs/12-lessons-learned.md)
 
-El [levantamiento geológico documentado](docs/field-evidence.md) explica qué observaciones respaldaron el enfoque subterráneo y dónde terminaba la evidencia. El [ejemplo reproducible de flujo de caja](data/cash-flow-example.md) muestra cuánto puede cambiar la conclusión si cae el flujo esperado. Usa datos ficticios.
+Supporting notes (Spanish): [method](docs/method.md), [technical note](docs/technical-analysis.md), [field evidence](docs/field-evidence.md), [workflow](docs/workflow.md), [executive summary deliverable](deliverables/executive-summary.md) and the [synthetic cash-flow example](data/cash-flow-example.md). The older `docs/NN_*.md` files predate the template and are pending migration.
 
-La principal lección fue tratar la continuidad de la veta y el rendimiento económico como supuestos que requieren comprobaciones distintas. El mapeo permite acotar el diseño conceptual. Una proyección de caja permite evaluar el escenario antes de comprometer inversión.
+## Evidence labels
+
+- **Historical (declared):** what happened, as stated by the author. No original artefact is published.
+- **Inspected artefact:** an original was reviewed; only an anonymised summary is published.
+- **Reconstruction:** a new rebuild from the private source, without its figures.
+- **Simulation:** synthetic data modelling the situation; no claim about the real system.
+- **Prototype:** a new proposal not used in operation (DEG-03, planned).
+
+## Confidentiality
+
+No mine, company or third-party names, original files or private figures are published. Data here is synthetic or public.
