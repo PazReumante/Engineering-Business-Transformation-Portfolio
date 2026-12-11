@@ -1,4 +1,5 @@
 import copy
+import re
 import subprocess
 import sys
 import tempfile
@@ -283,3 +284,43 @@ class SubsetParserTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TypeRobustnessTests(unittest.TestCase):
+    """D-16-01 (QA FAIL on FRO-16): '[]' in an enum field raised TypeError
+    instead of a schema error. Every value the subset parser can produce
+    must give diagnostics, never an exception."""
+
+    ENUM_FIELDS = ("project_status", "demo_status", "publication_status",
+                   "quality_gate_status", "test_status", "project_type")
+    # Every value type load_subset can return: null, int, str, [], list.
+    PARSER_VALUES = (None, 7, "x", [], ["x"])
+
+    def test_empty_list_in_each_enum_field_is_a_schema_error(self):
+        for field in self.ENUM_FIELDS:
+            with self.subTest(field=field):
+                errs = mutate(0, **{field: []})
+                self.assertTrue(has(errs, f"{field} must be"), errs)
+
+    def test_any_parser_value_in_any_field_never_raises(self):
+        for field in sorted(vp.FIELDS):
+            for value in self.PARSER_VALUES:
+                with self.subTest(field=field, value=value):
+                    errs = mutate(0, **{field: copy.deepcopy(value)})
+                    self.assertIsInstance(errs, list)
+
+    def test_cli_reports_list_in_enum_without_traceback(self):
+        for field in self.ENUM_FIELDS:
+            with self.subTest(field=field):
+                text = re.sub(rf"(?m)^    {field}: .*$",
+                              f"    {field}: []", REGISTRY_TEXT, count=1)
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "projects.yaml"
+                    path.write_text(text, encoding="utf-8")
+                    r = subprocess.run(
+                        [sys.executable, str(ROOT / "scripts" / "registry"
+                                             / "validate_projects.py"),
+                         str(path)], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                self.assertIn(f"{field} must be", r.stdout)
