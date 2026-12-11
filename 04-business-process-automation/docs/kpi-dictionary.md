@@ -7,7 +7,7 @@
 
 - **Proyecto:** BPA (Business Process Automation)
 - **Fase / tarea:** Fase 03 · FRO-22
-- **Versión:** 0.1 (borrador para revisión QA)
+- **Versión:** 0.2 (corrección tras dictamen QA FAIL del PR #18; pendiente de nueva QA)
 - **Estado de evidencia:** simulación (no es histórico declarado, ni artefacto inspeccionado)
 
 ## 1. Propósito y alcance
@@ -46,8 +46,21 @@ propio denominador (sección 4).
 | Granularidades | `evento` (ticket, OT, factura), `planta-día`, `contrato-mes`, `portafolio-mes`. |
 | Unidades | Porcentaje en [0, 100] con un decimal; horas con dos decimales; días con un decimal. |
 | Nulos | Un KPI con denominador 0 se reporta `N/A`, nunca 0 % ni 100 %. |
+| Parámetros | Los de la sección 3.1 son obligatorios; si falta alguno, el KPI afectado se reporta `N/A` con estado `CONFIG_FALTANTE`. No hay valores por defecto implícitos. |
 | Trazabilidad | Cada KPI cita su fuente lógica (sección 6) y la versión del diccionario. |
 | Datos | Solo datos sintéticos generados desde cero para el demo. |
+
+### 3.1 Parámetros sintéticos obligatorios
+
+Contrato de configuración del demo. Todos los valores son ficticios.
+
+| Parámetro | Usado en | Valor sintético | Si falta |
+| --- | --- | --- | --- |
+| Zona horaria de corte | Periodo base, todos | UTC−03:00 fija, sin horario de verano, para las 7 plantas | Los KPI del contrato son `N/A` / `CONFIG_FALTANTE` |
+| Tolerancia de ventana de OT | KPI-04 | ± 2 días corridos | KPI-04 `N/A` / `CONFIG_FALTANTE` |
+| Plazo de entrega del informe | KPI-06 | Hasta las 23:59:59 del 5.º día laborable del mes siguiente | KPI-06 `N/A` / `CONFIG_FALTANTE` |
+| Calendario laborable | KPI-06, KPI-08 | Lunes a viernes, sin festivos (lista de festivos sintética vacía) | KPI-06 y KPI-08 `N/A` / `CONFIG_FALTANTE` |
+| Rango de control de calidad | KPI-09 | Índice sintético adimensional: [40, 60] en C-01, C-02, C-06; [30, 70] en C-04, C-07; no aplica en C-03 y C-05 | Muestras sin rango no entran; sin rango en todo el contrato, KPI-09 `N/A` |
 
 ## 4. Reglas de agregación (ponderación de ratios)
 
@@ -58,6 +71,13 @@ Ejemplo sintético: C-01 cumple 90 de 100 tickets (90,0 %) y C-03 cumple 4 de 5 
 
 - Correcto (ponderado por tickets): (90 + 4) / (100 + 5) = 89,5 %.
 - Incorrecto (promedio simple): (90,0 + 80,0) / 2 = 85,0 %.
+
+Esta regla se aplica a **todos** los ratios, incluido KPI-06. El peso contractual de la
+sección 2 no sustituye al denominador en ningún ratio.
+
+Ejemplo preventivo (KPI-06): siete contratos, un informe exigible cada uno, y solo C-01
+entregado en plazo. Correcto: 1 / 7 = 14,2857 %. Incorrecto (peso contractual de C-01):
+20,0 %.
 
 Para KPI en horas o días (no ratios), la agregación es la media ponderada por el número de
 eventos: Σ(valor × eventos) / Σ eventos.
@@ -74,13 +94,13 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 | Tipo | Ratio |
 | Fórmula | `KPI-01 = tickets_resueltos_en_plazo / tickets_cerrados × 100` |
 | Numerador | Tickets cerrados en el mes cuyo tiempo de resolución neto ≤ objetivo SLA del contrato |
-| Denominador | Tickets cerrados en el mes (excluidos los de la regla de excepción) |
+| Denominador | Tickets cerrados en el mes, excluidos solo los «cancelado» y los duplicados |
 | Unidad | % |
 | Granularidad | Calculado por contrato-mes; agregado a portafolio-mes |
 | Periodo | Mes calendario, por fecha de cierre del ticket |
 | Fuente | Registro de tickets de operación (S1) |
 | Ponderación | Por número de tickets cerrados (denominador) |
-| Excepción | Se excluyen tickets en estado «cancelado», duplicados y los pausados por causa del cliente; el tiempo pausado se resta del tiempo de resolución. |
+| Excepción | Población única: se excluyen solo los tickets «cancelado» y duplicados. Los tickets con pausa por causa del cliente **permanecen** en numerador y denominador y su tiempo pausado se resta del tiempo de resolución (tiempo neto). Caso: objetivo 8 h, ticket abierto 10 h con 3 h pausadas por el cliente → neto 7 h ≤ 8 h, cumple. Caso: ticket cancelado → fuera de ambos. |
 
 ### KPI-02 — Disponibilidad de planta
 
@@ -148,14 +168,14 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 | --- | --- |
 | Tipo | Ratio |
 | Fórmula | `KPI-06 = informes_entregados_en_plazo / informes_exigibles × 100` |
-| Numerador | Informes mensuales (por contrato) entregados antes del día de corte pactado |
-| Denominador | Informes exigibles en el periodo (1 por contrato-mes más los adicionales pactados) |
+| Numerador | Informes exigibles entregados dentro del plazo (sección 3.1) |
+| Denominador | Informes exigibles en el periodo (1 por contrato-mes más los adicionales pactados), sin los aplazados |
 | Unidad | % |
 | Granularidad | Contrato-mes; agregado a portafolio |
 | Periodo | Mes calendario |
 | Fuente | Registro de entregables (S4) |
-| Ponderación | Por informes exigibles; con un solo informe por contrato se usa el peso contractual (sección 2). |
-| Excepción | Informes aplazados por escrito por el cliente se excluyen del denominador. |
+| Ponderación | Siempre por informes exigibles (denominador): Σ numeradores / Σ denominadores. No se usa el peso contractual. |
+| Excepción | Un informe aplazado por escrito por el cliente se excluye del numerador y del denominador, aunque se entregue después; así numerador ≤ denominador y el resultado nunca supera 100 %. Caso: 7 exigibles, 1 aplazado, 3 en plazo → 3 / 6 = 50,0 %. Si todos están aplazados, denominador 0 → `N/A`. |
 
 ### KPI-07 — Exactitud de facturación
 
@@ -222,15 +242,15 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 | Campo | Definición |
 | --- | --- |
 | Tipo | Índice ponderado |
-| Fórmula | `KPI-C = Σ_c (w_c × S_c)`, con `S_c = 0,35×KPI-01 + 0,25×KPI-02 + 0,20×KPI-04 + 0,10×KPI-06 + 0,10×KPI-07` |
-| Numerador | Suma de puntuaciones de contrato ponderadas por el peso contractual `w_c` (sección 2) |
-| Denominador | Σ w_c = 1,00 |
+| Fórmula | `KPI-C = Σ_c∈E (w_c × S_c) / Σ_c∈E w_c`, con `S_c = Σ_k∈D_c (v_k × KPI_k) / Σ_k∈D_c v_k` y pesos base `v` = 0,35 (KPI-01), 0,25 (KPI-02), 0,20 (KPI-04), 0,10 (KPI-06), 0,10 (KPI-07) |
+| Numerador | Suma de puntuaciones `S_c` ponderadas por `w_c` (sección 2) sobre los contratos incluidos `E` |
+| Denominador | Σ w_c de los contratos incluidos `E` (pesos efectivos; vale 1,00 solo si no se excluye ninguno) |
 | Unidad | puntos 0–100 |
 | Granularidad | Portafolio-mes |
 | Periodo | Mes calendario |
 | Fuente | Derivado de KPI-01, 02, 04, 06 y 07 |
 | Ponderación | Los pesos internos 0,35/0,25/0,20/0,10/0,10 son supuestos del demo; suman 1,00 |
-| Excepción | Si algún componente es `N/A`, sus pesos se redistribuyen proporcionalmente entre los restantes y se marca `REDISTRIBUIDO`. |
+| Excepción | `D_c` = componentes de C no `N/A`; si faltan algunos, sus pesos `v` se renormalizan entre los restantes y se marca `REDISTRIBUIDO`. Si todos los componentes de un contrato son `N/A`, `S_c` es `N/A` y el contrato sale de `E`. Los contratos `PARCIAL` también salen de `E`. Si `E` queda vacío, `KPI-C` = `N/A`. Estado `PROVISIONAL`: si algún componente incluido es `PROVISIONAL` (KPI-07 con ventana abierta), `KPI-C` es `PROVISIONAL`. Caso: C-01 `PARCIAL`, los demás S_c = 100 → (0,80 × 100) / 0,80 = 100 (no 80). Caso: solo KPI-07 de C-02 `N/A`, resto 100 → S_c = 100 con `REDISTRIBUIDO`. |
 
 ## 6. Fuentes lógicas de datos
 
@@ -271,4 +291,15 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 - Es un diccionario de definiciones: no incluye datos ni resultados medidos.
 - Los umbrales, pesos y plazos son supuestos de demostración; no deben usarse como referencia
   de ningún contrato o regulación real.
-- Aún no ha pasado revisión QA (QG-01…QG-06).
+- Aún no ha pasado la nueva revisión QA (QG-01…QG-06) tras la corrección v0.2.
+- La verificación de términos privados requiere la lista privada configurada por un
+  responsable autorizado; este documento no la contiene ni la publica.
+
+## 10. Registro de cambios y medidas preventivas
+
+| Defecto QA | Corrección v0.2 | Medida preventiva |
+| --- | --- | --- |
+| D1 · KPI-06 con peso contractual | Ponderación por denominador y ejemplo 1/7 frente a 20 % | Toda ficha de ratio debe declarar `Σ num / Σ den`; revisar que ninguna ficha contradiga la sección 4 |
+| D2 · Población ambigua en KPI-01 y KPI-06 | Población única y casos con resultado esperado | Cada regla de excepción lleva un caso con resultado esperado y comprueba numerador ≤ denominador |
+| D3 · KPI-C sin tratar exclusiones y estados | Pesos efectivos, renormalización, `N/A` y `PROVISIONAL` con ejemplos | Todo índice compuesto define denominador efectivo, ausencia total y propagación de estados |
+| D4 · Parámetros sin declarar | Sección 3.1 y regla `CONFIG_FALTANTE` | Cada parámetro citado en una ficha debe aparecer en la sección 3.1 |
