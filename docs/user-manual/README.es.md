@@ -1,0 +1,63 @@
+# Manual de usuario
+
+Versión en inglés: [README.md](README.md).
+
+Este manual es para quien quiere explorar el portafolio: leer un caso, ejecutar una demo y revisar la evidencia que la respalda. Tiene una sección por proyecto. **Todavía no hay ninguna demo publicada.** Cada sección indica el estado real de su proyecto y de su demo, y qué podrás hacer cuando la demo exista. Las secciones de uso se completan a medida que se publica cada demo; mientras tanto lo dicen en lugar de describir funciones que no existen.
+
+Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la única fuente de verdad (revisado el 2026-12-10). Si este manual y `projects.yaml` discrepan, tiene razón `projects.yaml`.
+
+## Estado de un vistazo
+
+| Proyecto | Estado del proyecto | Estado de la demo | Caso publicado | Control de calidad |
+|---|---|---|---|---|
+| [DEG: Proyecto de Titulación de Ingeniería](#deg-proyecto-de-titulación-de-ingeniería) | en curso | no iniciada | no | no iniciado |
+| [SCADA: Kit de Procesamiento de Datos Operacionales](#scada-kit-de-procesamiento-de-datos-operacionales) | planificado | no iniciada | no | no iniciado |
+| [RE: Optimización de Operaciones Inmobiliarias](#re-optimización-de-operaciones-inmobiliarias) | planificado | no iniciada | no | no iniciado |
+| [BPA: Automatización de Procesos de Negocio](#bpa-automatización-de-procesos-de-negocio) | planificado | no iniciada | no | no iniciado |
+| [AI: IA Aplicada a Operaciones de Negocio](#ai-ia-aplicada-a-operaciones-de-negocio) | continuo | no iniciada | no | no iniciado |
+
+## Cómo leer el portafolio
+
+- Cada carpeta de proyecto tiene un `README.md` con el resumen del caso y enlaces a sus documentos.
+- Cada afirmación está etiquetada como **histórica (declarada)**, **artefacto inspeccionado**, **reconstrucción**, **simulación** o **prototipo**. Una simulación o un prototipo no afirma nada sobre un sistema real.
+- Todos los datos del repositorio son sintéticos, generados desde cero y etiquetados como tales. Los originales privados nunca se publican.
+- Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra sintética.
+
+## DEG: Proyecto de Titulación de Ingeniería
+
+- **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
+- **Qué existe hoy:** un resumen del caso, escrito en español, sobre un estudio académico de factibilidad de 2018, con resumen ejecutivo, nota técnica, descripción del flujo de trabajo, notas de evidencia de campo y un ejemplo de flujo de caja con datos ficticios. Empieza por [el README del proyecto](../../01-engineering-degree-project/README.md).
+- **Qué podrás hacer cuando exista la demo:** aún no está definido: el repositorio no define un alcance de demo para este proyecto. El resultado del estudio es una proyección académica; la documentación no confirma que la propuesta se ejecutara.
+- **Instrucciones de uso:** se escribirán cuando exista una demo.
+
+## SCADA: Kit de Procesamiento de Datos Operacionales
+
+- **Estado:** proyecto planificado. Demo no iniciada. Caso no publicado.
+- **Qué existe hoy:** un generador de datos sintéticos de una planta de osmosis inversa, un conjunto de muestra de 24 horas, un diccionario de datos y una suite de tests. Ver [el README del proyecto](../../02-scada-operational-data-processing-toolkit/README.md). Son artefactos para desarrollo: todavía no hay nada que abrir ni pulsar.
+- **Qué podrás hacer cuando exista la demo:** aún no está definido: el repositorio no define un alcance de demo para este proyecto.
+- **Instrucciones de uso:** se escribirán cuando exista una demo. Para ejecutar los tests actuales, consulta la [guía de desarrollo](../developer-guide/README.es.md#tests-de-proyectos-no-los-ejecuta-el-ci).
+
+## RE: Optimización de Operaciones Inmobiliarias
+
+- **Estado:** proyecto planificado. Demo no iniciada. Caso no publicado.
+- **Qué existe hoy:** un análisis AS-IS / TO-BE de un proceso simulado de solicitudes de tasación y una máquina de estados ejecutable con tests sobre datos sintéticos. La parte AS-IS es un resumen anonimizado de un procedimiento interno inspeccionado; la parte TO-BE y el código son un prototipo. No se afirma ningún resultado. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
+- **Qué podrás hacer cuando exista la demo:** aún no está definido. No hay ninguna demo activa.
+- **Instrucciones de uso:** se escribirán cuando exista una demo.
+
+## BPA: Automatización de Procesos de Negocio
+
+- **Estado:** proyecto planificado. Demo no iniciada. Caso no publicado.
+- **Qué existe hoy:** un diccionario de KPI para siete contratos de servicio ficticios. Es una simulación: las cifras son ejemplos calculados con parámetros sintéticos y no se midió nada con datos reales. Ver [el README del proyecto](../../04-business-process-automation/README.md).
+- **Qué podrás hacer cuando exista la demo:** aún no está definido. El diccionario busca que cada cifra de una demo posterior pueda recalcularse a mano.
+- **Instrucciones de uso:** se escribirán cuando exista una demo.
+
+## AI: IA Aplicada a Operaciones de Negocio
+
+- **Estado:** proyecto continuo. Demo no iniciada. Caso no publicado.
+- **Qué existe hoy:** un documento de evidencia académica sobre un proyecto grupal de 2024 (borrador, pendiente de revisión de calidad). El caso de negocio, el código, los tests y la demo aún no están escritos. Ver [el README del proyecto](../../05-applied-ai-for-business-operations/README.md).
+- **Qué podrás hacer cuando exista la demo:** aún no está definido. El caso de negocio previsto es un prototipo con datos sintéticos, comparado con una línea base y revisado por una persona.
+- **Instrucciones de uso:** se escribirán cuando exista una demo.
+
+## Fuera de alcance en la etapa actual
+
+El portafolio tiene exactamente estos cinco proyectos. En esta etapa no hay integración con el sitio web personal, chatbot ni función de búsqueda de empleo, y este manual no describe ninguna.
