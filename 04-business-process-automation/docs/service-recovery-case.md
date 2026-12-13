@@ -5,7 +5,6 @@
 > captura ni ningún identificador de entidad alguna. Ver `docs/PRIVACY.md`.
 
 - **Proyecto:** BPA (Business Process Automation)
-- **Fase / tarea:** Fase 03 · FRO-35
 - **Versión:** 0.1 (autoverificación del autor; pendiente de revisión QA de anonimato)
 - **Estado de evidencia:** simulación / prototipo de proceso (ver sección 1)
 
@@ -27,10 +26,8 @@ Every figure is an invented example parameter, not a measurement.
 | Fuente pública | Ninguna citada | Las prácticas genéricas de verificación de identidad no se atribuyen a una fuente concreta en esta versión. |
 | Declaración no verificada | Ninguna incorporada | Cualquier relato original privado queda fuera del repositorio público. |
 
-**Fuentes de la tarea.** El documento maestro (§11.4 caso C) y los documentos FIN-RISK-01 de
-FRO-14 no estaban disponibles en el repositorio al redactar esta versión. El caso se construyó
-solo con el enunciado de la tarea; la trazabilidad a esas fuentes queda **pendiente** y la
-verifica el revisor (ver sección 9).
+**Fuentes.** El caso se construyó solo con un enunciado genérico, sin documentos privados de
+ninguna entidad. Ningún material original se publica aquí.
 
 **Fuera de alcance:** identificar a una entidad, atribuir el escenario a un empleo real,
 valorar la seguridad de un sistema real, o estimar pérdidas.
@@ -150,5 +147,4 @@ revisor debe contrastarlos.
 
 ## 10. Pendientes
 
-1. Trazar el caso al documento maestro §11.4 caso C y a FRO-14 cuando estén disponibles.
-2. Confirmar si se publica una versión completa en inglés (hoy solo hay resumen EN).
+1. Confirmar si se publica una versión completa en inglés (hoy solo hay resumen EN).

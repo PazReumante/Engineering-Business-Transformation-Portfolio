@@ -1,6 +1,6 @@
 # SCADA-02 — Excel macro filter
 
-Task: FRO-31. Implements the exact-mode rule of
+Implements the exact-mode rule of
 [temporal-contract.md](temporal-contract.md) in VBA, from scratch, with
 synthetic data only.
 

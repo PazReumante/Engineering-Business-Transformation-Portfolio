@@ -1,6 +1,6 @@
 # SCADA-03 — Filtro temporal exacto
 
-Estado: propuesto (FRO-29). Implementa [temporal-contract.md](temporal-contract.md) (en inglés);
+Estado: propuesto. Implementa [temporal-contract.md](temporal-contract.md) (en inglés);
 si hay discrepancia, manda el contrato. Versión inglesa: [filter.md](filter.md).
 
 ## API

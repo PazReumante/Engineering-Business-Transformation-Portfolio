@@ -5,7 +5,7 @@
 > client or plant, and must not be read as anyone's historical results.
 > See `docs/PRIVACY.md`. Spanish version: [etl-migracion.es.md](etl-migracion.es.md).
 
-- **Task:** FRO-32 (phase 03) · depends on BPA-01 ([KPI dictionary](kpi-dictionary.md) v0.3)
+- **Depends on:** BPA-01 ([KPI dictionary](kpi-dictionary.md) v0.3)
 - **Evidence status:** simulation + prototype code with automated tests. Not run on real data.
 
 ## What it does
