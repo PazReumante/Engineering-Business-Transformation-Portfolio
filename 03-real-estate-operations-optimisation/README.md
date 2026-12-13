@@ -5,7 +5,7 @@ Simulated case on controlling property appraisal requests from first query to cl
 **Project ID:** RE  
 **Individual contribution:** not yet declared; no historical contribution is claimed.  
 **Nature of the work:** AS-IS is an anonymised summary of an inspected internal procedure; TO-BE and code are a prototype.  
-**Project status:** planned  
+**Project status:** in progress  
 **Demo:** not started. No demo is live.  
 **Main evidence:** [AS-IS / TO-BE and state machine](docs/as-is-to-be.md)
 

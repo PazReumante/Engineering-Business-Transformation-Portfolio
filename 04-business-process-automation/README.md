@@ -5,7 +5,7 @@ Simulated case on automating operational reporting and billing for service contr
 **Project ID:** BPA  
 **Individual contribution:** Not yet declared. The only artefact so far is a KPI dictionary written for this portfolio; no historical contribution is claimed.  
 **Nature of the work:** simulation. See [Evidence labels](#evidence-labels).  
-**Project status:** planned  
+**Project status:** in progress  
 **Demo:** not started. No demo is live.  
 **Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md)
 

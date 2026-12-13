@@ -64,7 +64,7 @@ projects:
     category: null
     competencies: []
     project_type: null
-    project_status: planned
+    project_status: in_progress
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
@@ -101,7 +101,7 @@ projects:
     category: null
     competencies: []
     project_type: null
-    project_status: planned
+    project_status: in_progress
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
@@ -138,7 +138,7 @@ projects:
     category: null
     competencies: []
     project_type: null
-    project_status: planned
+    project_status: in_progress
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started

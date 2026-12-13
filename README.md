@@ -117,9 +117,9 @@ Engineering Business Transformation Portfolio
 | Project | Industry | Primary Focus | Status | Built so far |
 |----------|----------|---------------|--------|--------------|
 | [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
-| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | Planned | Synthetic plant data, Python time filter and rebuilt VBA modules, with tests |
-| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | Planned | Data model and order/invoice reconciliation prototype, with tests |
-| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | Planned | KPI dictionary, ETL and migration prototype, with tests |
+| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | Synthetic plant data, Python time filter and rebuilt VBA modules, with tests |
+| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | Data model and order/invoice reconciliation prototype, with tests |
+| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
 | [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
 
 **Status** is the official status from [projects.yaml](projects.yaml). **Built so far** summarises the [What exists today](#what-exists-today) table; all prototypes use synthetic data.

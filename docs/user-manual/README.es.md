@@ -11,9 +11,9 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 | Proyecto | Estado del proyecto | Estado de la demo | Caso publicado | Control de calidad |
 |---|---|---|---|---|
 | [DEG: Proyecto de Titulación de Ingeniería](#deg-proyecto-de-titulación-de-ingeniería) | en curso | no iniciada | no | no iniciado |
-| [SCADA: Kit de Procesamiento de Datos Operacionales](#scada-kit-de-procesamiento-de-datos-operacionales) | planificado | no iniciada | no | no iniciado |
-| [RE: Optimización de Operaciones Inmobiliarias](#re-optimización-de-operaciones-inmobiliarias) | planificado | no iniciada | no | no iniciado |
-| [BPA: Automatización de Procesos de Negocio](#bpa-automatización-de-procesos-de-negocio) | planificado | no iniciada | no | no iniciado |
+| [SCADA: Kit de Procesamiento de Datos Operacionales](#scada-kit-de-procesamiento-de-datos-operacionales) | en curso | no iniciada | no | no iniciado |
+| [RE: Optimización de Operaciones Inmobiliarias](#re-optimización-de-operaciones-inmobiliarias) | en curso | no iniciada | no | no iniciado |
+| [BPA: Automatización de Procesos de Negocio](#bpa-automatización-de-procesos-de-negocio) | en curso | no iniciada | no | no iniciado |
 | [AI: IA Aplicada a Operaciones de Negocio](#ai-ia-aplicada-a-operaciones-de-negocio) | continuo | no iniciada | no | no iniciado |
 
 ## Cómo leer el portafolio
@@ -32,21 +32,21 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 
 ## SCADA: Kit de Procesamiento de Datos Operacionales
 
-- **Estado:** proyecto planificado. Demo no iniciada. Caso no publicado.
+- **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
 - **Qué existe hoy:** un generador de datos sintéticos de una planta de osmosis inversa, un conjunto de muestra de 24 horas, un diccionario de datos y una suite de tests. Ver [el README del proyecto](../../02-scada-operational-data-processing-toolkit/README.md). Son artefactos para desarrollo: todavía no hay nada que abrir ni pulsar.
 - **Qué podrás hacer cuando exista la demo:** aún no está definido: el repositorio no define un alcance de demo para este proyecto.
 - **Instrucciones de uso:** se escribirán cuando exista una demo. Para ejecutar los tests actuales, consulta la [guía de desarrollo](../developer-guide/README.es.md#tests-de-proyectos-no-los-ejecuta-el-ci).
 
 ## RE: Optimización de Operaciones Inmobiliarias
 
-- **Estado:** proyecto planificado. Demo no iniciada. Caso no publicado.
+- **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
 - **Qué existe hoy:** un análisis AS-IS / TO-BE de un proceso simulado de solicitudes de tasación y una máquina de estados ejecutable con tests sobre datos sintéticos. La parte AS-IS es un resumen anonimizado de un procedimiento interno inspeccionado; la parte TO-BE y el código son un prototipo. No se afirma ningún resultado. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. No hay ninguna demo activa.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 
 ## BPA: Automatización de Procesos de Negocio
 
-- **Estado:** proyecto planificado. Demo no iniciada. Caso no publicado.
+- **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
 - **Qué existe hoy:** un diccionario de KPI para siete contratos de servicio ficticios. Es una simulación: las cifras son ejemplos calculados con parámetros sintéticos y no se midió nada con datos reales. Ver [el README del proyecto](../../04-business-process-automation/README.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. El diccionario busca que cada cifra de una demo posterior pueda recalcularse a mano.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
