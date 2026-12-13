@@ -26,7 +26,7 @@ La nota de método registra ocho discrepancias en la fuente (redondeos, un núme
 
 ## Referencias
 
-[Bibliografía](../../references/bibliography.md), [normas](../../references/standars.md) y [normativa](../../references/regulations.md).
+[Bibliografía](../../references/bibliography.md), [normas](../../references/standards.md) y [normativa](../../references/regulations.md).
 
 Anterior: [Requisitos](04-requisitos.md). Siguiente: [Arquitectura del sistema](06-arquitectura-del-sistema.md).
 

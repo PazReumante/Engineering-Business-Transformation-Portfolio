@@ -26,7 +26,7 @@ The method note records eight discrepancies in the source (rounding, an inconsis
 
 ## References
 
-[Bibliography](../references/bibliography.md), [standards](../references/standars.md) and [regulations](../references/regulations.md).
+[Bibliography](../references/bibliography.md), [standards](../references/standards.md) and [regulations](../references/regulations.md).
 
 Previous: [Requirements](04-requirements.md). Next: [System architecture](06-system-architecture.md).
 
