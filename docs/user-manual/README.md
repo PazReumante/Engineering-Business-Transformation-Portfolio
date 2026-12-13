@@ -11,9 +11,9 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 | Project | Project status | Demo status | Published case | Quality gate |
 |---|---|---|---|---|
 | [DEG: Engineering Degree Project](#deg-engineering-degree-project) | in progress | not started | no | not started |
-| [SCADA: Operational Data Processing Toolkit](#scada-operational-data-processing-toolkit) | planned | not started | no | not started |
-| [RE: Real Estate Operations Optimisation](#re-real-estate-operations-optimisation) | planned | not started | no | not started |
-| [BPA: Business Process Automation](#bpa-business-process-automation) | planned | not started | no | not started |
+| [SCADA: Operational Data Processing Toolkit](#scada-operational-data-processing-toolkit) | in progress | not started | no | not started |
+| [RE: Real Estate Operations Optimisation](#re-real-estate-operations-optimisation) | in progress | not started | no | not started |
+| [BPA: Business Process Automation](#bpa-business-process-automation) | in progress | not started | no | not started |
 | [AI: Applied AI for Business Operations](#ai-applied-ai-for-business-operations) | ongoing | not started | no | not started |
 
 ## How to read the portfolio
@@ -32,21 +32,21 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 
 ## SCADA: Operational Data Processing Toolkit
 
-- **Status:** project planned. Demo not started. Case not published.
+- **Status:** project in progress. Demo not started. Case not published.
 - **What exists today:** a generator of synthetic reverse-osmosis plant data, a 24-hour sample dataset, a data dictionary and a test suite. See [the project README](../../02-scada-operational-data-processing-toolkit/README.md). These are developer artefacts: there is nothing to open or click yet.
 - **What you will be able to do once the demo exists:** not yet defined: the repository defines no demo scope for this project.
 - **Usage instructions:** to be written when a demo exists. To run the existing tests, see the [developer guide](../developer-guide/README.md#project-tests-not-run-by-ci).
 
 ## RE: Real Estate Operations Optimisation
 
-- **Status:** project planned. Demo not started. Case not published.
+- **Status:** project in progress. Demo not started. Case not published.
 - **What exists today:** an AS-IS / TO-BE analysis of a simulated property-appraisal request process and an executable state machine with tests on synthetic fixtures. The AS-IS part is an anonymised summary of an inspected internal procedure; the TO-BE part and the code are a prototype. No results are claimed. See [the project README](../../03-real-estate-operations-optimisation/README.md).
 - **What you will be able to do once the demo exists:** not yet defined. No demo is live.
 - **Usage instructions:** to be written when a demo exists.
 
 ## BPA: Business Process Automation
 
-- **Status:** project planned. Demo not started. Case not published.
+- **Status:** project in progress. Demo not started. Case not published.
 - **What exists today:** a KPI dictionary for seven fictitious service contracts. It is a simulation: the figures are examples computed from synthetic parameters, nothing was measured on real data. See [the project README](../../04-business-process-automation/README.md).
 - **What you will be able to do once the demo exists:** not yet defined. The dictionary is meant to let every figure of a later demo be recomputed by hand.
 - **Usage instructions:** to be written when a demo exists.
