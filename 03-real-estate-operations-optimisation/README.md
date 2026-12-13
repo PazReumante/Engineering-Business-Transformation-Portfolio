@@ -9,6 +9,34 @@ Simulated case on controlling property appraisal requests from first query to cl
 **Demo:** not started. No demo is live.  
 **Main evidence:** [AS-IS / TO-BE and state machine](docs/as-is-to-be.md)
 
+## How it works
+
+Each appraisal request moves through seven states, one step at a time. Skipping a state or going back is rejected.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> pendiente_consulta
+    pendiente_consulta --> consulta_enviada
+    consulta_enviada --> pendiente_alta
+    pendiente_alta --> pendiente_cita
+    pendiente_cita --> cita_agendada
+    cita_agendada --> informe_en_curso
+    informe_en_curso --> cierre: report received, value validated, systems updated
+    cierre --> [*]
+```
+
+Orders and invoices are then reconciled in both directions. Each mismatch becomes a finding for a person to review; the code never approves, rejects or pays anything.
+
+```mermaid
+flowchart LR
+    A[Orders] --> C[Two-way reconciliation<br/>cent-exact]
+    B[Invoices] --> C
+    C --> D[Findings<br/>seven explained kinds]
+    C --> E[Operational and financial KPIs]
+    D --> F[A person with billing or finance role reviews]
+```
+
 ## Result and validation
 
 No results are claimed. The state machine, the data model and the reconciliation are tested only against synthetic fixtures (`python -m unittest discover -s tests`). No QA verdict exists yet.

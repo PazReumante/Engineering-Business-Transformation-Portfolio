@@ -6,16 +6,35 @@ kept as complementary evidence.
 
 **Project ID:** AI  
 **Individual contribution:** member of an academic group project (2024); author of this case.  
-**Nature of the work:** historical (declared) for the academic evidence; the business case will be a prototype with synthetic data. See [Evidence labels](#evidence-labels).  
+**Nature of the work:** historical (declared) for the academic evidence; the business case (exception prioritisation) is a prototype with synthetic data. See [Evidence labels](#evidence-labels).  
 **Project status:** ongoing (same value as in `projects.yaml`).  
 **Demo:** not started.  
+**Results at a glance:** [results page](docs/results.md) ([ES](docs/results.es.md))  
 **Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft, pending QA); [Model card](docs/model-card.md) ([ES](docs/model-card.es.md)) and [Data card](docs/data-card.md) ([ES](docs/data-card.es.md)) for the synthetic prioritisation case.
 
-## Status
+## Status and how it works
 
-This folder is under construction. The academic evidence (AI-01) and the synthetic dataset, baseline, model and evaluation (AI-02) exist so far. Run `PYTHONPATH=src python -m ai_ops.evaluate` and `python -m pytest tests` from this folder (standard library only; Python 3.9+). On synthetic data the transparent baseline is used because the model does not beat it. The
-business case, the twelve documentation sections, the code, the tests and the demo will be
-added in later pull requests, and this README will link to them when they exist.
+Two pieces exist: the academic evidence (AI-01) and the exception-prioritisation case (AI-02), with a synthetic dataset, a rule baseline, a model, an evaluation and tests. On synthetic data the transparent rule baseline is kept because the model does not beat it; the [results page](docs/results.md) shows why.
+
+```mermaid
+flowchart LR
+    A[Synthetic exceptions<br/>6,000 rows] --> B[Split 60/20/20<br/>before any fitting]
+    B --> C[Rule baseline<br/>written protocol]
+    B --> D[Logistic model<br/>threshold tuned on validation]
+    C --> E{Pre-set selection rule<br/>on the test set, used once}
+    D --> E
+    E --> F[Ranked proposal<br/>with reasons]
+    F --> G[A person reviews<br/>and decides]
+```
+
+Run from this folder (standard library only; Python 3.9+):
+
+```bash
+PYTHONPATH=src python -m ai_ops.evaluate
+python -m pytest tests
+```
+
+Not written yet: the twelve standard documentation sections and the live demo.
 
 ## Evidence labels
 

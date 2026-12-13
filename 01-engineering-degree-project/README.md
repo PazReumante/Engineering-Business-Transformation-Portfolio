@@ -43,6 +43,15 @@ Supporting notes (Spanish): [method](docs/method.md), [technical note](docs/tech
 
 ## Code and data
 
+```mermaid
+flowchart LR
+    A[Synthetic inputs<br/>geometry, equipment, unit prices] --> B[Validation<br/>types, ranges, units]
+    B --> C[Unit costs, CLP/t<br/>drilling, blasting, loading, haulage]
+    C --> D[Total cost per tonne<br/>checked against the reference case]
+    C --> E[Sensitivity<br/>one variable at a time]
+    F[Cash flows] --> G[NPV]
+```
+
 `src/deg_feasibility/model.py` implements the unit-cost and NPV formulas from [docs/method.md](docs/method.md) with `Decimal` arithmetic, input validation (types, finiteness, ranges, units) and a one-variable sensitivity helper. Reference inputs are synthetic; no private data is used. The reference unit costs are checked against the tolerances in section 4 of the method (total about 8,488 CLP/t). Tests are in [tests/](tests/).
 
 ```bash

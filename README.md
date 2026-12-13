@@ -1,8 +1,36 @@
 # Engineering Business Transformation Portfolio
 
+**Paz Reumante** · Mining engineer working on operational data, process automation and applied AI.
+Open to roles in Data Science, AI, Business Intelligence, Process Automation and Business Transformation.
+[LinkedIn](https://www.linkedin.com/in/pazreumanteoyanedel/) · [GitHub](https://github.com/PazReumante)
+
+<!-- Pending owner decision: one line on professional experience (roles and years, at CV level). Company names stay out until decided. -->
+
+## Start here
+
+Five case studies, each with runnable code and tests on synthetic data. Three worth opening first:
+
+- **Applied AI:** to flag critical operational exceptions, a simple rule set caught 35 of 45 with 57 alerts; a trained model caught the same 35 with 64, and a severity-only rule needed 195. The rule set was chosen. [Results](05-applied-ai-for-business-operations/docs/results.md)
+- **SCADA toolkit:** one day of per-second plant data reduced to exact 10-minute marks, in Python and as an Excel macro (not yet run in desktop Excel), reporting every mark it could not fill. [How it works](02-scada-operational-data-processing-toolkit/README.md#how-it-works)
+- **Real estate operations:** a seven-state workflow and a cent-exact reconciliation of orders and invoices that turns each mismatch into a finding for a person. [How it works](03-real-estate-operations-optimisation/README.md#how-it-works)
+
+## Projects
+
+| Project | Industry | Primary Focus | Status | Built so far |
+|----------|----------|---------------|--------|--------------|
+| [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
+| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | Synthetic plant data, Python time filter and rebuilt VBA modules, with tests |
+| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | Data model and order/invoice reconciliation prototype, with tests |
+| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
+| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
+
+**Status** is the official status from [projects.yaml](projects.yaml). **Built so far** summarises the [What exists today](#what-exists-today) table; all prototypes use synthetic data.
+
+---
+
 ## Overview
 
-This repository documents engineering and business transformation work drawn from my academic and professional career. Case studies are being built progressively; the status of each one is shown in the table below.
+This repository documents engineering and business transformation work drawn from my academic and professional career. Case studies are being built progressively; the status of each one is shown in the table above.
 
 Rather than showcasing technologies in isolation, the goal of each project is to show how engineering thinking, structured problem-solving and data-driven decision-making can improve operational performance and standardise business processes. No measured business result is claimed anywhere in this repository today; see [What exists today](#what-exists-today).
 
@@ -109,20 +137,6 @@ Engineering Business Transformation Portfolio
 ├── 04 Business Process Automation
 └── 05 Applied AI for Business Operations
 ```
-
----
-
-## Featured Projects
-
-| Project | Industry | Primary Focus | Status | Built so far |
-|----------|----------|---------------|--------|--------------|
-| [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
-| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | Synthetic plant data, Python time filter and rebuilt VBA modules, with tests |
-| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | Data model and order/invoice reconciliation prototype, with tests |
-| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
-| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
-
-**Status** is the official status from [projects.yaml](projects.yaml). **Built so far** summarises the [What exists today](#what-exists-today) table; all prototypes use synthetic data.
 
 ---
 
