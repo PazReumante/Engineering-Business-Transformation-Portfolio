@@ -6,7 +6,7 @@ This repository documents engineering and business transformation work drawn fro
 
 Rather than showcasing technologies in isolation, the goal of each project is to show how engineering thinking, structured problem-solving and data-driven decision-making can improve operational performance and standardise business processes. No measured business result is claimed anywhere in this repository today; see [What exists today](#what-exists-today).
 
-The portfolio is meant to reflect the evolution of my professional journey (declared by the author, not evidenced by this repository):
+The portfolio follows the evolution of my professional journey:
 
 **Engineering → Operations → Data Analytics → Process Improvement → Automation → Applied Artificial Intelligence**
 
@@ -18,15 +18,15 @@ Where original material is confidential or no longer available, the work is reco
 
 Engineering is more than a technical discipline—it is a structured way of understanding complex systems and improving how they operate.
 
-My career focus, as declared by the author, is on identifying operational bottlenecks, analysing business processes and improving efficiency, standardisation and decision-making. This statement is not itself evidence; individual claims are evidenced, or marked pending, in the table below.
+My career focus is on identifying operational bottlenecks, analysing business processes and improving efficiency, standardisation and decision-making.
 
-My professional goal is to integrate Engineering, Business Operations, Data Analytics and Artificial Intelligence to build intelligent operational systems that generate measurable business value. This is a goal, not an achieved result.
+My professional goal is to integrate Engineering, Business Operations, Data Analytics and Artificial Intelligence to build intelligent operational systems that generate measurable business value.
 
 ---
 
 ## Engineering Approach
 
-This is the engineering methodology the projects aim to follow. It is a working method, not a claim that every step has been completed for every project.
+This is the working method behind the projects.
 
 ```text
 Understand
@@ -114,13 +114,15 @@ Engineering Business Transformation Portfolio
 
 ## Featured Projects
 
-| Project | Industry | Primary Focus | Status |
-|----------|----------|---------------|--------|
-| [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress |
-| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | Planned |
-| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | Planned |
-| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | Planned |
-| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing |
+| Project | Industry | Primary Focus | Status | Built so far |
+|----------|----------|---------------|--------|--------------|
+| [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
+| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | Planned | Synthetic plant data, Python time filter and rebuilt VBA modules, with tests |
+| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | Planned | Data model and order/invoice reconciliation prototype, with tests |
+| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | Planned | KPI dictionary, ETL and migration prototype, with tests |
+| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
+
+**Status** is the official status from [projects.yaml](projects.yaml). **Built so far** summarises the [What exists today](#what-exists-today) table; all prototypes use synthetic data.
 
 ---
 
@@ -158,7 +160,7 @@ Verified against the repository tree on 2026-12-11. Status labels: **historical 
 
 ## Technical Areas
 
-The lists below are areas of interest and experience as declared by the author. They are not a statement that each is evidenced in this repository; see [What exists today](#what-exists-today).
+Areas of experience and interest. What each project evidences today is listed in [What exists today](#what-exists-today).
 
 ### Engineering
 
