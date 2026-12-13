@@ -134,6 +134,6 @@ The PR reviewer checks the naming rules (§3) and documentation rules (§4). The
 
 ## Open items
 
-1. **DEG migration (separate PR).** `01-engineering-degree-project/` uses `docs/NN_Title.md` files whose numbers and titles do not match §3.2. It also has folders outside §1.2 (`deliverables/`, `references/`), misspelled file names (`references/standars.md`, `assets/worflow.md`) and no `assets/README.md`. Renaming breaks links, so it needs its own PR. The migration must not move folders only for appearance: each change must fix a mismatch with §1.2 or §3.
+1. **DEG migration (partly done).** Done: the old `docs/NN_Title.md` drafts are removed, because the twelve §3.2 sections replace them; `assets/` is removed, because it held only pointer files and no figures (§1.2, §1.3); `references/standars.md` is renamed `references/standards.md`. Still open: the folders outside §1.2 (`deliverables/`, `references/`). The migration must not move folders only for appearance: each change must fix a mismatch with §1.2 or §3.
 2. **Root README "Repository Standards".** It still lists "Deliverables" and a six-part structure. It should point to this document. This belongs to the README owner's task.
 3. **`.xlsm` for SCADA.** The forbidden-files rule blocks `.xlsm`, which is a SCADA deliverable. This was raised in the Phase 02 QA review and needs an ADR before SCADA starts.
