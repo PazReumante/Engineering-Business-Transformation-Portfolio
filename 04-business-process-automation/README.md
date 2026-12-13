@@ -3,7 +3,7 @@
 Simulated case on automating operational reporting and billing for service contracts across several industries. The work defines how a process would measure seven fictitious service contracts, so that every figure in a later demo can be recomputed.
 
 **Project ID:** BPA  
-**Individual contribution:** Not yet declared. The only artefact so far is a KPI dictionary written for this portfolio; no historical contribution is claimed.  
+**Individual contribution:** not yet declared; no historical contribution is claimed.  
 **Nature of the work:** simulation. See [Evidence labels](#evidence-labels).  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
@@ -15,7 +15,25 @@ Not yet written. The problem statement (section 3) has not been drafted for this
 
 ## Approach and decision
 
-So far, one decision is documented: ratio KPIs are aggregated as the sum of numerators over the sum of denominators, not as an average of ratios. The KPI dictionary gives a worked example. Architecture and methodology sections are not yet written.
+Fourteen synthetic source files from seven contracts, in seven different layouts, are standardised, loaded into one database and turned into KPIs that can be recomputed by hand.
+
+```mermaid
+flowchart LR
+    A[14 synthetic sources<br/>7 layouts, CSV and XLSX] --> B[ETL<br/>dates, decimals, status vocabulary]
+    B --> C{Validation}
+    C -- invalid --> R[Rejects table<br/>with reason and row]
+    C -- valid --> D[Idempotent migration<br/>SQLite, dedup, versioned mapping]
+    D --> E[Reconciliation<br/>read = loaded + duplicates + rejected]
+    D --> F[KPIs<br/>sum of numerators / sum of denominators]
+```
+
+Documented decisions:
+
+- Ratio KPIs are aggregated as the sum of numerators over the sum of denominators, not as an average of ratios (worked example in the KPI dictionary).
+- Money is held in integer cents; an amount with more than two decimals is rejected, never rounded.
+- Re-running the load on unchanged sources changes nothing, so the process can be repeated safely.
+
+Architecture and methodology sections are not yet written.
 
 ## Result and validation
 

@@ -1,6 +1,6 @@
 # SCADA-03 — Exact temporal filter
 
-Status: proposed (FRO-29). Implements [temporal-contract.md](temporal-contract.md);
+Status: proposed. Implements [temporal-contract.md](temporal-contract.md);
 the contract wins in any disagreement. Spanish version: [filter.es.md](filter.es.md).
 
 ## API

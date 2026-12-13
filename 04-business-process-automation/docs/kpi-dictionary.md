@@ -6,7 +6,6 @@
 > resultados históricos de nadie. Ver `docs/PRIVACY.md`.
 
 - **Proyecto:** BPA (Business Process Automation)
-- **Fase / tarea:** Fase 03 · FRO-22
 - **Versión:** 0.3 (corrección tras dictámenes QA sobre PR #18 y rama v3; pendiente de nueva QA)
 - **Estado de evidencia:** simulación (no es histórico declarado, ni artefacto inspeccionado)
 
@@ -282,7 +281,7 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 | --- | --- |
 | Datos 100 % sintéticos, sin nombres reales | `docs/PRIVACY.md` (decisión de privacidad del Board) |
 | Ratios agregados como Σ numeradores / Σ denominadores | Criterio de calidad del entregable: «ponderar ratios» |
-| Cada KPI con fórmula, numerador, denominador, unidad, granularidad, periodo, fuente y excepción | Descripción de la tarea FRO-22 |
+| Cada KPI con fórmula, numerador, denominador, unidad, granularidad, periodo, fuente y excepción | Criterio de aceptación del entregable |
 | Contenido marcado como simulación | Regla común: distinguir histórico, reconstrucción, simulación y prototipo |
 | Pesos del índice compuesto y rangos de calidad | Supuestos ficticios del demo, sin respaldo en datos reales |
 

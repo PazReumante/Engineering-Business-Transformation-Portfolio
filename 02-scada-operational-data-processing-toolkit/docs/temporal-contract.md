@@ -1,7 +1,7 @@
 # SCADA-01 — Temporal contract of the sampling filter
 
 Status: Proposed (review: Data & AI Engineer; approval and merge: project owner)
-Task: FRO-20 (SCADA-01). Executable form: [`tests/test_oracles.py`](../tests/test_oracles.py).
+Executable form: [`tests/test_oracles.py`](../tests/test_oracles.py).
 
 This document defines **what** the SCADA sampling filter (SCADA-02) must
 return when it reduces a high-frequency series (typically 1 Hz) to fixed

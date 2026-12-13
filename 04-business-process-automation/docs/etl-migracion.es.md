@@ -5,7 +5,7 @@
 > planta, y no deben leerse como resultados históricos de nadie. Ver `docs/PRIVACY.md`.
 > English version: [etl-migration.md](etl-migration.md).
 
-- **Tarea:** FRO-32 (fase 03) · depende de BPA-01 ([diccionario de KPI](kpi-dictionary.md) v0.3)
+- **Depende de:** BPA-01 ([diccionario de KPI](kpi-dictionary.md) v0.3)
 - **Estado de evidencia:** simulación + código prototipo con tests automáticos. No se ha ejecutado con datos reales.
 
 ## Qué hace

@@ -1,12 +1,35 @@
 # SCADA Operational Data Processing Toolkit
 
-All data in this project is **synthetic** (no real plant, company or person).
+Toolkit that takes one day of plant sensor readings, recorded every second, and keeps only the readings at exact time marks (every 10, 60 or N minutes), reporting every mark it could not fill instead of hiding it. All data in this project is **synthetic** (no real plant, company or person).
 
-- SCADA-00: synthetic reverse-osmosis plant data. See [docs/data-dictionary.md](docs/data-dictionary.md).
-- SCADA-01: temporal contract and test oracle. See [docs/temporal-contract.md](docs/temporal-contract.md).
-- SCADA-03: exact-mode temporal filter `scada_toolkit.filter.select_exact`.
-  See [docs/filter.md](docs/filter.md) (EN), [docs/filter.es.md](docs/filter.es.md) (ES) and
-  [docs/benchmark.md](docs/benchmark.md).
+**Project ID:** SCADA  
+**Individual contribution:** not yet declared; no historical contribution is claimed.  
+**Nature of the work:** prototype with synthetic data.  
+**Project status:** in progress  
+**Demo:** not started. No demo is live.  
+**Main evidence:** [Exact-mode filter](docs/filter.md) ([ES](docs/filter.es.md)) · [Benchmark](docs/benchmark.md) · [Temporal contract](docs/temporal-contract.md)
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Synthetic plant data<br/>1 reading per second, 86,400 rows<br/>with injected gaps and duplicates] --> B[Reader<br/>finds the header, joins date and time]
+    B --> C[Exact-mode filter<br/>Python select_exact]
+    B --> D[Excel macro<br/>VBA, same rules]
+    C --> E[One row per mark<br/>ok, missing, conflict or invalid value]
+    D --> E
+    E --> F[Report<br/>expected = ok + missing + conflict + invalid]
+```
+
+Invalid values are reported, never replaced. A test oracle checks the filter against the list of injected edge cases.
+
+## Documentation
+
+- Synthetic reverse-osmosis plant data: [data dictionary](docs/data-dictionary.md).
+- Temporal contract and test oracle: [temporal contract](docs/temporal-contract.md).
+- Exact-mode filter `scada_toolkit.filter.select_exact`: [EN](docs/filter.md), [ES](docs/filter.es.md) and [benchmark](docs/benchmark.md).
+
+## Run it
 
 ```bash
 pip install -r requirements.txt
@@ -16,7 +39,7 @@ PYTHONPATH=src python -m scada_toolkit.filter data/sample_24h.csv out.csv --inte
   --start "2026-03-14 12:00:00" --end "2026-03-15 12:00:00"
 ```
 
-## SCADA-02 — Excel macro filter
+## Excel macro filter
 
 VBA modules in [`excel/vba/`](excel/vba/) filter a CSV/XLSX to exact 10 / 60 /
 N-minute marks into a new sheet. Build steps: [`excel/BUILD.md`](excel/BUILD.md).

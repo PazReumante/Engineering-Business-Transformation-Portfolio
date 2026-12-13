@@ -1,6 +1,6 @@
 # SCADA-02 — Filtro con macros de Excel
 
-Tarea: FRO-31. Implementa en VBA, desde cero y solo con datos sintéticos, la
+Implementa en VBA, desde cero y solo con datos sintéticos, la
 regla de modo exacto de [temporal-contract.md](temporal-contract.md).
 
 ## Qué hace
