@@ -43,3 +43,8 @@ node_modules/
 
 # Python virtual environments
 .venv/
+
+# Coverage data
+.coverage
+.coverage.*
+htmlcov/
