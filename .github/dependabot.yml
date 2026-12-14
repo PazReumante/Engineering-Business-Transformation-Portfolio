@@ -1,0 +1,24 @@
+# Keeps GitHub Actions (pinned by commit hash) and Python pins up to date.
+# Monthly and grouped, so it opens at most one pull request per ecosystem and folder.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directories:
+      - /
+      - /01-engineering-degree-project
+      - /02-scada-operational-data-processing-toolkit
+      - /03-real-estate-operations-optimisation
+      - /04-business-process-automation
+      - /05-applied-ai-for-business-operations
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
