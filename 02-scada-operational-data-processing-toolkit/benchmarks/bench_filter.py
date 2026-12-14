@@ -40,7 +40,7 @@ print(f"python {platform.python_version()} | pandas {pd.__version__} | numpy {np
 df, tcol = df_tcol
 print(f"read_scada_csv: rows={len(df)} median={t_med:.3f}s min={t_min:.3f}s")
 for interval in (10, 60):
-    (sel, rep), med, mn = timed(lambda: select_exact(
+    (sel, rep), med, mn = timed(lambda interval=interval: select_exact(
         df, tcol, interval, START, START + pd.Timedelta(hours=24), value_columns=cols, ranges=ranges))
     print(f"select_exact {interval:>2} min: marks={rep['expected']} ok={rep['ok']} "
           f"missing={rep['missing']} invalid_value={rep['invalid_value']} "

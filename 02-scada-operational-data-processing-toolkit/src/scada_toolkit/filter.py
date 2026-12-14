@@ -180,6 +180,7 @@ def select_exact(df: pd.DataFrame, time_col, interval_min: int,
     counts = dict.fromkeys(("ok", "missing", "conflict", "invalid_value"), 0)
     dup = 0
     recs = []
+    bad: list[str]
     for m in marks:
         rows = groups.get(m)
         if not rows:

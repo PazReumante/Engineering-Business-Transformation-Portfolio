@@ -12,7 +12,7 @@ Rules (documented in docs/etl-migration.md):
   destination counts/totals equal the loaded ones.
 """
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .etl import Reject, SourceSpec, extract, standardise
 
@@ -138,7 +138,7 @@ class SourceReport:
     unparsed_amount_rows: int = 0
     dest_rows: int = 0
     dest_cents: int = 0
-    reject_reasons: dict = None
+    reject_reasons: dict = field(default_factory=dict)
 
     @property
     def reconciled(self):

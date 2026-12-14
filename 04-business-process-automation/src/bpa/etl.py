@@ -129,8 +129,8 @@ def parse_datetime(text, spec):
             seconds = int((Decimal(text) * 86400).to_integral_value())
             return EXCEL_EPOCH + dt.timedelta(seconds=seconds)
         return dt.datetime.strptime(text, DATE_FORMATS[spec.date_format])
-    except (ValueError, InvalidOperation, OverflowError):
-        raise RowError("BAD_DATE")
+    except (ValueError, InvalidOperation, OverflowError) as err:
+        raise RowError("BAD_DATE") from err
 
 
 def parse_date(text, spec):
@@ -145,8 +145,8 @@ def parse_decimal(text, spec):
         t = t.replace(",", "")
     try:
         return Decimal(t)
-    except InvalidOperation:
-        raise RowError("BAD_NUMBER")
+    except InvalidOperation as err:
+        raise RowError("BAD_NUMBER") from err
 
 
 def to_cents(text, spec):
@@ -199,7 +199,7 @@ def _invoice(row, spec):
     try:
         cents = to_cents(amount_text, spec)
     except RowError as err:
-        raise RowError(err.reason, None)
+        raise RowError(err.reason, None) from err
     try:
         close = parse_date(_get(row, spec, "period_close"), spec)
         issued = parse_date(_get(row, spec, "issued_on"), spec)
@@ -215,7 +215,7 @@ def _invoice(row, spec):
         if issued < close:
             raise RowError("ISSUED_BEFORE_PERIOD_CLOSE")
     except RowError as err:
-        raise RowError(err.reason, cents)
+        raise RowError(err.reason, cents) from err
     return Invoice(spec.contract_id, iid, close, issued, cents, corrected)
 
 
