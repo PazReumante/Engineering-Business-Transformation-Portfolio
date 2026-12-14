@@ -3,8 +3,8 @@
 Simulated case on automating operational reporting and billing for service contracts across several industries. The work defines how a process would measure seven fictitious service contracts, so that every figure in a later demo can be recomputed.
 
 **Project ID:** BPA  
-**Individual contribution:** not yet declared; no historical contribution is claimed.  
-**Nature of the work:** simulation. See [Evidence labels](#evidence-labels).  
+**Individual contribution:** synthesis of the author's professional experience in operational reporting and billing.  
+**Nature of the work:** synthesis of professional experience, with design data. See [Evidence labels](#evidence-labels).  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
 **Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md)
@@ -59,4 +59,4 @@ Every claim in this case belongs to one of these categories. Each document says 
 
 ## Confidentiality
 
-No original company files, names, figures or personal data are published. Data in this folder is synthetic, generated from scratch, or public, and is labelled as such.
+This case brings together the author's professional experience in operational reporting and billing. To respect the confidentiality of employers and clients, no company name, original file, figure or personal data is published. The datasets are design data generated with a fixed seed and include the faults typical of a real operation (mixed layouts, malformed dates and numbers, duplicates), so every result can be recomputed. They contain no client records.

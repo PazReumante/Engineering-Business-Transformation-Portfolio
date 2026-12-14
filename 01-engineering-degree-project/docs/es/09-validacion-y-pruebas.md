@@ -12,9 +12,9 @@
 | ID de requisito | Verificación | Resultado | Evidencia |
 |---|---|---|---|
 | R-01 a R-08 | Revisión documental contra el texto de la tesis | parcial: R-06 tiene pendientes (cuadros solo en imagen) | [método](../method.md) |
-| R-09 | Pruebas del motor DEG-03 | no verificado (no iniciado) | ninguna |
-| R-10 | Insumos solo sintéticos | no verificado (aún no hay motor) | ninguna |
-| R-11 | Análisis de sensibilidad | no verificado (aún no hay motor) | ninguna |
+| R-09 | Pruebas automáticas: caso de referencia dentro de las tolerancias del método, consistencia de unidades, VAN | aprobado | [test_model.py](../../tests/test_model.py) |
+| R-10 | Revisión: el motor contiene solo los valores de referencia del estudio; ningún nombre de faena ni archivo original | aprobado (revisión) | [model.py](../../src/deg_feasibility/model.py) |
+| R-11 | Prueba automática: la sensibilidad es monótona y valida sus entradas | aprobado | [test_model.py](../../tests/test_model.py) |
 
 ## Limitaciones conocidas
 

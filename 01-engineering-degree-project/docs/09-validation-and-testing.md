@@ -12,9 +12,9 @@
 | Requirement ID | Check | Result | Evidence |
 |---|---|---|---|
 | R-01 to R-08 | Documentary review against the thesis text | partial: R-06 has pending items (image-only tables) | [method](method.md) |
-| R-09 | DEG-03 engine tests | not verified (not started) | none |
-| R-10 | Synthetic-only inputs | not verified (no engine yet) | none |
-| R-11 | Sensitivity analysis | not verified (no engine yet) | none |
+| R-09 | Automated tests: reference case within the method's tolerances, unit consistency, NPV | pass | [test_model.py](../tests/test_model.py) |
+| R-10 | Review: the engine holds only the study's reference values; no site name or original file | pass (review) | [model.py](../src/deg_feasibility/model.py) |
+| R-11 | Automated test: sensitivity is monotonic and validates its inputs | pass | [test_model.py](../tests/test_model.py) |
 
 ## Known limitations
 

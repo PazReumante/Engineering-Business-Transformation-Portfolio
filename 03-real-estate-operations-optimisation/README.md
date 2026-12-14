@@ -51,4 +51,4 @@ The twelve standard documentation sections (see [conventions](../docs/convention
 
 ## Confidentiality
 
-No company, client, lender, person or system name appears here. Private source material is not published.
+The current process (AS-IS) is based on an internal procedure reviewed first-hand. To protect the confidentiality of the company and its clients, no company, client, lender, person or system name and no original document is published; the data model and the dataset were built for this portfolio from that process.

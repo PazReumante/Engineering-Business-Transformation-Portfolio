@@ -4,7 +4,7 @@ Seminario de título de Ingeniería en Minas realizado en Chile en 2018. El equi
 
 **Rol:** coautora del seminario de título.  
 **Enfoque oficial:** Factibilidad Técnica y Económica. **Estado del proyecto:** En curso. **Demo:** no iniciada; no hay ninguna demo en vivo.
-**Naturaleza:** histórico (declarado); el motor DEG-03 es un prototipo con datos sintéticos.
+**Naturaleza:** histórico (declarado); el motor DEG-03 es un prototipo que reproduce los costos unitarios del estudio (8.487,73 CLP/t) dentro de las tolerancias del método.
 **Versión en inglés:** [README](README.md).  
 **Evidencia principal:** [Nota técnica pública](docs/technical-analysis.md).
 
@@ -62,4 +62,4 @@ Histórico (declarado), artefacto inspeccionado, reconstrucción, simulación y 
 
 ## Confidencialidad
 
-No se publican nombres de la mina, de empresas ni de terceros, ni archivos originales. La coautoría se cita sin nombre. Los datos son sintéticos o públicos.
+Este caso proviene de un estudio minero real. Para resguardar la confidencialidad de la empresa y de la faena, no se publican sus nombres ni los archivos originales. La coautoría se cita sin nombre. El motor de cálculo reproduce los costos unitarios informados en ese estudio (8.487,73 CLP/t) dentro de las tolerancias del método; las demás cifras son valores ilustrativos que siguen el mismo método.

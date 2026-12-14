@@ -4,7 +4,7 @@ Degree seminar in Mining Engineering carried out in Chile in 2018. The team stud
 
 **Project ID:** DEG  
 **Individual contribution:** co-author of the degree seminar; the co-author is cited without a name and the share of work is not declared.  
-**Nature of the work:** historical (declared) study, documented through inspected artefacts and a documentary reconstruction. The DEG-03 engine is a prototype with synthetic inputs. See [Evidence labels](#evidence-labels).  
+**Nature of the work:** historical (declared) study, documented through inspected artefacts and a documentary reconstruction. The DEG-03 engine is a prototype that reproduces the study's unit costs (8,487.73 CLP/t) within the method's tolerances. See [Evidence labels](#evidence-labels).  
 **Project status:** In Progress  
 **Demo:** not started. No demo is live. See [Live demo](docs/11-live-demo.md).  
 **Main evidence:** [Method, formulas and reference case](docs/method.md)  
@@ -82,4 +82,4 @@ Limits: the engine does not reproduce the original cash flow (tables pending, se
 
 ## Confidentiality
 
-No mine, company or third-party names, original files or private figures are published. Data here is synthetic or public.
+This case comes from a real mining study. To respect the confidentiality of the company and the site, their names and the original files are not published. The calculation engine reproduces the unit costs reported in that study (8,487.73 CLP/t) within the method's tolerances; the remaining figures are illustrative values that follow the same method.
