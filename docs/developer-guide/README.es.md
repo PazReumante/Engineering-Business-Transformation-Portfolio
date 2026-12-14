@@ -2,7 +2,7 @@
 
 Versión en inglés: [README.md](README.md).
 
-Esta guía explica cómo trabajar en este repositorio: prepararlo, ejecutar los checks que ejecuta el CI, seguir las reglas de ramas y pull requests, entender `projects.yaml` y añadir contenido a un proyecto. Todos los comandos se ejecutaron desde un clon limpio de `main` (commit `eddf140`, 2026-12-10) y la salida indicada es la que se obtuvo.
+Esta guía explica cómo trabajar en este repositorio: prepararlo, ejecutar los checks que ejecuta el CI, seguir las reglas de ramas y pull requests, entender `projects.yaml` y añadir contenido a un proyecto. Todos los comandos se ejecutaron desde un clon limpio de `main` el 2026-12-14 con Python 3.13 (el CI usa 3.12), y los conteos indicados son los que se obtuvieron.
 
 Es una guía práctica. Las reglas de fondo están en [docs/conventions.md](../conventions.md), [docs/registry.md](../registry.md) y [docs/demo-contract.md](../demo-contract.md), documentos escritos en inglés; esta guía los enlaza en lugar de repetirlos.
 
@@ -11,9 +11,9 @@ Es una guía práctica. Las reglas de fondo están en [docs/conventions.md](../c
 | Herramienta | Para qué | Notas |
 |---|---|---|
 | Git | todo | |
-| Python 3.9 o superior | escáneres del CI, validador del registro, tests de proyectos | El CI usa 3.12; los scripts solo usan la biblioteca estándar. Esta guía se verificó con Python 3.9.6. |
+| Python 3.12 o superior | escáneres del CI, validador del registro, tests de proyectos, lint y tipos | El CI usa 3.12. Los scripts del CI solo usan la biblioteca estándar; el código de los proyectos necesita 3.10 o superior. |
 | Node.js con `npx` | lint de Markdown | El CI ejecuta `markdownlint-cli2` 0.17.2 mediante `npx`. |
-| `pip` y `venv` | solo los tests de SCADA | SCADA fija `pandas`, `numpy` y `pytest` en su `requirements.txt`. |
+| `pip` y `venv` | tests de proyectos y herramientas de calidad | Cada proyecto fija sus dependencias en su `requirements.txt`; `requirements-dev.txt` fija `ruff`, `mypy` y `pytest-cov`. |
 
 ## 2. Clonar
 
@@ -26,29 +26,32 @@ cd Engineering-Business-Transformation-Portfolio
 
 Las herramientas de CI del repositorio (`scripts/`, `tests/`) no necesitan instalación: usan la biblioteca estándar de Python.
 
-Cada proyecto declara sus propias dependencias. Hoy solo SCADA las tiene. Usa un entorno virtual (`.venv/` está ignorado por Git):
+Cada proyecto declara sus propias dependencias; SCADA es el único que necesita algo más que `pytest`. Usa un solo entorno virtual para todo (`.venv/` está ignorado por Git):
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r 02-scada-operational-data-processing-toolkit/requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
+for p in 0*/; do .venv/bin/pip install -r "$p/requirements.txt"; done
 ```
 
 ## 4. Ejecutar los checks del CI en local
 
-El CI (`.github/workflows/ci.yml`) tiene seis jobs. Ejecútalos todos antes de abrir un pull request, desde la raíz del repositorio.
+El CI (`.github/workflows/ci.yml`) tiene nueve jobs; `docs-impact` solo corre en pull requests. Otros dos workflows corren por su cuenta: CodeQL (`codeql.yml`) y OpenSSF Scorecard (`scorecard.yml`), cuyos resultados aparecen en la pestaña Security del repositorio. Ejecuta los comandos de abajo antes de abrir un pull request, desde la raíz del repositorio.
 
 | Job del CI | Comando | Resultado esperado |
 |---|---|---|
 | `tests` | `python3 -m unittest discover -s tests/ci` | `Ran 37 tests` ... `OK` |
-| `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 40 tests` ... `OK` |
+| `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 43 tests` ... `OK` |
 | `registry` (validación) | `python3 scripts/registry/validate_projects.py` | `projects.yaml: OK (5 projects)`, código 0 |
 | `secrets-scan` | `python3 scripts/ci/scan_secrets.py` | `secret scan: 0 finding(s)`, código 0 |
 | `secrets-scan` (historial) | `python3 scripts/ci/scan_secrets.py --history` | `secret history scan (--all): N commit(s), 0 finding(s)`, código 0. Necesita el historial completo: en un clon superficial ejecuta antes `git fetch --unshallow` |
 | `forbidden-terms` | `python3 scripts/ci/scan_forbidden.py` | `forbidden-terms scan: 0 finding(s)`, código 0 |
 | `structure` | `python3 scripts/ci/check_structure.py` | `structure: OK`, código 0 |
 | `lint` | `npx --yes markdownlint-cli2@0.17.2` | `Summary: 0 error(s)` |
+| `lint` (Python) | `ruff check .` (reglas en `ruff.toml`) | `All checks passed!` |
 | `links` | `python3 scripts/ci/check_links.py` | `link check: 0 finding(s)`, código 0. Solo enlaces internos y anclas; los enlaces externos no se comprueban |
-| `projects-tests` | `python -m pytest -q tests`, dentro de la carpeta de cada proyecto | todos los tests pasan en los cinco proyectos (instala antes `requirements.txt` donde el proyecto lo tenga) |
+| `projects-tests` (tipos) | `mypy --ignore-missing-imports src`, dentro de la carpeta de cada proyecto | `Success: no issues found` en los cinco proyectos |
+| `projects-tests` (tests) | `python -m pytest -q tests --cov=src --cov-branch --cov-fail-under=90`, dentro de la carpeta de cada proyecto | todos los tests pasan y la cobertura de ramas es de 90 % o más en los cinco proyectos |
 
 Notas:
 
@@ -56,23 +59,23 @@ Notas:
 - Los escáneres y el check de estructura leen `git ls-files`, así que solo ven archivos rastreados. Ejecuta `git add` sobre los archivos nuevos antes de correrlos. La excepción es `scan_secrets.py --history`, que lee el historial confirmado: los cambios sin commit no están en él.
 - Un código de salida distinto de cero indica hallazgos. Cada hallazgo se imprime con el ID de su regla.
 
-### Tests de proyectos (no los ejecuta el CI)
+### Tests de proyectos
 
-El CI aún no ejecuta las suites de tests de los proyectos. Ejecútalas tú cuando cambies código de un proyecto:
+El CI ejecuta los tests de todos los proyectos en cada pull request. Para correrlos tú, usa `pytest` desde la carpeta del proyecto; `unittest discover` no encuentra los tests de SCADA.
 
 ```bash
-# SCADA: desde su carpeta, con el entorno virtual instalado (48 passed)
-cd 02-scada-operational-data-processing-toolkit
-../.venv/bin/python -m pytest tests
-cd ..
-
-# RE: solo biblioteca estándar (Ran 11 tests ... OK)
-cd 03-real-estate-operations-optimisation
-python3 -m unittest discover -s tests
-cd ..
+for p in 0*/; do (cd "$p" && ../.venv/bin/python -m pytest -q tests); done
 ```
 
-La suite de SCADA tarda unos 45 segundos.
+| Proyecto | Tests al 2026-12-14 | Cobertura de ramas |
+|---|---|---|
+| DEG | 23 | 98 % |
+| SCADA | 77 | 92 % |
+| RE | 67 | 96 % |
+| BPA | 21 | 94 % |
+| AI | 5 | 96 % |
+
+La suite de SCADA tarda alrededor de un minuto y medio; las demás, unos segundos.
 
 ## 5. Ramas y pull requests
 

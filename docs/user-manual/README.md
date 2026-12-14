@@ -35,7 +35,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 - **Status:** project in progress. Demo not started. Case not published.
 - **What exists today:** a generator of synthetic reverse-osmosis plant data, a 24-hour sample dataset, a data dictionary and a test suite. See [the project README](../../02-scada-operational-data-processing-toolkit/README.md). These are developer artefacts: there is nothing to open or click yet.
 - **What you will be able to do once the demo exists:** not yet defined: the repository defines no demo scope for this project.
-- **Usage instructions:** to be written when a demo exists. To run the existing tests, see the [developer guide](../developer-guide/README.md#project-tests-not-run-by-ci).
+- **Usage instructions:** to be written when a demo exists. To run the existing tests, see the [developer guide](../developer-guide/README.md#project-tests).
 
 ## RE: Real Estate Operations Optimisation
 

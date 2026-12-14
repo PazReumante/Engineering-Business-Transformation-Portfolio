@@ -39,7 +39,7 @@ flowchart LR
 
 ## Result and validation
 
-No results are claimed. The state machine, the data model and the reconciliation are tested only against synthetic fixtures (`python -m unittest discover -s tests`). No QA verdict exists yet.
+No results are claimed. The state machine, the data model and the reconciliation are tested only against synthetic fixtures (`python -m pytest -q tests`, run from this folder). No QA verdict exists yet.
 
 ## Documentation
 

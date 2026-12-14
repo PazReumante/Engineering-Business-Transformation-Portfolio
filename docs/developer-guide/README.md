@@ -2,7 +2,7 @@
 
 Spanish version: [README.es.md](README.es.md).
 
-This guide explains how to work on this repository: set it up, run the checks that CI runs, follow the branch and pull request rules, understand `projects.yaml` and add content to a project. Every command below was run from a clean clone of `main` (commit `eddf140`, 2026-12-10) and the output shown is what that run printed.
+This guide explains how to work on this repository: set it up, run the checks that CI runs, follow the branch and pull request rules, understand `projects.yaml` and add content to a project. Every command below was run from a clean clone of `main` on 2026-12-14 with Python 3.13 (CI uses 3.12), and the counts shown are what that run printed.
 
 It is a how-to guide. The rules behind it live in [docs/conventions.md](../conventions.md), [docs/registry.md](../registry.md) and [docs/demo-contract.md](../demo-contract.md); this guide links to them instead of repeating them.
 
@@ -11,9 +11,9 @@ It is a how-to guide. The rules behind it live in [docs/conventions.md](../conve
 | Tool | Needed for | Notes |
 |---|---|---|
 | Git | everything | |
-| Python 3.9 or newer | CI scanners, registry validator, project tests | CI uses 3.12; the scripts use only the standard library. Python 3.9.6 was used to verify this guide. |
+| Python 3.12 or newer | CI scanners, registry validator, project tests, lint and type checks | CI uses 3.12. The CI scripts use only the standard library; the project code needs 3.10 or newer. |
 | Node.js with `npx` | Markdown lint | CI runs `markdownlint-cli2` 0.17.2 through `npx`. |
-| `pip` and `venv` | SCADA tests only | SCADA pins `pandas`, `numpy` and `pytest` in its `requirements.txt`. |
+| `pip` and `venv` | project tests and quality tools | Each project pins its dependencies in its `requirements.txt`; `requirements-dev.txt` pins `ruff`, `mypy` and `pytest-cov`. |
 
 ## 2. Clone
 
@@ -26,29 +26,32 @@ cd Engineering-Business-Transformation-Portfolio
 
 The repository's own CI tooling (`scripts/`, `tests/`) needs no installation: it uses the Python standard library.
 
-Each project declares its own dependencies. Today only SCADA has any. Use a virtual environment (`.venv/` is ignored by Git):
+Each project declares its own dependencies; SCADA is the only one that needs more than `pytest`. Use one virtual environment for everything (`.venv/` is ignored by Git):
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r 02-scada-operational-data-processing-toolkit/requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
+for p in 0*/; do .venv/bin/pip install -r "$p/requirements.txt"; done
 ```
 
 ## 4. Run the CI checks locally
 
-CI (`.github/workflows/ci.yml`) has six jobs. Run all of them before opening a pull request, from the repository root.
+CI (`.github/workflows/ci.yml`) has nine jobs; `docs-impact` runs only on pull requests. Two more workflows run on their own: CodeQL (`codeql.yml`) and OpenSSF Scorecard (`scorecard.yml`), whose results appear in the repository's Security tab. Run the commands below before opening a pull request, from the repository root.
 
 | CI job | Command | Expected result |
 |---|---|---|
 | `tests` | `python3 -m unittest discover -s tests/ci` | `Ran 37 tests` ... `OK` |
-| `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 40 tests` ... `OK` |
+| `registry` (tests) | `python3 -m unittest discover -s tests/registry` | `Ran 43 tests` ... `OK` |
 | `registry` (validation) | `python3 scripts/registry/validate_projects.py` | `projects.yaml: OK (5 projects)`, exit 0 |
 | `secrets-scan` | `python3 scripts/ci/scan_secrets.py` | `secret scan: 0 finding(s)`, exit 0 |
 | `secrets-scan` (history) | `python3 scripts/ci/scan_secrets.py --history` | `secret history scan (--all): N commit(s), 0 finding(s)`, exit 0. Needs full history: in a shallow clone run `git fetch --unshallow` first |
 | `forbidden-terms` | `python3 scripts/ci/scan_forbidden.py` | `forbidden-terms scan: 0 finding(s)`, exit 0 |
 | `structure` | `python3 scripts/ci/check_structure.py` | `structure: OK`, exit 0 |
 | `lint` | `npx --yes markdownlint-cli2@0.17.2` | `Summary: 0 error(s)` |
+| `lint` (Python) | `ruff check .` (rules in `ruff.toml`) | `All checks passed!` |
 | `links` | `python3 scripts/ci/check_links.py` | `link check: 0 finding(s)`, exit 0. Internal links and anchors only; external links are not checked |
-| `projects-tests` | `python -m pytest -q tests`, run inside each project folder | all tests pass in each of the five projects (install `requirements.txt` first where the project has one) |
+| `projects-tests` (types) | `mypy --ignore-missing-imports src`, run inside each project folder | `Success: no issues found` in each of the five projects |
+| `projects-tests` (tests) | `python -m pytest -q tests --cov=src --cov-branch --cov-fail-under=90`, run inside each project folder | all tests pass and branch coverage is 90 % or more in each of the five projects |
 
 Notes:
 
@@ -56,23 +59,23 @@ Notes:
 - The scanners and the structure check read `git ls-files`, so they only see files that are tracked. Run `git add` on new files before running them. The exception is `scan_secrets.py --history`, which reads committed history: uncommitted changes are not in it.
 - A non-zero exit code means findings. Each finding is printed with its rule ID.
 
-### Project tests (not run by CI)
+### Project tests
 
-CI does not run the project test suites yet. Run them yourself when you change project code:
+CI runs every project's tests on each pull request. To run them yourself, use `pytest` from the project folder; `unittest discover` does not find the SCADA tests.
 
 ```bash
-# SCADA: from its folder, with the virtual environment active (48 passed)
-cd 02-scada-operational-data-processing-toolkit
-../.venv/bin/python -m pytest tests
-cd ..
-
-# RE: standard library only (Ran 11 tests ... OK)
-cd 03-real-estate-operations-optimisation
-python3 -m unittest discover -s tests
-cd ..
+for p in 0*/; do (cd "$p" && ../.venv/bin/python -m pytest -q tests); done
 ```
 
-SCADA's suite takes about 45 seconds.
+| Project | Tests on 2026-12-14 | Branch coverage |
+|---|---|---|
+| DEG | 23 | 98 % |
+| SCADA | 77 | 92 % |
+| RE | 67 | 96 % |
+| BPA | 21 | 94 % |
+| AI | 5 | 96 % |
+
+SCADA's suite takes about one and a half minutes; the others take a few seconds.
 
 ## 5. Branches and pull requests
 
