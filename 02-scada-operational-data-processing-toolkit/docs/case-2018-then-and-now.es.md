@@ -24,8 +24,12 @@ El mismo método (una fila por marca exacta de tiempo) está reconstruido en Pyt
 
 - 240.041 lecturas se reducen a 119 marcas de 10 minutos y 20 de una hora, todas completas.
 - Leer la exportación toma menos de 2 segundos y cada filtrado menos de medio segundo en un portátil.
-- La salida es un libro con una hoja por intervalo y un gráfico, como el que recibían los ingenieros: `python -m scada_toolkit.exact_workbook`.
+- La salida es un libro con una hoja por intervalo y un gráfico, como el que recibían los ingenieros: [`excel/output-2018-exact-marks.xlsx`](../excel/output-2018-exact-marks.xlsx), creado con `python -m scada_toolkit.exact_workbook`.
 - El cuadro de macro está recreado en [`excel/scada-reconstructed-workbook.xlsm`](../excel/scada-reconstructed-workbook.xlsm): botón **Load file**, listas de horas y minutos, ventana de tiempo opcional y botón **Accept**, que crea la hoja filtrada. Es un panel en una hoja, con el mismo código VBA de filtrado del proyecto. Ver [excel/BUILD.md](../excel/BUILD.md).
+
+![El cuadro de macro: botones Load file y Accept, casillas de horas y minutos, ventana de tiempo opcional y casilla de estado](../assets/panel-2018-recreation.png)
+
+![Las primeras marcas de la hoja de 10 minutos en una tabla, con la presión de alimentación y el caudal de permeado del ensayo](../assets/output-2018-exact-marks.png)
 
 ## Hoy: qué cambiaría
 
@@ -35,7 +39,9 @@ El mismo método (una fila por marca exacta de tiempo) está reconstruido en Pyt
 
 **2. Mostrar la calidad del dato en vez de esconderla.** Cada ventana indica qué porcentaje de lecturas tiene y si hay valores fuera de rango. En NREL, por ejemplo, la presión de rechazo marca más que la de alimentación en el 99 % de las lecturas, así que la caída de presión de esa membrana no se puede calcular, y la herramienta lo dice.
 
-**3. Normalizar antes de decidir.** El caudal y el paso de sales cambian con la presión y la temperatura aunque la membrana esté igual. Con una normalización al estilo de ASTM D4516, la variación del caudal de permeado entre ventanas válidas baja de 15,9 % a 4,9 %, y la del paso de sales de 24,1 % a 13,1 %. Lo que queda es lo que sí puede indicar un cambio en la membrana.
+**3. Normalizar antes de decidir.** El caudal y el paso de sales cambian con la presión y la temperatura aunque la membrana esté igual. Con una normalización al estilo de ASTM D4516, la variación del caudal de permeado entre ventanas válidas baja de 15,9 % a 4,9 %, y la del paso de sales de 24,1 % a 13,1 %. Lo que queda es lo que sí puede indicar un cambio en la membrana. Libro: [`excel/output-today-ro-indicators.xlsx`](../excel/output-today-ro-indicators.xlsx).
+
+![Caudal de permeado y paso de sales, medidos y normalizados, en las 88 ventanas válidas; las líneas normalizadas son mucho más planas](../assets/output-today-ro-indicators.png)
 
 **4. Medir la regla de limpieza antes de confiarle la decisión.** Probé la regla habitual "limpiar cuando la presión diferencial normalizada sube 15 %" contra el registro real de una desaladora industrial de agua de mar con 18 limpiezas (ESWRT, Su 2026). La regla estaba encendida antes de 12 de las 15 limpiezas con datos, pero también la mitad de todos los días, y solo 7 de sus 17 episodios de aviso terminaron en limpieza (precisión de 41 %). El mismo depósito llega a una conclusión parecida: los umbrales genéricos hay que calibrarlos en cada planta. La herramienta de hoy no reemplaza al ingeniero de proceso; le entrega indicadores normalizados y le muestra cuánto ha acertado cada regla en su propia planta.
 
@@ -45,18 +51,21 @@ El mismo método (una fila por marca exacta de tiempo) está reconstruido en Pyt
 | 15 % | 50 % | 17 | 7 | 41 % |
 | 20 % | 31 % | 15 | 7 | 47 % |
 
+![Subida normalizada de la presión diferencial por tren, con el umbral de 15 % y las fechas de las limpiezas reales](../assets/cleaning-rule-eswrt.png)
+
 ## Reproducir
 
 ```bash
 cd 02-scada-operational-data-processing-toolkit
 pip install -r requirements.txt
 export PYTHONPATH=src
-python -m scada_toolkit.exact_workbook data/nrel_export.csv.gz exact-marks.xlsx
-python -m scada_toolkit.ro_kpis data/nrel_export.csv.gz ro-indicators.xlsx
+python -m scada_toolkit.exact_workbook data/nrel_export.csv.gz excel/output-2018-exact-marks.xlsx
+python -m scada_toolkit.ro_kpis data/nrel_export.csv.gz excel/output-today-ro-indicators.xlsx
 python -m scada_toolkit.cleaning_rule data/eswrt
+python -m scada_toolkit.views    # las vistas PNG en assets/
 ```
 
-Los dos `.xlsx` se generan y no se suben: el repositorio solo acepta un archivo de Office, el libro con macros.
+Los dos libros de salida están en [`excel/`](../excel/), para descargarlos y abrirlos sin ejecutar nada. GitHub no muestra archivos de Excel en el navegador, así que las imágenes de arriba muestran lo que contienen.
 
 ## Fuentes
 

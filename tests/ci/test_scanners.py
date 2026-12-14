@@ -40,12 +40,18 @@ class ForbiddenTests(unittest.TestCase):
 
 
 SCADA_XLSM = "02-scada-operational-data-processing-toolkit/excel/scada-reconstructed-workbook.xlsm"
+SCADA_OUTPUTS = {"02-scada-operational-data-processing-toolkit/excel/output-2018-exact-marks.xlsx",
+                 "02-scada-operational-data-processing-toolkit/excel/output-today-ro-indicators.xlsx"}
 ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
 
 
 class ExceptionTests(unittest.TestCase):
-    def test_exception_is_one_exact_path(self):
-        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM}))
+    def test_exceptions_are_three_exact_paths(self):
+        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS}))
+
+    def test_output_workbooks_pass(self):
+        d = make_repo({path: "x" for path in SCADA_OUTPUTS})
+        self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED), [])
 
     def test_xlsm_in_allowed_path_passes(self):
         d = make_repo({SCADA_XLSM: "x"})
