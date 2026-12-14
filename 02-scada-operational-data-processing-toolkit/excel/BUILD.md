@@ -1,46 +1,65 @@
 # Building `scada-reconstructed-workbook.xlsm` (SCADA-02)
 
-The macro-enabled workbook is **rebuilt from scratch** from the five VBA
-modules in [`vba/`](vba/). It contains no private original and no real data.
-Test data: [`../data/sample_24h.csv`](../data/sample_24h.csv) (100 % synthetic).
+The macro workbook recreates the 2018 filter box as a panel on the sheet `Filter`:
+**Load file**, hour and minute lists, an optional time window, **Accept**. It holds
+only the panel and the seven VBA modules in [`vba/`](vba/): no data, no private
+original.
 
-Status: the `.bas` modules are delivered; the `.xlsm` is **not** committed yet
-(it must be built and tested in desktop Excel, see "Blocker" below).
+## How it is built
 
-## Steps (Excel for Windows or Mac, desktop)
+It is generated from the `.bas` sources, without Excel:
 
-1. Open Excel and create a new empty workbook.
-2. Open the VBA editor (`Alt+F11` on Windows, `Fn+Option+F11` on Mac).
-3. For each file in `vba/`: *File > Import File...* and pick it. Modules:
-   `ScadaParse.bas`, `ScadaIO.bas`, `ScadaFilter.bas`, `ScadaMain.bas`,
-   `ScadaSelfTest.bas`. Import `ScadaParse.bas` first.
-4. *Debug > Compile VBAProject*. There must be no error.
-5. Run `RunScadaSelfTests` (`Alt+F8`). Expected: `Passed: N  Failed: 0`.
-6. Run `RunScadaFilter`, pick `data/sample_24h.csv`, accept interval `10` and
-   an empty range. Expected: a new sheet `scada_filter_<date>_<time>` with
-   the summary and 144 marks (see the oracle counts in
-   [`../docs/temporal-contract.md`](../docs/temporal-contract.md)).
-7. Delete the test output sheets, then *Save As* `Excel Macro-Enabled Workbook
-   (*.xlsm)` named exactly `scada-reconstructed-workbook.xlsm` in this folder.
-   It is the only `.xlsm` path allowed by CI
-   (`.github/forbidden-files-exceptions.txt`).
-8. Before committing the file, confirm it holds only the modules and empty
-   sheets (no personal name in *File > Info > Inspect Document*).
+```bash
+cd 02-scada-operational-data-processing-toolkit
+PYTHONPATH=src python -m scada_toolkit.vba_project
+```
+
+`scada_toolkit.vba_project` writes the VBA project (`vbaProject.bin`) from source
+code following [MS-OVBA], with no compiled code, so Excel compiles the modules
+when the workbook opens. XlsxWriter writes the panel sheet, the lists and the two
+buttons. The output is deterministic: the same sources give the same bytes, and
+`tests/test_vba_project.py` fails if the committed workbook does not match the
+`.bas` files. **Rebuild and commit the workbook after any change in `vba/`.**
+
+Modules: `ScadaParse`, `ScadaIO`, `ScadaFilter`, `ScadaMain`, `ScadaSelfTest`
+(filter engine and self-tests), `ScadaForm` (logic behind the panel) and
+`ScadaPanel` (the two button macros).
+
+## Use it
+
+1. Open the workbook in desktop Excel (Windows or Mac) and enable macros.
+2. Press **Load file** and choose a raw export, for example
+   [`../data/nrel_2h.csv`](../data/nrel_2h.csv). The panel fills in the
+   timestamp column and proposes the time window of the file.
+3. Pick the hours and/or minutes (for example 0 h and 10 min) and press
+   **Accept**. A new sheet appears with one row per time mark and a summary of
+   rows read, marks without data and marks in conflict.
+4. Optional: run `RunScadaSelfTests` (`Alt+F8`). Expected: `Failed: 0`.
+
+`RunScadaFilter` still works from `Alt+F8` with the step-by-step dialogs.
+
+## Checks without Excel
+
+- `tests/test_vba_project.py`: every module stream decompresses back to its
+  `.bas` source, the project opens with `olefile`, and the buttons point to
+  `PanelLoadFile` and `PanelAccept`.
+- `tests/test_excel_vba.py`: static rules on every `.bas` (below).
+- LibreOffice imports all nine modules and links both buttons (checked by hand
+  during development; LibreOffice does not run Excel VBA faithfully, so it is
+  not a test of behaviour).
+
+The owner approved an earlier, Spanish-language build of this workbook. The
+self-test has not yet been run in desktop Excel; record its result here when it
+is.
 
 ## Design limits
 
 - No ActiveX, no `Declare` (Windows API), no `CreateObject`, no
-  `Scripting.Dictionary`: it runs on Windows and Mac.
+  `Scripting.Dictionary`: it runs on Windows and Mac. The panel uses sheet
+  cells and form buttons instead of a UserForm, so it needs no designer file.
 - Arrays only; the source file is opened read-only and never modified.
 - Application settings (screen updating, calculation, events, alerts, status
   bar) are saved first and restored in every exit path, including errors.
 - Output is always a **new** sheet with a unique name.
 
-## Blocker (recorded)
-
-Excel for Mac is installed on the build machine, but this environment cannot
-drive the VBA editor (importing modules needs a GUI session and *Trust access
-to the VBA project object model*). The modules were therefore **not compiled
-nor run in Excel**. Verification so far is static
-(`tests/test_excel_vba.py`). The reviewer or the owner must run steps 1-7 and
-record the self-test result in the task before the `.xlsm` is committed.
+[MS-OVBA]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/

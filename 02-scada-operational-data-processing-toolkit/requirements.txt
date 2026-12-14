@@ -1,3 +1,6 @@
 pandas==2.3.3
 numpy==2.0.2
 pytest==8.4.2
+openpyxl==3.1.5
+XlsxWriter==3.2.9
+olefile==0.47

@@ -17,6 +17,8 @@ Thumbs.db
 # Private originals (must never be committed; also blocked by CI)
 *.xlsx
 *.xlsm
+# The one approved exception (see .github/forbidden-files-exceptions.txt)
+!02-scada-operational-data-processing-toolkit/excel/scada-reconstructed-workbook.xlsm
 *.xls
 *.pptx
 *.ppt

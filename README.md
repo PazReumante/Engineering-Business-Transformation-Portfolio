@@ -11,7 +11,7 @@ Open to roles in Data Science, AI, Business Intelligence, Process Automation and
 Five case studies, each with runnable code and tests on synthetic data. Three worth opening first:
 
 - **Applied AI:** to flag critical operational exceptions, a simple rule set caught 35 of 45 with 57 alerts; a trained model caught the same 35 with 64, and a severity-only rule needed 195. The rule set was chosen. [Results](05-applied-ai-for-business-operations/docs/results.md)
-- **SCADA toolkit:** one day of per-second plant data reduced to exact 10-minute marks, in Python and as an Excel macro (not yet run in desktop Excel), reporting every mark it could not fill. [How it works](02-scada-operational-data-processing-toolkit/README.md#how-it-works)
+- **SCADA toolkit:** my 2018 Excel filter for a reverse-osmosis plant, recreated in Python and as a macro workbook, run on public seawater RO data, plus what I would add today: normalised indicators and a cleaning rule tested against 18 real cleanings. [2018 and today](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.md)
 - **Real estate operations:** a seven-state workflow and a cent-exact reconciliation of orders and invoices that turns each mismatch into a finding for a person. [How it works](03-real-estate-operations-optimisation/README.md#how-it-works)
 
 ## Projects
@@ -19,7 +19,7 @@ Five case studies, each with runnable code and tests on synthetic data. Three wo
 | Project | Industry | Primary Focus | Status | Built so far |
 |----------|----------|---------------|--------|--------------|
 | [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
-| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | Synthetic plant data, Python time filter and rebuilt VBA modules, with tests |
+| [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | 2018 filter recreated in Python and a macro workbook, on public RO data, with normalised indicators and tests |
 | [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | Data model and order/invoice reconciliation prototype, with tests |
 | [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
 | [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
@@ -151,7 +151,8 @@ Verified against the repository tree on 2026-12-14. Status labels: **historical 
 | DEG: feasibility engine (DEG-03): unit costs, NPV and sensitivity with tests | [Code and data](01-engineering-degree-project/README.md#code-and-data) | prototype (synthetic inputs); pending QA |
 | SCADA: synthetic plant data, generator and tests | [folder](02-scada-operational-data-processing-toolkit/), [data dictionary](02-scada-operational-data-processing-toolkit/docs/data-dictionary.md), [temporal contract](02-scada-operational-data-processing-toolkit/docs/temporal-contract.md) | prototype (synthetic data) |
 | SCADA: exact-mode time filter in Python, CSV export and benchmark | [Filter](02-scada-operational-data-processing-toolkit/docs/filter.md), [benchmark](02-scada-operational-data-processing-toolkit/docs/benchmark.md) | reconstruction (synthetic data); pending QA |
-| SCADA: Excel/VBA filter rebuilt from scratch | [VBA modules and build steps](02-scada-operational-data-processing-toolkit/docs/excel-filter.md) | reconstruction; the `.xlsm` workbook is not built or verified in Excel yet |
+| SCADA: Excel/VBA filter rebuilt from scratch | [VBA modules and build steps](02-scada-operational-data-processing-toolkit/docs/excel-filter.md) | reconstruction; the `.xlsm` workbook is generated from the modules, self-test not yet run in desktop Excel |
+| SCADA: 2018 filter and today's version on public RO data (NREL, ESWRT) | [2018 and today](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.md), [data sources](02-scada-operational-data-processing-toolkit/data/README.md) | historical (declared) for 2018; reconstruction and prototype for the code |
 | SCADA: case study with twelve sections | none | pending |
 | RE: AS-IS/TO-BE, state machine, 16-entity data model and seeded synthetic dataset | [README](03-real-estate-operations-optimisation/README.md), [AS-IS/TO-BE](03-real-estate-operations-optimisation/docs/as-is-to-be.md), [data model](03-real-estate-operations-optimisation/docs/data-model.md) | prototype (AS-IS from an inspected internal procedure, anonymised) |
 | RE: two-way order/invoice reconciliation (seven exception kinds, cent-exact) and operational KPIs | [Reconciliation and KPIs](03-real-estate-operations-optimisation/docs/reconciliation.md) | prototype (synthetic data); pending QA |
