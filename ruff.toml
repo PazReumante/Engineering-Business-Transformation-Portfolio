@@ -1,0 +1,15 @@
+# Python lint for the whole repository (CI jobs "lint" and "projects-tests").
+# Baseline that the code passes today; tighten it rule by rule, never loosen it.
+target-version = "py312"
+
+[lint]
+select = [
+  "E4", "E7", "E9", # pycodestyle errors that are real defects
+  "F",              # pyflakes: unused or undefined names
+  "W",              # pycodestyle warnings
+  "B",              # flake8-bugbear: likely bugs
+]
+ignore = [
+  "E741", # ambiguous name `l`: 15 uses in Real Estate and one CI script; to rename in a follow-up
+  "B905", # zip() without strict=: 19 uses; adding strict changes behaviour, to review case by case
+]
