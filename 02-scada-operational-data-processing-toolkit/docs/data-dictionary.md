@@ -66,3 +66,28 @@ also compares the committed CSV byte for byte).
 Simplified process model (no CIP cycles, start/stop sequences or alarms);
 noise is AR(1) Gaussian; ranges are plausible orders of magnitude for a generic
 plant, not specifications of any real equipment.
+
+## NREL export (public seawater RO membrane)
+
+**Public data**, not synthetic: one seawater RO membrane tested by NREL under steady, ramped, sinusoidal and wave-driven pressure (CC BY 4.0). Provenance, licence and every transformation: [data/README.md](../data/README.md).
+
+Sampling: 4 Hz (0.25 s), naive timestamps with milliseconds, `YYYY-MM-DD HH:MM:SS.fff`. Files: `data/nrel_export.csv.gz` (240,041 rows, 30 runs) and `data/nrel_2h.csv` (first two hours).
+
+| Column | Unit | Source column |
+|---|---|---|
+| `timestamp` | — | Run `Index` x 0.25 s on the assembled timeline |
+| `feed_flow_l_min` | L/min | Feed Flowrate |
+| `feed_pressure_bar` | bar | Feed Pressure (psi x 0.0689476) |
+| `feed_conductivity_uscm` | uS/cm | Feed Conductivity (mS/cm x 1000) |
+| `feed_temperature_c` | degC | Feed Temperature |
+| `permeate_flux_lmh` | L/(m2·h) | Water Flux |
+| `permeate_conductivity_uscm` | uS/cm | Permeate 1 Conductivity |
+| `permeate_flow_l_min` | L/min | Permeate 1 Flowrate |
+| `reject_conductivity_uscm` | uS/cm | Reject Conductivity (mS/cm x 1000) |
+| `reject_flow_l_min` | L/min | Reject Flowrate |
+| `reject_pressure_bar` | bar | Reject Pressure (psi x 0.0689476) |
+| `backpressure_valve_pct` | % | Backpressure Valve Open |
+| `feed_tds_est_mg_l` | mg/L | Estimated: feed conductivity [mS/cm] x 0.6638 x 1000 |
+| `run` | — | Name of the source run file |
+
+Known quirk, reported by `scada_toolkit.ro_kpis` and not corrected: reject pressure reads above feed pressure in 99 % of readings, so the channel pressure drop of this membrane cannot be computed from these sensors.

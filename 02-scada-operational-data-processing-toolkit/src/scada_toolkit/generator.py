@@ -127,7 +127,7 @@ def _inject(df: pd.DataFrame, rng: np.random.Generator, cols: list[str], n_gaps:
     n = len(df)
     tags: list[list[str]] = [[] for _ in range(n)]
     ts = df["timestamp"]
-    for i in np.flatnonzero((ts.dt.hour == 0) & (ts.dt.minute == 0) & (ts.dt.second == 0)):
+    for i in np.flatnonzero((ts.dt.hour == 0) & (ts.dt.minute == 0) & (ts.dt.second == 0)).tolist():
         tags[i].append("midnight")
 
     df = df.copy()

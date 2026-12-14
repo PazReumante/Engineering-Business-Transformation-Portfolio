@@ -1,9 +1,20 @@
 # SCADA-02 — Filtro con macros de Excel
 
-Implementa en VBA, desde cero y solo con datos sintéticos, la
-regla de modo exacto de [temporal-contract.md](temporal-contract.md).
+Implementa en VBA, desde cero, la regla de modo exacto de
+[temporal-contract.md](temporal-contract.md). Se escribió contra datos de
+prueba sintéticos y funciona con cualquier exportación CSV o XLSX, como la
+muestra pública de NREL en `data/nrel_2h.csv`.
 
-## Qué hace
+## El panel (cuadro de macro de 2018)
+
+El libro [`scada-reconstructed-workbook.xlsm`](../excel/scada-reconstructed-workbook.xlsm)
+abre en la hoja `Filter`, con la forma de la herramienta de 2018: **Load file**
+lee la exportación en bruto, dos listas definen el intervalo en horas y/o
+minutos, una ventana opcional limita el rango de tiempo y **Accept** escribe la
+hoja filtrada. Los botones ejecutan `PanelLoadFile` y `PanelAccept` (módulo
+`ScadaPanel`), que usan el mismo motor descrito abajo.
+
+## Macro paso a paso
 
 `RunScadaFilter` (`Alt+F8`):
 
@@ -32,5 +43,5 @@ valores inválidos y ventanas incorrectas. Son los mismos casos que
 
 ## Construcción y límites
 
-Ver [../excel/BUILD.md](../excel/BUILD.md). Aún no ejecutado en Excel de
-escritorio (bloqueo registrado allí).
+Ver [../excel/BUILD.md](../excel/BUILD.md). La autoprueba aún no se ha
+ejecutado en Excel de escritorio.
