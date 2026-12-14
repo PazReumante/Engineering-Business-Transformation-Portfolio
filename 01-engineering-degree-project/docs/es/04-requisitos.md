@@ -1,6 +1,6 @@
 # 04 Requisitos
 
-**Etiqueta de evidencia:** histórico (declarado) para R-01 a R-08; prototipo (propuesto, no implementado) para R-09 a R-11.
+**Etiqueta de evidencia:** histórico (declarado) para R-01 a R-08; prototipo (implementado y probado) para R-09 a R-11.
 
 Los hitos del estudio provienen de la nota de método ([método](../method.md), sección 1). Se tratan como los requisitos que el estudio se fijó.
 
@@ -14,9 +14,9 @@ Los hitos del estudio provienen de la nota de método ([método](../method.md), 
 | R-06 | Analizar flujo de caja y rentabilidad para decidir si conviene invertir. | histórico |
 | R-07 | Incluir evaluación de impacto ambiental y plan de cierre. | histórico |
 | R-08 | Formular conclusiones y recomendaciones. | histórico |
-| R-09 | El motor DEG-03 debe reproducir las reglas de costo unitario y flujo de caja de la nota de método dentro de las tolerancias indicadas. | prototipo (planificado) |
-| R-10 | El motor debe usar solo insumos sintéticos; ninguna cifra privada entra al repositorio. | prototipo (planificado) |
-| R-11 | El motor debe añadir análisis de sensibilidad, ausente en el estudio fuente. | prototipo (planificado) |
+| R-09 | El motor DEG-03 debe reproducir las reglas de costo unitario y flujo de caja de la nota de método dentro de las tolerancias indicadas. | prototipo (implementado) |
+| R-10 | El motor usa los valores de referencia informados en el estudio; ningún registro privado (nombre de la faena, archivos originales) entra al repositorio. | prototipo (implementado) |
+| R-11 | El motor debe añadir análisis de sensibilidad, ausente en el estudio fuente. | prototipo (implementado) |
 
 Anterior: [Planteamiento del problema](03-planteamiento-del-problema.md). Siguiente: [Metodología](05-metodologia.md).
 

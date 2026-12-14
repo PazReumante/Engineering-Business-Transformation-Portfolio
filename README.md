@@ -8,7 +8,7 @@ Open to roles in Data Science, AI, Business Intelligence, Process Automation and
 
 ## Start here
 
-Five case studies, each with runnable code and tests on synthetic data. Three worth opening first:
+Five case studies built from the author's studies and professional experience, each with runnable code and automated tests. Three worth opening first:
 
 - **Applied AI:** to flag critical operational exceptions, a simple rule set caught 35 of 45 with 57 alerts; a trained model caught the same 35 with 64, and a severity-only rule needed 195. The rule set was chosen. [Results](05-applied-ai-for-business-operations/docs/results.md)
 - **SCADA toolkit:** my 2018 Excel filter for a reverse-osmosis plant, recreated in Python and as a macro workbook, run on public seawater RO data, plus what I would add today: normalised indicators and a cleaning rule tested against 18 real cleanings. [2018 and today](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.md)
@@ -38,7 +38,7 @@ The portfolio follows the evolution of my professional journey:
 
 **Engineering → Operations → Data Analytics → Process Improvement → Automation → Applied Artificial Intelligence**
 
-Where original material is confidential or no longer available, the work is reconstructed with synthetic data and labelled as a reconstruction. Historical facts, reconstructions, prototypes and pending work are kept distinct (see the evidence table below).
+Original records belong to the companies involved and stay confidential. Where a case needs data, it uses either the figures reported in its source study or data built for this portfolio, and each case says which. Historical facts, reconstructions, prototypes and pending work are kept distinct (see the evidence table below).
 
 ---
 
@@ -228,7 +228,7 @@ This portfolio follows strict confidentiality rules.
 To protect previous employers, clients and business partners:
 
 - Confidential information is never published.
-- Demo and example datasets are synthetic, generated from scratch, and labelled as such.
+- Demo and example datasets contain no confidential records: each is either the figures reported in a source study or data built for this portfolio, and is labelled as such.
 - Business-sensitive documentation is reconstructed, not reproduced.
 - No proprietary operational information is disclosed.
 

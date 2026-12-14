@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - name: Markdown lint
         run: npx --yes markdownlint-cli2@0.17.2
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Python lint (ruff, rules in ruff.toml)

@@ -3,8 +3,8 @@
 In 2018 I built an Excel macro that filtered raw SCADA exports of a reverse-osmosis plant to fixed time marks, so process engineers could review membrane condition in 10 to 15 minutes instead of about a week. This project recreates that filter in Python and VBA, runs it on public seawater RO data, and shows what I would add today: window summaries, data-quality flags, normalised indicators and a cleaning rule measured against real cleanings.
 
 **Project ID:** SCADA  
-**Individual contribution:** historical (declared): I designed and built the original 2018 filter and its executive dashboard; the original files were not kept. Everything in this folder is new code.  
-**Nature of the work:** reconstruction and prototype, on public data (NREL, ESWRT) and on synthetic test data. Sources and licences: [data/README.md](data/README.md).  
+**Individual contribution:** my own work at a water treatment company (name kept confidential): I designed and built the original 2018 filter and its executive dashboard. The original files were not kept; everything in this folder is new code.  
+**Nature of the work:** reconstruction and prototype of that work, on public plant data (NREL, ESWRT) and on test data generated for this portfolio. It contains no client records. Sources and licences: [data/README.md](data/README.md).  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
 **Main evidence:** [2018 and today](docs/case-2018-then-and-now.md) ([ES](docs/case-2018-then-and-now.es.md)) · [Exact-mode filter](docs/filter.md) ([ES](docs/filter.es.md)) · [Macro workbook](excel/BUILD.md) · [Benchmark](docs/benchmark.md)
