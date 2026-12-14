@@ -131,10 +131,12 @@ class _Builder:
         for req in REQUIREMENTS:
             if not applies(req, asset):
                 continue
+            received: Optional[_dt.date]
             status, received = DocumentState.RECEIVED, opened_on - self.days(0, 10)
             if not req.mandatory and rng.random() < 0.5:
                 status, received = DocumentState.MISSING, None
             if missing_doc is not None and req.code is DocumentCode.LAND_REGISTRY_EXTRACT:
+                assert req.max_age_days is not None, "the land-registry extract has a maximum age"
                 status = missing_doc
                 received = None if missing_doc is DocumentState.MISSING else opened_on - _dt.timedelta(days=req.max_age_days + 5)
             self.add("document_status", DocumentStatus(case_id, req.requirement_id, status, received), received or opened_on)
@@ -145,11 +147,14 @@ class _Builder:
             day = day + self.days(1, 7)
             self.add("operational_event", OperationalEvent(self.next_id("E", 4), case_id, day, src, dst), day)
             if dst is State.PENDING_VISIT:
+                if vendor_id is None:
+                    raise ValueError(f"case {case_id}: a vendor is required to reach {State.PENDING_VISIT.value}")
                 fee = rng.randrange(250, 451, 10) * 100
                 order = AppraisalOrder(self.next_id("O"), case_id, vendor_id, day, fee)
                 self.add("appraisal_order", order, day)
             if dst is State.CLOSED:
                 price = rng.randrange(120_000, 400_001, 1_000) * 100
+                assert order is not None, "a closed case always has an appraisal order"
                 appraised = price * rng.randint(95, 105) // 100 // 100 * 100
                 report = ValuationReport(self.next_id("R"), order.order_id, day, appraised, price, True, True)
                 self.add("valuation_report", report, day)
@@ -214,7 +219,7 @@ class _Builder:
             "approval_event": Role.BILLING, "reconciliation_exception": Role.BILLING,
             "payment_event": Role.FINANCE, "rebate": Role.FINANCE,
         }
-        audit = []
+        audit: List[AuditEvent] = []
         for name in ENTITIES:
             if name == "audit_event":
                 continue
@@ -232,9 +237,11 @@ def build_dataset(seed: int = DEFAULT_SEED, background_cases: int = 6) -> Datase
     va, vb, _ = (v.vendor_id for v in VENDORS)
 
     # Successful cases: closed and paid. Vendor A in Q1, vendor B in Q2.
-    orders, reports_on = {}, {}
+    orders: Dict[str, AppraisalOrder] = {}
+    reports_on: Dict[str, _dt.date] = {}
     for opened, vendor in ((_D(2026, 1, 5), va), (_D(2026, 1, 12), va), (_D(2026, 4, 1), vb), (_D(2026, 4, 8), vb)):
         cid, order = b.case(opened + b.days(0, 3), State.CLOSED, vendor)
+        assert order is not None, "a closed case always has an appraisal order"
         orders[cid] = order
         reports_on[cid] = next(r.received_on for r in b.t["valuation_report"] if r.order_id == order.order_id)
 
@@ -273,7 +280,7 @@ def build_dataset(seed: int = DEFAULT_SEED, background_cases: int = 6) -> Datase
     # Background cases: healthy, in flight, random state; they vary with the seed.
     for _ in range(background_cases):
         target = b.rng.choice(_ORDER[:-1])
-        vendor = b.rng.choice((va, vb)) if _ORDER.index(target) >= _ORDER.index(State.PENDING_VISIT) else None
-        b.case(AS_OF - b.days(45, 60), target, vendor)
+        bg_vendor = b.rng.choice((va, vb)) if _ORDER.index(target) >= _ORDER.index(State.PENDING_VISIT) else None
+        b.case(AS_OF - b.days(45, 60), target, bg_vendor)
 
     return b.finish()

@@ -125,7 +125,7 @@ def _clean(start: pd.Timestamp, n: int, rng: np.random.Generator) -> pd.DataFram
 def _inject(df: pd.DataFrame, rng: np.random.Generator, cols: list[str], n_gaps: int,
             gap_max: int, n_invalid: int) -> pd.DataFrame:
     n = len(df)
-    tags = [[] for _ in range(n)]
+    tags: list[list[str]] = [[] for _ in range(n)]
     ts = df["timestamp"]
     for i in np.flatnonzero((ts.dt.hour == 0) & (ts.dt.minute == 0) & (ts.dt.second == 0)):
         tags[i].append("midnight")

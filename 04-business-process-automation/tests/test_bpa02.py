@@ -31,6 +31,7 @@ class Base(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         synthetic.write_sources(self.tmp.name)
         self.conn = migration.connect()
+        self.addCleanup(self.conn.close)
         self.reports = migration.migrate(self.conn, self.tmp.name)
 
 

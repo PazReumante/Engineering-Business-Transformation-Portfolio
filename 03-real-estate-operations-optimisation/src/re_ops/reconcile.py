@@ -139,7 +139,7 @@ def detect(ds: Dataset) -> List[Finding]:
 
 
 def _rejected_invoices(ds: Dataset) -> set:
-    last: Dict[str, Tuple] = {}
+    last: Dict[str, Decision] = {}
     for a in sorted(ds.approval_event, key=lambda a: (a.decided_on, a.approval_id)):
         last[a.invoice_id] = a.decision
     return {i for i, d in last.items() if d is Decision.REJECTED}

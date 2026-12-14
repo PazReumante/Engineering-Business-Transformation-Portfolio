@@ -22,7 +22,7 @@ from __future__ import annotations
 import datetime as _dt
 from dataclasses import dataclass, fields
 from enum import Enum
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple, cast
 
 from .states import Appraisal, ClosureEvidence, InvalidTransition, State, Urgency, WorkStatus
 
@@ -450,7 +450,7 @@ def _check_columns(ds: Dataset) -> List[str]:
             if not isinstance(r, spec.cls):
                 errs.append(f"{k}: is not a {spec.cls.__name__}")
                 continue
-            for f in fields(r):
+            for f in fields(cast(Any, r)):
                 v = getattr(r, f.name)
                 if f.name.endswith("_id") and v is not None and not str(v).startswith(ID_PREFIX):
                     errs.append(f"{k}.{f.name}: identifier must start with {ID_PREFIX}")
@@ -559,7 +559,7 @@ def _check_case_lifecycle(ds: Dataset) -> List[str]:
             errs.append(f"case[{c.case_id}]: an order exists if and only if the case reached {State.PENDING_VISIT.value}")
         if report is not None and _STATE_ORDER.index(c.state) < _STATE_ORDER.index(State.REPORT_IN_PROGRESS):
             errs.append(f"case[{c.case_id}]: has a report before {State.REPORT_IN_PROGRESS.value}")
-        if report is not None and report.received_on < order.order_date:
+        if report is not None and order is not None and report.received_on < order.order_date:
             errs.append(f"valuation_report[{report.report_id}]: received before the order date")
     return errs
 
@@ -583,9 +583,9 @@ def _check_billing(ds: Dataset) -> List[str]:
     for line_id, total in allocated.items():
         if total > lines[line_id].amount_cents:
             errs.append(f"invoice_line[{line_id}]: allocated {total} > line amount {lines[line_id].amount_cents}")
-    for a in ds.approval_event:
-        if a.decided_on < invoices[a.invoice_id].issued_on:
-            errs.append(f"approval_event[{a.approval_id}]: decided before the invoice was issued")
+    for ev in ds.approval_event:
+        if ev.decided_on < invoices[ev.invoice_id].issued_on:
+            errs.append(f"approval_event[{ev.approval_id}]: decided before the invoice was issued")
     paid: Dict[str, int] = {}
     for p in ds.payment_event:
         if p.amount_cents == 0:
