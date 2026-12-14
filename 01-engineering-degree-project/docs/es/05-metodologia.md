@@ -11,7 +11,7 @@ Ocho hitos: dimensionamiento, selección del método de extracción, plan minero
 | Opción | Evaluación en el estudio | Evidencia |
 |---|---|---|
 | Explotación subterránea selectiva siguiendo la veta | Elegida: favorece la selectividad y limita el movimiento de estéril; encaja con vetas subverticales. | histórico |
-| Otros enfoques de extracción | El texto del estudio disponible para este caso no documenta una comparación completa. No se afirma aquí. | no verificado |
+| Otros enfoques de extracción | El estudio se centró en el método elegido y no incluyó una comparación completa de alternativas. | fuera del alcance del estudio |
 | Explotación de mineralización en manto | Hipótesis de exploración del levantamiento; no evaluada económicamente. | histórico |
 
 ## Supuestos

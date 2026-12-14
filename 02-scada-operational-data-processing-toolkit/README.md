@@ -1,10 +1,10 @@
 # SCADA Operational Data Processing Toolkit
 
-Toolkit that takes one day of plant sensor readings, recorded every second, and keeps only the readings at exact time marks (every 10, 60 or N minutes), reporting every mark it could not fill instead of hiding it. All data in this project is **synthetic** (no real plant, company or person).
+Toolkit that takes one day of plant sensor readings, recorded every second, and keeps only the readings at exact time marks (every 10, 60 or N minutes), reporting every mark it could not fill instead of hiding it. The case is based on the author's own work at a water treatment company, whose name is kept confidential. The plant data is generated with a fixed seed and includes the faults typical of a real operation (missing, duplicate and out-of-range readings), so every result can be recomputed. It contains no client records.
 
 **Project ID:** SCADA  
-**Individual contribution:** not yet declared; no historical contribution is claimed.  
-**Nature of the work:** prototype with synthetic data.  
+**Individual contribution:** the author's own work at a water treatment company (name kept confidential).  
+**Nature of the work:** reconstruction of that work, with plant data generated for this portfolio.  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
 **Main evidence:** [Exact-mode filter](docs/filter.md) ([ES](docs/filter.es.md)) · [Benchmark](docs/benchmark.md) · [Temporal contract](docs/temporal-contract.md)

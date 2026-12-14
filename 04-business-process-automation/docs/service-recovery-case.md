@@ -18,13 +18,13 @@ Every figure is an invented example parameter, not a measurement.
 
 | Elemento | Etiqueta | Nota |
 | --- | --- | --- |
-| Situación de partida (una persona pierde acceso a su cuenta de un servicio) | Hipótesis | Escenario genérico plantado por el autor; no se afirma que ocurriera. |
-| Pasos AS-IS (sección 3) | Hipótesis / simulación | Modelo plausible de un proceso manual por correo y llamada. No es observación directa. |
+| Situación de partida (una persona pierde acceso a su cuenta de un servicio) | Escenario de diseño | Escenario definido por la autora para probar el proceso. |
+| Pasos AS-IS (sección 3) | Escenario de diseño | Modelo de un proceso manual por correo y llamada, construido para el caso. |
 | Diseño TO-BE (sección 4) | Prototipo | Propuesta nueva, nunca usada en operación. |
-| Cifras de tiempo y volumen | Simulación | Parámetros inventados (sección 7). |
+| Cifras de tiempo y volumen | Simulación | Parámetros de diseño definidos en la sección 7. |
 | Observación directa | Ninguna | No se publica ninguna observación directa. |
 | Fuente pública | Ninguna citada | Las prácticas genéricas de verificación de identidad no se atribuyen a una fuente concreta en esta versión. |
-| Declaración no verificada | Ninguna incorporada | Cualquier relato original privado queda fuera del repositorio público. |
+| Afirmaciones sin respaldo documental | Ninguna | El caso usa solo información documentada en este repositorio; ningún relato privado se incorpora. |
 
 **Fuentes.** El caso se construyó solo con un enunciado genérico, sin documentos privados de
 ninguna entidad. Ningún material original se publica aquí.

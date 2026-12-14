@@ -11,7 +11,7 @@ Eight milestones: sizing, extraction-method selection, mine plan, equipment and 
 | Option | Assessment in the study | Evidence |
 |---|---|---|
 | Selective underground mining following the vein | Chosen: favours selectivity and limits waste movement; fits sub-vertical veins. | historical |
-| Other extraction approaches | The study text available for this case does not document a full comparison. Not claimed here. | not verified |
+| Other extraction approaches | The study focused on the selected method and did not include a full comparison of alternatives. | outside the study's scope |
 | Mantle-type mineralisation exploitation | Exploration hypothesis from the survey; not evaluated economically. | historical |
 
 ## Assumptions

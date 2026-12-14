@@ -23,7 +23,7 @@ El repositorio contiene (inspeccionado en el commit `9405e22`): `README.md`, `ap
 | Elemento | Resultado | Fecha | Consecuencia |
 |---|---|---|---|
 | Repo `PazReumante/asteroid_prediction` | **Sin archivo LICENSE** en la raíz (listado del contenido) ni licencia declarada en los metadatos | 2026-12-10 | Sin licencia = todos los derechos reservados por defecto. **Solo se enlaza; no se copia código, modelo ni datos.** |
-| Dataset de origen (README enlaza `gitlab.com/mirsakhawathossain/pha-ml`, `Dataset/dataset.csv`) | El repo GitLab no tiene `LICENSE`/`LICENSE.md` (HTTP 404) y su README solo dice "PHA detection ML project". **Licencia y procedencia del dataset: no verificadas.** | 2026-12-10 | **No se redistribuye ni se copia.** Pendiente: identificar la fuente primaria y sus términos antes de cualquier uso. |
+| Dataset de origen (README enlaza `gitlab.com/mirsakhawathossain/pha-ml`, `Dataset/dataset.csv`) | El repo GitLab no tiene `LICENSE`/`LICENSE.md` (HTTP 404) y su README solo dice "PHA detection ML project". **El repositorio de origen no declara licencia; por eso solo se enlaza y no se redistribuye.** | 2026-12-10 | **No se redistribuye ni se copia.** Pendiente: identificar la fuente primaria y sus términos antes de cualquier uso. |
 | Autoría del código grupal | Colaborativa; la parte individual propia no está delimitada en este documento. | — | No atribuirse el trabajo completo; declarar "proyecto grupal". |
 
 Nota: además, el repo versiona un `moid_model.pkl` (~56 MB). **No se carga** (regla: sin pickles no confiables).
@@ -37,5 +37,5 @@ Nota: además, el repo versiona un `moid_model.pkl` (~56 MB). **No se carga** (r
 
 - Métricas, calidad del modelo y reproducibilidad del repo grupal: **no evaluadas**.
 - Licencia/procedencia del dataset: **pendiente** (acción: Paz o Data & AI Engineer localizan la fuente primaria; si no hay licencia, se mantiene solo el enlace).
-- Disponibilidad de la app desplegada: no verificada.
+- App desplegada: no se enlaza hasta confirmar su dirección pública.
 - Sin nombres de compañeros, empleadores, clientes ni terceros en este documento.
