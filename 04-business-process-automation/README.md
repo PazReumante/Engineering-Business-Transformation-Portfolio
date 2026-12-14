@@ -37,7 +37,7 @@ Architecture and methodology sections are not yet written.
 
 ## Result and validation
 
-No results are claimed. The KPI dictionary and the BPA-02 code use synthetic data only. BPA-02 has 21 automated tests (reconciliation, idempotence, KPI against fixtures: `python3 -m unittest discover -s tests`, run from this folder); nothing has been run against real data, and no QA verdict exists yet.
+No results are claimed. The KPI dictionary and the BPA-02 code use synthetic data only. BPA-02 has 21 automated tests (reconciliation, idempotence, KPI against fixtures: `python -m pytest -q tests`, run from this folder); nothing has been run against real data, and no QA verdict exists yet.
 
 ## Documentation
 

@@ -142,7 +142,7 @@ Engineering Business Transformation Portfolio
 
 ## What exists today
 
-Verified against the repository tree on 2026-12-11. Status labels: **historical (declared)**, **reconstruction**, **prototype**, **pending**. The official project status above is the declared baseline and is not evidence of code, tests or deployments.
+Verified against the repository tree on 2026-12-14. Status labels: **historical (declared)**, **reconstruction**, **prototype**, **pending**. The official project status above is the declared baseline and is not evidence of code, tests or deployments.
 
 | Statement | Evidence | State |
 |---|---|---|

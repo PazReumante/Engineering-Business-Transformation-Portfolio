@@ -31,7 +31,7 @@ projects:
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
-    test_status: not_started
+    test_status: passing
     context: null
     problem: null
     individual_contribution: null
@@ -50,7 +50,7 @@ projects:
     results_evidence_path: null
     limitations: []
     submodules: []
-    review_date: "2026-12-10"
+    review_date: "2026-12-14"
     owner: "Portfolio owner"
   - id: SCADA
     order: 2
@@ -68,7 +68,7 @@ projects:
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
-    test_status: not_started
+    test_status: passing
     context: null
     problem: null
     individual_contribution: null
@@ -87,7 +87,7 @@ projects:
     results_evidence_path: null
     limitations: []
     submodules: []
-    review_date: "2026-12-10"
+    review_date: "2026-12-14"
     owner: "Portfolio owner"
   - id: RE
     order: 3
@@ -105,7 +105,7 @@ projects:
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
-    test_status: not_started
+    test_status: passing
     context: null
     problem: null
     individual_contribution: null
@@ -124,7 +124,7 @@ projects:
     results_evidence_path: null
     limitations: []
     submodules: []
-    review_date: "2026-12-10"
+    review_date: "2026-12-14"
     owner: "Portfolio owner"
   - id: BPA
     order: 4
@@ -142,7 +142,7 @@ projects:
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
-    test_status: not_started
+    test_status: passing
     context: null
     problem: null
     individual_contribution: null
@@ -161,7 +161,7 @@ projects:
     results_evidence_path: null
     limitations: []
     submodules: []
-    review_date: "2026-12-10"
+    review_date: "2026-12-14"
     owner: "Portfolio owner"
   - id: AI
     order: 5
@@ -179,7 +179,7 @@ projects:
     demo_status: not_started
     publication_status: unpublished
     quality_gate_status: not_started
-    test_status: not_started
+    test_status: passing
     context: null
     problem: null
     individual_contribution: null
@@ -198,5 +198,5 @@ projects:
     results_evidence_path: null
     limitations: []
     submodules: []
-    review_date: "2026-12-10"
+    review_date: "2026-12-14"
     owner: "Portfolio owner"

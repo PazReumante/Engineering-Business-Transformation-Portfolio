@@ -35,7 +35,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
 - **Qué existe hoy:** un generador de datos sintéticos de una planta de osmosis inversa, un conjunto de muestra de 24 horas, un diccionario de datos y una suite de tests. Ver [el README del proyecto](../../02-scada-operational-data-processing-toolkit/README.md). Son artefactos para desarrollo: todavía no hay nada que abrir ni pulsar.
 - **Qué podrás hacer cuando exista la demo:** aún no está definido: el repositorio no define un alcance de demo para este proyecto.
-- **Instrucciones de uso:** se escribirán cuando exista una demo. Para ejecutar los tests actuales, consulta la [guía de desarrollo](../developer-guide/README.es.md#tests-de-proyectos-no-los-ejecuta-el-ci).
+- **Instrucciones de uso:** se escribirán cuando exista una demo. Para ejecutar los tests actuales, consulta la [guía de desarrollo](../developer-guide/README.es.md#tests-de-proyectos).
 
 ## RE: Optimización de Operaciones Inmobiliarias
 
