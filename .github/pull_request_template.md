@@ -25,6 +25,7 @@ FRO-NN
 <!-- Rutas de los .md actualizados (README del proyecto, docs/...).
 Si no aplica, escribe exactamente: "Documentación: no aplica" y el motivo. -->
 
-## Privacidad
+## Privacidad y origen de los datos
 
-- [ ] Confirmo que no hay nombres de empresas, entidades ni personas reales, y que los datos son sintéticos.
+- [ ] No publica nombres de empleadores, clientes ni personas sin autorización, ni archivos originales de una empresa.
+- [ ] Indica el origen de los datos que usa: sintéticos, públicos (con fuente y licencia), de mi tesis o de mi trabajo (anonimizados), o ninguno.
