@@ -15,11 +15,12 @@
 
 ## Próximas mejoras
 
-Solo propuestas; ninguna está hecha:
+Hecho en este portafolio: el motor DEG-03 reproduce los costos unitarios de referencia dentro de la tabla de tolerancias e incluye una función de sensibilidad de una variable.
 
-- Construir el motor DEG-03 con datos sintéticos y validarlo contra la tabla de tolerancias.
-- Añadir análisis de sensibilidad.
-- Resolver los pendientes D7 y D8 si se transcriben los cuadros fuente.
+Pendiente:
+
+- Modelar el flujo de caja completo cuando se transcriban los cuadros fuente, lo que también cerraría D7 y D8.
+- Extender el análisis de sensibilidad a precio y ley, que dependen de ese flujo de caja.
 
 Anterior: [Demo en vivo](11-demo-en-vivo.md). Volver al [resumen del caso](../../README.es.md).
 

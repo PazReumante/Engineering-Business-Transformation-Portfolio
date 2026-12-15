@@ -1,20 +1,20 @@
 # 08 Implementación
 
-**Etiqueta de evidencia:** histórico (declarado) para el estudio; prototipo para DEG-03 (estado: no iniciado).
+**Etiqueta de evidencia:** histórico (declarado) para el estudio; prototipo para DEG-03.
 
 ## Pasos
 
 1. El estudio de 2018 siguió sus ocho hitos (véase [metodología](05-metodologia.md)).
 2. El caso de portafolio documenta ese estudio: nota de método ([método](../method.md)), [nota técnica](../technical-analysis.md), [evidencia de terreno](../field-evidence.md) y un ejemplo sintético.
-3. **Motor DEG-03: no iniciado.** En esta carpeta no existen código, pruebas ni demo. No se anticipa ningún resultado.
+3. **Motor DEG-03 (prototipo).** [`model.py`](../../src/deg_feasibility/model.py) implementa las fórmulas de costo unitario y VAN del método con aritmética `Decimal`, validación de entradas y una función de sensibilidad de una variable. Sus 23 pruebas están en [tests/](../../tests/test_model.py). No reproduce el flujo de caja original.
 
 ## Herramientas
 
-Las herramientas del estudio original no se declaran en el material disponible para este caso. Esta documentación usa solo Markdown.
+Las herramientas del estudio original no se declaran en el material disponible para este caso. Esta documentación usa Markdown; el motor DEG-03 usa Python y su biblioteca estándar, con `pytest` para las pruebas.
 
 ## Cómo reproducir
 
-No reproducible: los artefactos originales son privados. Lo único reproducible es el ejemplo sintético, que usa la fórmula de hoja de cálculo indicada en el [ejemplo](../../data/cash-flow-example.md).
+Los artefactos originales son privados, así que el estudio no puede volver a ejecutarse. Sí pueden reproducirse dos elementos: el ejemplo sintético de flujo de caja, con la fórmula de hoja de cálculo del [ejemplo](../../data/cash-flow-example.md), y el motor DEG-03, con los comandos del [resumen del caso](../../README.es.md#código-y-datos).
 
 Anterior: [Arquitectura de datos](07-arquitectura-de-datos.md). Siguiente: [Validación y pruebas](09-validacion-y-pruebas.md).
 

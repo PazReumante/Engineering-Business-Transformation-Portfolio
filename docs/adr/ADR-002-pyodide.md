@@ -1,8 +1,7 @@
 # ADR-002: Pyodide para demos estáticas — medición de carga y criterio
 
 Estado: Aceptado (2026-12-10), sujeto a la fusión de este PR por Paz. Sustituye a la decisión provisional del PR #5.
-Tarea: FRO-8 (P02-006)
-Revisión técnica previa: Software Architect (comentario en FRO-8, 2026-12-10).
+Revisión técnica previa: 2026-12-10.
 
 ## Contexto
 
@@ -85,11 +84,11 @@ Los artefactos de Pyodide se **autoalojan en el mismo origen** de la demo, con v
 
 ## Verificación
 
-Procedimiento reproducible (`scripts/bench-pyodide/README.md`): servir los ficheros fijados desde el mismo origen, lanzar el navegador, aplicar cada perfil de red, medir 3 cargas en frío y 3 en caliente por perfil y comparar la mediana frente al criterio. Lo ejecuta el Frontend Engineer al introducir Pyodide en una demo y cada vez que cambie la versión o se añada un paquete; el Software Architect revisa el resultado. Pendiente (no medido aquí): repetir en Firefox/Safari y en un móvil real antes del lanzamiento.
+Procedimiento reproducible (`scripts/bench-pyodide/README.md`): servir los ficheros fijados desde el mismo origen, lanzar el navegador, aplicar cada perfil de red, medir 3 cargas en frío y 3 en caliente por perfil y comparar la mediana frente al criterio. Se ejecuta al introducir Pyodide en una demo y cada vez que cambie la versión o se añada un paquete, y una persona revisora comprueba el resultado. Pendiente (no medido aquí): repetir en Firefox/Safari y en un móvil real antes del lanzamiento.
 
 ## Consecuencias
 
 - Primera carga ≈5,8 MB en el cable con gzip (≈13,7 MB sin comprimir); visitas posteriores usan caché (≈0,6 s).
 - Se debe servir con gzip/brotli y cabeceras de caché largas; sin compresión se pierde el cumplimiento del peso.
 - Se debe fijar la versión de Pyodide y comprobar los hashes en la build.
-- No se encontró ADR-001 en el repositorio: la numeración queda pendiente de confirmar por el Software Architect.
+- No se encontró ADR-001 en el repositorio: la numeración queda pendiente de confirmar por la propietaria del repositorio.

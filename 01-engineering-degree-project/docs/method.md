@@ -131,4 +131,3 @@ Se registran sin corregirlas:
 - Cuadros imagen (resumen de costos, tarifas, flujo de caja): transcripción manual necesaria para cerrar D7, D8 y los importes.
 - No existe sensibilidad en la fuente (§3.2).
 - La aprobación regulatoria y la ejecución del plan de cierre no están acreditadas (véase [technical-analysis.md](technical-analysis.md)).
-- Revisor técnico asignado: Software Architect.

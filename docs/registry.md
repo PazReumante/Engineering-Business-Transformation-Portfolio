@@ -9,7 +9,7 @@ Current schema: **version 2**. It implements the minimum fields of the master re
 ## Invariants
 
 - Exactly 5 projects with ids `DEG`, `SCADA`, `RE`, `BPA`, `AI` and `order` 1 to 5. Four or six entries fail. Submodules are a field inside an entry, never entries.
-- `title_en`, `industry`, `focus` and `project_status` must match the official inventory embedded in the validator (`OFFICIAL`). Changing that table requires Board approval and the same change in the master document.
+- `title_en`, `industry`, `focus` and `project_status` must match the official inventory embedded in the validator (`OFFICIAL`). Changing that table requires the repository owner's approval and the same change in the master document.
 - Every field is present in every entry; unknown fields fail. When there is no verified evidence for a value it is an explicit `null` (or `[]` for lists). Nothing is filled in to look complete.
 - Four separate lifecycle statuses, each mandatory and independent:
   - `project_status` (declared baseline of the project): `planned`, `in_progress`, `ongoing`, `complete`
@@ -87,4 +87,4 @@ Any value the parser accepts (`null`, integer, string, `[]` or a list) may appea
 
 ## Changing the schema
 
-Adding or removing a field or enum value changes `schema_version`, updates the traceability table above and requires a PR reviewed by the Software Architect. Adding a sixth project is out of scope (portfolio scope is fixed at 5).
+Adding or removing a field or enum value changes `schema_version`, updates the traceability table above and requires a PR approved by the repository owner. Adding a sixth project is out of scope (portfolio scope is fixed at 5).

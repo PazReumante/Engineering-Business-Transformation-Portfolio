@@ -1,8 +1,7 @@
 # BPA-02 — ETL, migración de datos y cálculo de KPI
 
-> **Naturaleza de los datos: simulación, 100 % sintéticos.** Los siete contratos, plantas,
-> ficheros y cifras están inventados desde cero. No proceden de ningún empleo, cliente o
-> planta, y no deben leerse como resultados históricos de nadie. Ver `docs/PRIVACY.md`.
+> **Datos:** simulación. Los siete contratos, plantas, ficheros y cifras se crearon para este
+> portafolio y no contienen registros de ningún empleador ni cliente ([reglas de privacidad](../../docs/PRIVACY.md)).
 > English version: [etl-migration.md](etl-migration.md).
 
 - **Depende de:** BPA-01 ([diccionario de KPI](kpi-dictionary.md) v0.3)
@@ -51,4 +50,4 @@ PYTHONPATH=src python3 -m bpa.synthetic /tmp/bpa   # exporta las fuentes sintét
 
 - Solo se implementan KPI-01, 03, 07 y 08; faltan KPI-02, 04, 05, 06, 09, 10 y KPI-C.
 - No se implementan la regla `PARCIAL` (§7.4), las facturas bloqueadas (KPI-08) ni el marcado de atípicos.
-- Pendiente de revisión QA (QG-01…QG-06).
+- Revisión independiente pendiente.

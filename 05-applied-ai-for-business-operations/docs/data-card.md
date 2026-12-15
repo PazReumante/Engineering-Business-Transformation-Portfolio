@@ -1,6 +1,6 @@
 # Data card: synthetic operational exceptions
 
-**Evidence label:** simulation (100 % synthetic data generated from scratch; no claim about any real system). Spanish version: [data-card.es.md](data-card.es.md).
+**Evidence label:** simulation (synthetic data generated from scratch for this case). Spanish version: [data-card.es.md](data-card.es.md).
 
 ## Summary
 

@@ -113,7 +113,7 @@ python3 scripts/registry/validate_projects.py            # valida ./projects.yam
 python3 scripts/registry/validate_projects.py ruta.yaml  # valida otro archivo
 ```
 
-Código 0: válido. Código 1: errores de esquema (uno por línea). Código 2: el archivo no se pudo interpretar. Los valores de `title_en`, `industry`, `focus` y `project_status` deben coincidir con el inventario oficial incrustado en el validador; cambiarlo requiere aprobación del Board.
+Código 0: válido. Código 1: errores de esquema (uno por línea). Código 2: el archivo no se pudo interpretar. Los valores de `title_en`, `industry`, `focus` y `project_status` deben coincidir con el inventario oficial incrustado en el validador; cambiarlo requiere la aprobación de la propietaria del repositorio.
 
 Cuando cambies el estado de un proyecto o añadas su primer artefacto real, actualiza su entrada de `projects.yaml` en el mismo pull request y vuelve a ejecutar el validador.
 

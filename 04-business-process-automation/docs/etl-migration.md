@@ -1,9 +1,8 @@
 # BPA-02 — ETL, data migration and KPI calculation
 
-> **Nature of the data: simulation, 100 % synthetic.** The seven contracts, plants,
-> files and figures are invented from scratch. They do not come from any employer,
-> client or plant, and must not be read as anyone's historical results.
-> See `docs/PRIVACY.md`. Spanish version: [etl-migracion.es.md](etl-migracion.es.md).
+> **Data:** simulation. The seven contracts, plants, files and figures were created for
+> this portfolio and hold no employer or client records ([privacy rules](../../docs/PRIVACY.md)).
+> Spanish version: [etl-migracion.es.md](etl-migracion.es.md).
 
 - **Depends on:** BPA-01 ([KPI dictionary](kpi-dictionary.md) v0.3)
 - **Evidence status:** simulation + prototype code with automated tests. Not run on real data.
@@ -53,4 +52,4 @@ PYTHONPATH=src python3 -m bpa.synthetic /tmp/bpa   # export the synthetic source
 - Only KPI-01, 03, 07 and 08 are implemented; KPI-02, 04, 05, 06, 09, 10 and KPI-C are not.
 - The `PARCIAL` rule (dictionary §7.4), blocked invoices (KPI-08) and outlier flagging are not
   implemented. Contract SLA values are the dictionary's synthetic parameters.
-- Not yet reviewed by QA (QG-01…QG-06).
+- Independent review pending.

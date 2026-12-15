@@ -4,7 +4,7 @@
 
 ## Alcance
 
-No hay ninguna demo en vivo. La demo planificada de DEG-03 sería un prototipo con datos exclusivamente sintéticos. Nada en esta carpeta se ejecuta todavía.
+No hay ninguna demo en vivo. La demo planificada se construiría sobre el motor DEG-03, que ya se ejecuta desde la línea de comandos, y usaría solo datos sintéticos.
 
 ## Limitaciones
 

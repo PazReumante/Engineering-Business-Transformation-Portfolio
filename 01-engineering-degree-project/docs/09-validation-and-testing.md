@@ -21,7 +21,7 @@
 - Eight source discrepancies recorded; two unresolved.
 - No sensitivity analysis in the source.
 - Regulatory approval and closure execution are not documented.
-- No QA verdict yet for this case. This self-check is not a QA approval.
+- These checks are the author's own; an independent review is pending.
 
 Previous: [Implementation](08-implementation.md). Next: [Business impact](10-business-impact.md).
 

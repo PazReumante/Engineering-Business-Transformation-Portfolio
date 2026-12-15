@@ -15,11 +15,12 @@
 
 ## Next improvements
 
-Proposals only; none is done:
+Done in this portfolio: the DEG-03 engine reproduces the reference unit costs within the tolerance table and includes a one-variable sensitivity helper.
 
-- Build the DEG-03 engine on synthetic data and validate it against the tolerance table.
-- Add sensitivity analysis.
-- Resolve pending items D7 and D8 if the source tables are transcribed.
+Still open:
+
+- Model the full cash flow once the source tables are transcribed, which would also close D7 and D8.
+- Extend the sensitivity analysis to price and grade, which depend on that cash flow.
 
 Previous: [Live demo](11-live-demo.md). Back to the [case summary](../README.md).
 

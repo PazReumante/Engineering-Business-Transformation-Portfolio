@@ -1,11 +1,11 @@
 # BPA-03 — Caso anónimo de recuperación de acceso (AS-IS / TO-BE)
 
-> **Naturaleza:** simulación y reconstrucción **100 % sintética y anónima**. No es un incidente
-> demostrado, ni un fraude, ni una prueba de seguridad. No contiene nombre, teléfono, ruta,
-> captura ni ningún identificador de entidad alguna. Ver `docs/PRIVACY.md`.
+> **Naturaleza:** simulación anónima construida para este portafolio. Describe un proceso, no un
+> incidente comprobado ni un fraude, y no contiene datos que identifiquen a personas ni entidades
+> ([reglas de privacidad](../../docs/PRIVACY.md)).
 
 - **Proyecto:** BPA (Business Process Automation)
-- **Versión:** 0.1 (autoverificación del autor; pendiente de revisión QA de anonimato)
+- **Versión:** 0.1 (autoverificación; revisión independiente de anonimato pendiente)
 - **Estado de evidencia:** simulación / prototipo de proceso (ver sección 1)
 
 **English summary.** Anonymous, fully synthetic case of a customer losing access to a digital
@@ -133,7 +133,7 @@ codificado.
 
 ## 9. Verificación de anonimato (autoverificación)
 
-La revisión de anonimato por QA es obligatoria. Comprobaciones del autor, **no** un dictamen:
+Cada versión requiere una revisión independiente de anonimato. Estas son las comprobaciones previas de la autora:
 
 ```bash
 python3 scripts/ci/scan_forbidden.py

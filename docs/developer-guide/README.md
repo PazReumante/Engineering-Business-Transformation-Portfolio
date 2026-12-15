@@ -113,7 +113,7 @@ python3 scripts/registry/validate_projects.py            # validates ./projects.
 python3 scripts/registry/validate_projects.py path.yaml  # validates another file
 ```
 
-Exit code 0 means valid, 1 means schema errors (listed one per line) and 2 means the file could not be parsed. The `title_en`, `industry`, `focus` and `project_status` values must match the official inventory embedded in the validator; changing it needs Board approval.
+Exit code 0 means valid, 1 means schema errors (listed one per line) and 2 means the file could not be parsed. The `title_en`, `industry`, `focus` and `project_status` values must match the official inventory embedded in the validator; changing it needs the repository owner's approval.
 
 When you change a project's status or add its first real artefact, update its `projects.yaml` entry in the same pull request and re-run the validator.
 

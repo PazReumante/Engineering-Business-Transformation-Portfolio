@@ -11,7 +11,7 @@ There was no software system in the original study. The "architecture" is the ch
 5. Evaluate cash flow (revenue by grade tier, variable and fixed costs, tax, discount rate).
 6. Add environmental assessment and closure.
 
-**Planned DEG-03 engine (prototype, not started):** a calculation module that implements steps 4 and 5 with synthetic inputs, following the formulas and tolerance table in [method](method.md). No design is committed here until the work starts.
+**DEG-03 engine (prototype):** a calculation module that implements the unit costs of step 4 and the NPV formula, following the formulas and tolerance table in [method](method.md) ([model.py](../src/deg_feasibility/model.py)). The full cash flow of step 5 is not implemented, because its source tables exist only as images.
 
 Previous: [Methodology](05-methodology.md). Next: [Data architecture](07-data-architecture.md).
 

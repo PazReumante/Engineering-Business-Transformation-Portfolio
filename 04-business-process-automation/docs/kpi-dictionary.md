@@ -1,12 +1,10 @@
 # BPA-01 — Diccionario de KPI de 7 contratos ficticios
 
-> **Naturaleza de los datos:** todo el contenido de este documento es **simulado y 100 % sintético**.
-> Los contratos, plantas, umbrales y cifras de ejemplo se inventaron desde cero para ilustrar
-> el método. No proceden de ningún empleo, cliente o planta real, y no deben leerse como
-> resultados históricos de nadie. Ver `docs/PRIVACY.md`.
+> **Datos:** simulación. Los contratos, plantas, umbrales y cifras de ejemplo se crearon para
+> ilustrar el método y no proceden de ningún empleador ni cliente ([reglas de privacidad](../../docs/PRIVACY.md)).
 
 - **Proyecto:** BPA (Business Process Automation)
-- **Versión:** 0.3 (corrección tras dictámenes QA sobre PR #18 y rama v3; pendiente de nueva QA)
+- **Versión:** 0.3 (corrige los defectos de revisión de la sección 10; revisión independiente pendiente)
 - **Estado de evidencia:** simulación (no es histórico declarado, ni artefacto inspeccionado)
 
 ## 1. Propósito y alcance
@@ -279,7 +277,7 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 
 | Regla | Fuente / justificación |
 | --- | --- |
-| Datos 100 % sintéticos, sin nombres reales | `docs/PRIVACY.md` (decisión de privacidad del Board) |
+| Datos 100 % sintéticos, sin nombres reales | `docs/PRIVACY.md` (reglas de privacidad del portafolio) |
 | Ratios agregados como Σ numeradores / Σ denominadores | Criterio de calidad del entregable: «ponderar ratios» |
 | Cada KPI con fórmula, numerador, denominador, unidad, granularidad, periodo, fuente y excepción | Criterio de aceptación del entregable |
 | Contenido marcado como simulación | Regla común: distinguir histórico, reconstrucción, simulación y prototipo |
@@ -290,13 +288,13 @@ granularidad, periodo, fuente, ponderación y regla de excepción.
 - Es un diccionario de definiciones: no incluye datos ni resultados medidos.
 - Los umbrales, pesos y plazos son supuestos de demostración; no deben usarse como referencia
   de ningún contrato o regulación real.
-- Aún no ha pasado la nueva revisión QA (QG-01…QG-06) tras la corrección v0.2.
+- La versión 0.3 aún no tiene revisión independiente.
 - La verificación de términos privados requiere la lista privada configurada por un
   responsable autorizado; este documento no la contiene ni la publica.
 
 ## 10. Registro de cambios y medidas preventivas
 
-| Defecto QA | Corrección v0.2 | Medida preventiva |
+| Defecto de revisión | Corrección v0.2 | Medida preventiva |
 | --- | --- | --- |
 | D1 · KPI-06 con peso contractual | Ponderación por denominador y ejemplo 1/7 frente a 20 % | Toda ficha de ratio debe declarar `Σ num / Σ den`; revisar que ninguna ficha contradiga la sección 4 |
 | D2 · Población ambigua en KPI-01 y KPI-06 | Población única y casos con resultado esperado | Cada regla de excepción lleva un caso con resultado esperado y comprueba numerador ≤ denominador |
