@@ -7,7 +7,7 @@ muestra pública de NREL en `data/nrel_2h.csv`.
 
 ## El panel (cuadro de macro de 2018)
 
-El libro [`scada-reconstructed-workbook.xlsm`](../excel/scada-reconstructed-workbook.xlsm)
+El libro [`scada-reconstructed-workbook.xlsm`](../version-2018-excel-filter/scada-reconstructed-workbook.xlsm)
 abre en la hoja `Filter`, con la forma de la herramienta de 2018: **Load file**
 lee la exportación en bruto, dos listas definen el intervalo en horas y/o
 minutos, una ventana opcional limita el rango de tiempo y **Accept** escribe la
@@ -43,5 +43,5 @@ valores inválidos y ventanas incorrectas. Son los mismos casos que
 
 ## Construcción y límites
 
-Ver [../excel/BUILD.md](../excel/BUILD.md). La autoprueba aún no se ha
+Ver [../version-2018-excel-filter/BUILD.md](../version-2018-excel-filter/BUILD.md). La autoprueba aún no se ha
 ejecutado en Excel de escritorio.

@@ -7,7 +7,7 @@ as the public NREL sample in `data/nrel_2h.csv`.
 
 ## The panel (2018 macro box)
 
-The workbook [`scada-reconstructed-workbook.xlsm`](../excel/scada-reconstructed-workbook.xlsm)
+The workbook [`scada-reconstructed-workbook.xlsm`](../version-2018-excel-filter/scada-reconstructed-workbook.xlsm)
 opens on the sheet `Filter`, shaped like the 2018 tool: **Load file** reads the
 raw export, two lists set the interval in hours and/or minutes, an optional
 window limits the time range, and **Accept** writes the filtered sheet. The
@@ -42,5 +42,5 @@ windows. These are the same cases as `tests/test_oracles.py`.
 
 ## Build and limits
 
-See [../excel/BUILD.md](../excel/BUILD.md). The self-test has not yet been
+See [../version-2018-excel-filter/BUILD.md](../version-2018-excel-filter/BUILD.md). The self-test has not yet been
 run in desktop Excel.

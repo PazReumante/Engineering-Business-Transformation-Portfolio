@@ -29,11 +29,25 @@ def test_all_four_views_are_written(built):
         assert p.read_bytes()[:8] == PNG and p.stat().st_size > 20_000
 
 
+VIEWS = {"output-2018-exact-marks.png": "version-2018-excel-filter", "panel-2018-recreation.png": "version-2018-excel-filter",
+         "output-today-ro-indicators.png": "version-today-analyzer", "cleaning-rule-eswrt.png": "version-today-analyzer"}
+OUTPUT_FOLDER = {"output-2018-exact-marks.xlsx": "version-2018-excel-filter", "output-today-ro-indicators.xlsx": "version-today-analyzer"}
+
+
 def test_committed_views_exist():
-    for name in ("cleaning-rule-eswrt.png", "output-2018-exact-marks.png",
-                 "output-today-ro-indicators.png", "panel-2018-recreation.png"):
-        assert (ROOT / "assets" / name).read_bytes()[:8] == PNG
-        assert name in (ROOT / "assets" / "README.md").read_text()
+    for name, folder in VIEWS.items():
+        assert (ROOT / folder / name).read_bytes()[:8] == PNG
+        assert name in (ROOT / folder / "README.md").read_text()
+        assert name in (ROOT / folder / "README.es.md").read_text()
+
+
+def test_default_run_writes_each_view_to_its_version_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(views, "V2018", tmp_path / "v2018")
+    monkeypatch.setattr(views, "TODAY", tmp_path / "today")
+    written = views.build_all()
+    assert {p.parent.name: None for p in written}.keys() == {"v2018", "today"}
+    assert sorted(p.name for p in (tmp_path / "v2018").glob("*.png")) == sorted(n for n, f in VIEWS.items() if "2018" in f)
+    assert sorted(p.name for p in (tmp_path / "today").glob("*.png")) == sorted(n for n, f in VIEWS.items() if "today" in f)
 
 
 def test_cleaning_view_breaks_long_gaps(tmp_path):
@@ -45,14 +59,14 @@ def test_cleaning_view_breaks_long_gaps(tmp_path):
 
 @pytest.mark.parametrize("name", sorted(OUTPUTS))
 def test_committed_workbooks_cite_their_source(name):
-    ws = load_workbook(ROOT / "excel" / name, read_only=True)[OUTPUTS[name]]
+    ws = load_workbook(ROOT / OUTPUT_FOLDER[name] / name, read_only=True)[OUTPUTS[name]]
     text = " ".join(str(c) for row in ws.iter_rows(values_only=True) for c in row if c is not None)
     assert "NREL" in text and "CC BY 4.0" in text and "mhkdr.openei.org/submissions/649" in text
 
 
 def test_committed_2018_workbook_matches_a_fresh_run():
     sheets, _ = exact_workbook.filter_export(ROOT / "data" / "nrel_export.csv.gz", (10,))
-    ws = load_workbook(ROOT / "excel" / "output-2018-exact-marks.xlsx", read_only=True)["Every 10 min"]
+    ws = load_workbook(ROOT / "version-2018-excel-filter" / "output-2018-exact-marks.xlsx", read_only=True)["Every 10 min"]
     rows = list(ws.iter_rows(values_only=True))
     assert len(rows) - 1 == len(sheets[10])
     header = list(rows[0])

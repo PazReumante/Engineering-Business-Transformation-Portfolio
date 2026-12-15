@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from scada_toolkit import vba_project as V  # noqa: E402
 
-COMMITTED = ROOT / "excel" / "scada-reconstructed-workbook.xlsm"
+COMMITTED = ROOT / "version-2018-excel-filter" / "scada-reconstructed-workbook.xlsm"
 
 
 @pytest.mark.parametrize("size", [0, 1, 3, 100, 4095, 4096, 4097, 20000])
@@ -26,7 +26,7 @@ def test_compress_round_trip(size):
 
 
 def test_compress_round_trip_on_real_module():
-    src = (ROOT / "excel" / "vba" / "ScadaMain.bas").read_bytes()
+    src = (ROOT / "version-2018-excel-filter" / "vba" / "ScadaMain.bas").read_bytes()
     assert V.decompress(V.compress(src)) == src
 
 
