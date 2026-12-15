@@ -165,7 +165,7 @@ Contrastado con el árbol del repositorio el 2026-12-14. Etiquetas de estado: **
 
 Para proteger a empleadores, clientes y socios anteriores:
 
-- Nunca se publica información confidencial.
+- Nunca se publica información reservada de ningún empleador o cliente.
 - Los conjuntos de datos de demos y ejemplos no contienen registros confidenciales: cada uno recoge las cifras informadas en un estudio de origen, datos públicos o datos construidos para este portafolio, y está etiquetado como tal.
 - La documentación sensible para el negocio se reconstruye, no se reproduce.
 - No se divulga información operativa propietaria.
