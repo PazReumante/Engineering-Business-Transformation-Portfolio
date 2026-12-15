@@ -7,7 +7,8 @@ How to keep daily control of property appraisal requests, from the first value q
 **Nature of the work:** AS-IS is an anonymised summary of an inspected internal procedure; TO-BE and code are a prototype.  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
-**Main evidence:** [AS-IS / TO-BE and state machine](docs/as-is-to-be.md)
+**Main evidence:** [AS-IS / TO-BE and state machine](docs/as-is-to-be.md)  
+**Spanish version:** [README.es.md](README.es.md)
 
 ## How it works
 

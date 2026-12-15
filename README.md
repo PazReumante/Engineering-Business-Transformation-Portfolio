@@ -2,7 +2,7 @@
 
 **Paz Reumante** · Mining engineer working on operational data, process automation and applied AI.
 Open to roles in Data Science, AI, Business Intelligence, Process Automation and Business Transformation.
-[LinkedIn](https://www.linkedin.com/in/pazreumanteoyanedel/) · [GitHub](https://github.com/PazReumante)
+[LinkedIn](https://www.linkedin.com/in/pazreumanteoyanedel/) · [GitHub](https://github.com/PazReumante) · [Español](README.es.md)
 
 <!-- Pending owner decision: one line on professional experience (roles and years, at CV level). Company names stay out until decided. -->
 
@@ -112,7 +112,7 @@ Verified against the repository tree on 2026-12-14. Status labels: **historical 
 ## Documentation
 
 - [Developer guide](docs/developer-guide/README.md) ([Español](docs/developer-guide/README.es.md)): setup, local CI checks, branch and pull request rules, the project registry and how to add content.
-- [User manual](docs/user-manual/README.md) ([Español](docs/user-manual/README.es.md)): one section per project with the honest status of its demo (none is published yet). Also see the [registry](docs/registry.md), [conventions](docs/conventions.md) and [demo contract](docs/demo-contract.md).
+- [User manual](docs/user-manual/README.md) ([Español](docs/user-manual/README.es.md)): one section per project with the real status of its demo (none is published yet). Also see the [registry](docs/registry.md), [conventions](docs/conventions.md) and [demo contract](docs/demo-contract.md).
 
 ---
 

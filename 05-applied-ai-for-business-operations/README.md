@@ -12,7 +12,8 @@ is kept as complementary evidence.
 **Project status:** ongoing.  
 **Demo:** not started.  
 **Results at a glance:** [results page](docs/results.md) ([ES](docs/results.es.md))  
-**Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft); [Model card](docs/model-card.md) ([ES](docs/model-card.es.md)) and [Data card](docs/data-card.md) ([ES](docs/data-card.es.md)) for the synthetic prioritisation case.
+**Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft); [Model card](docs/model-card.md) ([ES](docs/model-card.es.md)) and [Data card](docs/data-card.md) ([ES](docs/data-card.es.md)) for the synthetic prioritisation case.  
+**Spanish version:** [README.es.md](README.es.md)
 
 ## Status and how it works
 

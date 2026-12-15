@@ -7,7 +7,8 @@ Operational reporting and billing for service contracts often depend on files th
 **Nature of the work:** synthesis of professional experience, with design data. See [Evidence labels](#evidence-labels).  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
-**Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md)
+**Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md)  
+**Spanish version:** [README.es.md](README.es.md)
 
 ## Problem and constraints
 
