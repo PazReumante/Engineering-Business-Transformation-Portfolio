@@ -35,11 +35,18 @@
     if (texto.charCodeAt(0) === 0xfeff) texto = texto.slice(1);
     const lineas = texto.split(/\r?\n/);
     while (lineas.length && !lineas[lineas.length - 1].trim()) lineas.pop();
+    if (!lineas.length) return { cabeceras: [], columnas: [], filas: 0, separador: ',' };
     // salta líneas de preámbulo: la cabecera es la primera con al menos 3 campos
-    let h = 0, sep = ',';
+    let h = 0, sep = ',', hallada = false;
     for (; h < Math.min(lineas.length, 30); h++) {
       sep = detectarSeparador(lineas[h]);
-      if (partir(lineas[h], sep).length >= 3) break;
+      if (partir(lineas[h], sep).length >= 3) { hallada = true; break; }
+    }
+    // archivo de 1 o 2 columnas (historial de un tren, registro de limpiezas): la cabecera es la primera línea con texto
+    if (!hallada) {
+      h = 0;
+      while (h < lineas.length - 1 && !lineas[h].trim()) h++;
+      sep = detectarSeparador(lineas[h]);
     }
     const cabeceras = partir(lineas[h], sep).map(s => s.trim());
     const n = lineas.length - h - 1;
