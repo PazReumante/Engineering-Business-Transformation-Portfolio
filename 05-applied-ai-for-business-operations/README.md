@@ -1,20 +1,22 @@
 # Applied AI for Business Operations
 
-Applying data science and machine learning to business operations problems, with a
-baseline to beat, honest evaluation and human review. An academic group project is
-kept as complementary evidence.
+A model earns a place in an operation when it does better than a simpler rule, and a
+person still makes the decision. This case tests that on one problem, prioritising
+operational exceptions: a written rule baseline, a trained model, an evaluation on a test
+set used only once, and human review of every proposal. An academic group project (2024)
+is kept as complementary evidence.
 
 **Project ID:** AI  
 **Individual contribution:** member of an academic group project (2024); author of this case.  
 **Nature of the work:** historical (declared) for the academic evidence; the business case (exception prioritisation) is a prototype with synthetic data. See [Evidence labels](#evidence-labels).  
-**Project status:** ongoing (same value as in `projects.yaml`).  
+**Project status:** ongoing.  
 **Demo:** not started.  
 **Results at a glance:** [results page](docs/results.md) ([ES](docs/results.es.md))  
-**Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft, pending QA); [Model card](docs/model-card.md) ([ES](docs/model-card.es.md)) and [Data card](docs/data-card.md) ([ES](docs/data-card.es.md)) for the synthetic prioritisation case.
+**Main evidence:** [Academic evidence: Asteroid Prediction (MOID)](docs/academic-evidence.md) (draft); [Model card](docs/model-card.md) ([ES](docs/model-card.es.md)) and [Data card](docs/data-card.md) ([ES](docs/data-card.es.md)) for the synthetic prioritisation case.
 
 ## Status and how it works
 
-Two pieces exist: the academic evidence (AI-01) and the exception-prioritisation case (AI-02), with a synthetic dataset, a rule baseline, a model, an evaluation and tests. On synthetic data the transparent rule baseline is kept because the model does not beat it; the [results page](docs/results.md) shows why.
+Two pieces exist: the academic evidence (AI-01) and the exception-prioritisation case (AI-02), with a synthetic dataset, a rule baseline, a model, an evaluation and tests. The rule baseline is kept because the model does not beat it on the test set; the [results page](docs/results.md) shows the comparison.
 
 ```mermaid
 flowchart LR

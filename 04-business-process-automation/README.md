@@ -1,9 +1,9 @@
 # Business Process Automation
 
-Simulated case on automating operational reporting and billing for service contracts across several industries. The work defines how a process would measure seven fictitious service contracts, so that every figure in a later demo can be recomputed.
+Operational reporting and billing for service contracts often depend on files that arrive in different layouts, with faults that are easy to carry into an invoice. This case designs how that process can be automated and measured for seven fictitious contracts across several industries, so that every figure can be recomputed by hand.
 
 **Project ID:** BPA  
-**Individual contribution:** synthesis of the author's professional experience in operational reporting and billing.  
+**Individual contribution:** synthesis of my professional experience in operational reporting and billing.  
 **Nature of the work:** synthesis of professional experience, with design data. See [Evidence labels](#evidence-labels).  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
@@ -11,7 +11,7 @@ Simulated case on automating operational reporting and billing for service contr
 
 ## Problem and constraints
 
-Not yet written. The problem statement (section 3) has not been drafted for this project.
+The sources mix layouts and carry malformed dates and numbers and duplicate rows. Two common shortcuts distort the result: averaging ratio KPIs across contracts, and rounding amounts while loading them. The full problem statement (section 3) is not written yet.
 
 ## Approach and decision
 
@@ -37,7 +37,7 @@ Architecture and methodology sections are not yet written.
 
 ## Result and validation
 
-No results are claimed. The KPI dictionary and the BPA-02 code use synthetic data only. BPA-02 has 21 automated tests (reconciliation, idempotence, KPI against fixtures: `python -m pytest -q tests`, run from this folder); nothing has been run against real data, and no QA verdict exists yet.
+The KPI dictionary and the BPA-02 code run on synthetic data. Its 21 automated tests check reconciliation, idempotence and KPIs against fixtures (`python -m pytest -q tests`, run from this folder). Nothing has been run on real data, so no operational result is reported.
 
 ## Documentation
 
@@ -45,7 +45,7 @@ No results are claimed. The KPI dictionary and the BPA-02 code use synthetic dat
 2. [ETL, migration and KPI calculation](docs/etl-migration.md) (BPA-02, [ES](docs/etl-migracion.es.md))
 3. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulation; not a proven incident.
 
-The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not yet written and are not linked here.
+The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not written yet.
 
 ## Evidence labels
 
@@ -59,4 +59,4 @@ Every claim in this case belongs to one of these categories. Each document says 
 
 ## Confidentiality
 
-This case brings together the author's professional experience in operational reporting and billing. To respect the confidentiality of employers and clients, no company name, original file, figure or personal data is published. The datasets are design data generated with a fixed seed and include the faults typical of a real operation (mixed layouts, malformed dates and numbers, duplicates), so every result can be recomputed. They contain no client records.
+This case brings together my professional experience in operational reporting and billing. To respect the confidentiality of employers and clients, no company name, original file, figure or personal data is published. The datasets are design data generated with a fixed seed and include the faults typical of a real operation (mixed layouts, malformed dates and numbers, duplicates), so every result can be recomputed. They contain no client records.

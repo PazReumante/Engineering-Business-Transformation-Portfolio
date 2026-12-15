@@ -39,7 +39,7 @@ English (the Spanish equivalents are in [docs/es/](docs/es/01-resumen-ejecutivo.
 11. [Live demo](docs/11-live-demo.md)
 12. [Lessons learned](docs/12-lessons-learned.md)
 
-Supporting notes (Spanish): [method](docs/method.md), [technical note](docs/technical-analysis.md), [field evidence](docs/field-evidence.md), [workflow](docs/workflow.md), [executive summary deliverable](deliverables/executive-summary.md) and the [synthetic cash-flow example](data/cash-flow-example.md). The older `docs/NN_*.md` files predate the template and are pending migration.
+Supporting notes (Spanish): [method](docs/method.md), [technical note](docs/technical-analysis.md), [field evidence](docs/field-evidence.md), [workflow](docs/workflow.md), [executive summary deliverable](deliverables/executive-summary.md) and the [synthetic cash-flow example](data/cash-flow-example.md).
 
 ## Code and data
 

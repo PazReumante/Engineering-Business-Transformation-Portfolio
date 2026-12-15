@@ -1,9 +1,9 @@
 # Real Estate Operations Optimisation
 
-Simulated case on controlling property appraisal requests from first query to closure. This folder holds the AS-IS/TO-BE analysis, an executable state machine, a data model with a seeded synthetic dataset, and a reconciliation with KPIs; all data is synthetic.
+How to keep daily control of property appraisal requests, from the first value query to closure, and make sure every invoice matches an order. The starting point is an operations procedure reviewed first-hand: its status lives in a free spreadsheet column, so nothing stops a step from being skipped or reversed, and a closure can be recorded with a check missing. This folder holds the AS-IS/TO-BE analysis, an executable state machine, a data model with a seeded dataset and a reconciliation with KPIs, all built for this portfolio and tested on synthetic data.
 
 **Project ID:** RE  
-**Individual contribution:** not yet declared; no historical contribution is claimed.  
+**Individual contribution:** not declared yet; no historical result is claimed.  
 **Nature of the work:** AS-IS is an anonymised summary of an inspected internal procedure; TO-BE and code are a prototype.  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
@@ -39,7 +39,7 @@ flowchart LR
 
 ## Result and validation
 
-No results are claimed. The state machine, the data model and the reconciliation are tested only against synthetic fixtures (`python -m pytest -q tests`, run from this folder). No QA verdict exists yet.
+The state machine, the data model and the reconciliation are tested against synthetic fixtures (`python -m pytest -q tests`, run from this folder). The design has not been used in operation, so it has no operational result to report.
 
 ## Documentation
 
@@ -47,7 +47,7 @@ No results are claimed. The state machine, the data model and the reconciliation
 2. [Data model and synthetic dataset](docs/data-model.md) ([ES](docs/data-model.es.md)) (RE-02): sixteen entities, keys, cardinalities, integrity rules and a deterministic seeded dataset (successful, blocked, duplicate-invoice, orphan-invoice and pending-rebate scenarios).
 3. [Reconciliation and KPIs](docs/reconciliation.md) ([ES](docs/reconciliation.es.md)) (RE-03): two-way order and invoice reconciliation with seven explained exception kinds, cent-exact, and operational and financial KPIs.
 
-The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not yet written and are not linked here.
+The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not written yet.
 
 ## Confidentiality
 
