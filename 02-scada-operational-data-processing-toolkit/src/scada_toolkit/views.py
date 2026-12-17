@@ -5,10 +5,11 @@ GitHub does not preview ``.xlsx`` files, so each workbook gets an image of what 
 - ``output-2018-exact-marks.png``: the first rows of the 10-minute sheet and its chart;
 - ``output-today-ro-indicators.png``: measured vs normalised permeate flow and salt passage;
 - ``cleaning-rule-eswrt.png``: normalised DP per train, the 15 % threshold and the real cleanings;
-- ``panel-2018-recreation.png``: the macro panel of ``excel/scada-reconstructed-workbook.xlsm``,
+- ``panel-2018-recreation.png``: the macro panel of ``version-2018-excel-filter/scada-reconstructed-workbook.xlsm``,
   drawn from the workbook's own cells, with its two buttons.
 
-Run ``python -m scada_toolkit.views`` from the project folder; images go to ``assets/``.
+Run ``python -m scada_toolkit.views`` from the project folder. The two 2018 views go to ``version-2018-excel-filter/``
+and the two views of today's version go to ``version-today-analyzer/``; ``--out`` puts all four in one folder.
 """
 from __future__ import annotations
 
@@ -20,6 +21,9 @@ import pandas as pd
 from . import cleaning_rule, exact_workbook, ro_kpis
 
 PROJECT = Path(__file__).resolve().parents[2]
+V2018 = PROJECT / "version-2018-excel-filter"
+TODAY = PROJECT / "version-today-analyzer"
+WORKBOOK = V2018 / "scada-reconstructed-workbook.xlsm"
 NAVY, COPPER, GREY, RED = "#1F3B57", "#B5793A", "#8C8C8C", "#B22222"
 TABLE_COLUMNS = {"mark": "Mark", "feed_flow_l_min": "Feed flow\n(L/min)",
                  "feed_pressure_bar": "Feed pressure\n(bar)", "feed_conductivity_uscm": "Feed cond.\n(uS/cm)",
@@ -168,23 +172,27 @@ def panel_view(workbook, path) -> Path:
     return Path(path)
 
 
-def build_all(out_dir=PROJECT / "assets", data_dir=PROJECT / "data") -> list[Path]:
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+def build_all(out_dir=None, data_dir=PROJECT / "data") -> list[Path]:
+    """Write the four views. Without ``out_dir`` each view goes to the folder of its version."""
+    if out_dir is None:
+        old, new = V2018, TODAY
+    else:
+        old = new = Path(out_dir)
+    for d in {old, new}:
+        d.mkdir(parents=True, exist_ok=True)
     export = Path(data_dir) / "nrel_export.csv.gz"
     sheets, _ = exact_workbook.filter_export(export, (10,))
     _, ind, _ = ro_kpis.run(export)
     daily, cip = cleaning_rule.load(Path(data_dir) / "eswrt")
-    return [exact_marks_view(sheets[10], out_dir / "output-2018-exact-marks.png"),
-            ro_indicators_view(ind, out_dir / "output-today-ro-indicators.png"),
-            cleaning_rule_view(daily, cip, out_dir / "cleaning-rule-eswrt.png"),
-            panel_view(PROJECT / "excel" / "scada-reconstructed-workbook.xlsm",
-                       out_dir / "panel-2018-recreation.png")]
+    return [exact_marks_view(sheets[10], old / "output-2018-exact-marks.png"),
+            ro_indicators_view(ind, new / "output-today-ro-indicators.png"),
+            cleaning_rule_view(daily, cip, new / "cleaning-rule-eswrt.png"),
+            panel_view(WORKBOOK, old / "panel-2018-recreation.png")]
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Write PNG views of the SCADA outputs.")
-    ap.add_argument("--out", default=str(PROJECT / "assets"))
+    ap.add_argument("--out", default=None, help="one folder for all four views (default: each version folder)")
     ap.add_argument("--data", default=str(PROJECT / "data"))
     args = ap.parse_args(argv)
     for p in build_all(args.out, args.data):

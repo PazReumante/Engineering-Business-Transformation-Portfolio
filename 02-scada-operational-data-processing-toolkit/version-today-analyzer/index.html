@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizador SCADA de ósmosis</title>
+<meta name="claude:search" content="Herramienta web que lee el export en bruto de un SCADA de ósmosis inversa, lo agrupa por intervalo y muestra caudal de permeado y paso de sales normalizados, la calidad del dato y alertas de limpieza de membranas. Incluye la calibración de una regla de limpieza contra limpiezas reales y exporta a Excel. Panel de análisis de datos de planta desaladora, con gráficos de series de tiempo y tablas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#F4F6F3;--panel:#FFFFFF;--ink:#1C2B24;--mute:#4E6157;--line:#C8D5C0;--brick:#8C6136;--acc:#D4A574;
+--blue:#2D4A3E;--grey:#7E8F85;--dim:#B9C4BC;--shade:#EEF2EC;--ok:#2F7A52;
+--sans:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.hero{--bg:#2D4A3E;--ink:#F4F6F3;--mute:#C8D5C0;--panel:#1C2B24;--line:#4F6B5D;--blue:#D4A574;background:#2D4A3E;color:#F4F6F3;border-bottom:4px solid var(--acc)}
+.hero .lead{color:#DCE5D6}
+.hero select,.hero input[type=number],.hero input[type=text]{background:#1C2B24}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-weight:700}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--mute);font-size:17px}
+small,.small{font-size:13px;color:var(--mute)}
+a{color:inherit;text-underline-offset:3px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,label.file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+select,input[type=number],input[type=text]{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.bar label.f{display:flex;gap:8px;align-items:center}
+#estado{margin-top:12px;min-height:24px;font-size:15px}
+#estado b{font-weight:700}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px;max-width:420px}
+.prog i{display:block;height:100%;width:0;background:var(--ink)}
+.panel{background:var(--panel);border:1px solid #B4C3B9;border-top:4px solid var(--blue);border-radius:8px;box-shadow:0 1px 2px rgba(28,43,36,.06);padding:clamp(16px,2vw,24px)}
+.top{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.figs div{padding:14px 16px 16px;background:#1C2B24;color:#F4F6F3;border-top:5px solid #8FD4A8;border-radius:8px}
+.figs div:has(b.al){border-top-color:var(--acc)}
+.figs b{display:block;font-family:var(--mono);font-size:clamp(28px,3.8vw,46px);line-height:1.05;font-weight:500;letter-spacing:-.02em}
+.figs b.al{color:var(--acc)!important}
+.figs span{font-family:var(--mono);font-size:12.5px;line-height:1.4;color:#C8D5C0;display:block;margin-top:6px}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.al{color:var(--brick)!important}
+.okc{color:var(--ok)}.est{font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{border-color:var(--line);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.strip{display:flex;height:22px;margin-top:10px;border-radius:3px;overflow:hidden;gap:1px;background:var(--line)}
+.strip span{flex:1 1 0;background:var(--ok)}
+.strip .ex{background:var(--dim)}.strip .no{background:var(--shade)}.strip .al{background:var(--acc)}.strip .ba{background:var(--ink)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:15px}
+.toggles input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:44px}
+.find{list-style:none;padding:0;margin:0}
+.find li{padding:12px 0 12px 22px;border-top:1px solid var(--line);position:relative;font-size:15px;line-height:1.45}
+.find li:first-child{border-top:0;padding-top:4px}
+.find li::before{content:"";position:absolute;left:1px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.find li:first-child::before{top:10px}
+.find li.alta::before{background:var(--acc);box-shadow:0 0 0 3px rgba(212,165,116,.35)}.find li.alta b{color:var(--brick)}.find li.media::before{background:transparent;border:2px solid var(--brick)}
+.find b{font-weight:700}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 24px;margin-top:6px}
+.sl label{display:block;font-size:14px;color:var(--mute)}
+.sl output{float:right;color:var(--ink);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+details.cfg{margin-top:14px}
+details.cfg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px;margin-top:8px}
+.map label{display:block;font-size:14px;color:var(--mute)}
+.map select{width:100%}
+.req::after{content:" *";color:var(--brick)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td.t{text-align:left}
+.scroll{overflow-x:auto}
+.pager{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#k18c,#k18d{font-size:clamp(22px,2.6vw,32px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.sec{margin-top:16px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.drop{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);display:none;align-items:center;justify-content:center;z-index:9;font-size:24px;font-weight:700;border:4px dashed var(--ink)}
+.drop.on{display:flex}
+footer{font-size:14px;color:var(--mute)}
+footer ul{padding-left:18px;margin:6px 0 12px;max-width:90ch}
+footer li{margin-bottom:6px}
+.msg{font-size:14px;margin-top:8px;min-height:20px}
+textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+th,td,.legend,small,.small,.sl label,.sl output,.tabs button,.tip,.map label,#estado b,.chart svg text,.strip+.legend,.pager span,output{font-family:var(--mono)}
+th{font-size:12.5px;letter-spacing:.02em}td.t{font-family:var(--sans)}td.t small{font-family:var(--mono)}
+.sl label{font-size:13px}.tabs button{font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="drop" id="drop">Suelta el archivo para analizarlo</div>
+
+<header class="band hero">
+ <div class="in">
+  <h1>Analizador SCADA de ósmosis inversa</h1>
+  <p class="lead">Normaliza el export en bruto del SCADA de una planta de ósmosis inversa según ASTM D4516, evalúa la calidad del dato de cada ventana y mide una regla de limpieza frente a limpiezas reales. El archivo se procesa en tu navegador y no se envía a ningún servidor.</p>
+  <div class="bar">
+   <label class="file" for="archivo">Cargar export (CSV o Excel)<input type="file" id="archivo" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm"></label>
+   <button id="ejemplo" type="button">Usar datos de ejemplo</button>
+   <label class="f" for="intervalo">Intervalo
+    <select id="intervalo">
+     <option value="1">1 min</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option><option value="120">2 horas</option><option value="360">6 horas</option><option value="720">12 horas</option><option value="1440">1 día</option>
+    </select>
+   </label>
+  </div>
+  <div id="estado" role="status" aria-live="polite">Preparando los datos de ejemplo…</div>
+  <div class="prog" id="prog" hidden><i></i></div>
+  <details class="cfg" id="cfg">
+   <summary>Columnas y unidades</summary>
+   <p class="small">Las columnas se asignan por su nombre, en español o inglés, incluidas abreviaturas como P, Q, CE o EC. Si el export usa códigos de instrumento (por ejemplo PIT-101), elige cada columna aquí: junto a cada nombre aparece su mediana o su primer valor, para reconocerla. Las marcadas con * son obligatorias. Los tres caudales deben estar en la misma unidad.</p>
+   <p class="small" id="mapaMsg" role="status" aria-live="polite"></p>
+   <div class="map" id="mapa"></div>
+   <div class="map" style="margin-top:12px">
+    <label for="uPres">Unidad de presión<select id="uPres"><option value="bar">bar</option><option value="psi">psi</option><option value="kPa">kPa</option><option value="MPa">MPa</option></select></label>
+    <label for="uCond">Unidad de conductividad<select id="uCond"><option value="uS">µS/cm</option><option value="mS">mS/cm</option></select></label>
+    <label for="uTemp">Unidad de temperatura<select id="uTemp"><option value="C">°C</option><option value="F">°F</option></select></label>
+    <label for="fFecha">Fechas con barra o guion<select id="fFecha"><option value="dmy">día-mes-año</option><option value="mdy">mes-día-año</option></select></label>
+   </div>
+  </details>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="in">
+  <div class="figs" id="figs" aria-label="Resumen del análisis">
+   <div><b id="kQ">–</b><span>Caudal normalizado, última ventana válida vs línea base</span></div>
+   <div><b id="kSP">–</b><span>Paso de sales normalizado, última ventana válida vs línea base</span></div>
+   <div><b id="kV">–</b><span>Ventanas válidas</span></div>
+   <div><b id="kA">–</b><span>Ventanas con alerta</span></div>
+  </div>
+
+  <div class="top">
+   <section class="panel" aria-labelledby="tGraf">
+    <h2 id="tGraf" style="font-size:20px">Indicadores por ventana</h2>
+    <div class="tabs" role="tablist" id="tabs">
+     <button role="tab" type="button" data-t="q" aria-selected="true">Caudal de permeado</button>
+     <button role="tab" type="button" data-t="sp" aria-selected="false">Paso de sales</button>
+     <button role="tab" type="button" data-t="dp" aria-selected="false">Presión diferencial</button>
+     <button role="tab" type="button" data-t="d" aria-selected="false">Cambio vs línea base</button>
+    </div>
+    <div class="chart" id="chart"><svg id="svg" height="320" role="img" aria-label="Gráfico de indicadores por ventana"></svg><div class="tip" id="tip"></div></div>
+    <div class="legend" id="leyenda"></div>
+    <div class="strip" id="franja" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:var(--ok);height:10px;width:10px"></i>Válida</span><span><i style="background:var(--ink);height:10px;width:10px"></i>Línea base</span><span><i style="background:var(--acc);height:10px;width:10px"></i>Con alerta</span><span><i style="background:var(--dim);height:10px;width:10px"></i>Excluida</span><span><i style="background:var(--shade);height:10px;width:10px;outline:1px solid var(--line)"></i>Sin datos</span></div>
+    <div class="toggles"><label for="ver2018"><input type="checkbox" id="ver2018"> Mostrar la lectura puntual de cada marca (filtro de 2018)</label></div>
+    <div class="sl" id="umbrales">
+     <label for="uQ">Alerta si el caudal normalizado cae <output id="oQ">10 %</output><input type="range" id="uQ" min="2" max="30" step="1" value="10"></label>
+     <label for="uSP">Alerta si el paso de sales normalizado sube <output id="oSP">10 %</output><input type="range" id="uSP" min="2" max="50" step="1" value="10"></label>
+     <label for="uDP">Alerta si la DP normalizada sube <output id="oDP">15 %</output><input type="range" id="uDP" min="5" max="50" step="1" value="15"></label>
+     <label for="uB">Línea base: primeras ventanas válidas <output id="oB">3</output><input type="range" id="uB" min="1" max="24" step="1" value="3"></label>
+     <label for="uC">Cobertura mínima de una ventana <output id="oC">80 %</output><input type="range" id="uC" min="10" max="100" step="5" value="80"></label>
+    </div>
+   </section>
+   <aside class="panel" aria-labelledby="tRev">
+    <h2 id="tRev" style="font-size:20px">Hallazgos</h2>
+    <ul class="find" id="hallazgos"><li>Esperando datos…</li></ul>
+    <p class="note" id="nota"></p>
+   </aside>
+  </div>
+
+  <section class="panel sec" aria-labelledby="t18">
+   <h2 id="t18">Filtro de 2018 y analizador actual</h2>
+   <p class="small">En 2018, Paz Reumante desarrolló un filtro en Excel con macros para el SCADA de una planta de ósmosis inversa. El filtro toma una lectura en cada marca de tiempo fija, por ejemplo cada 10 minutos o cada hora, y redujo el filtrado de una semana de trabajo manual a entre 10 y 15 minutos. El archivo original no se conserva: la versión de abajo lo recrea con el mismo método y con los datos de ejemplo de NREL.</p>
+   <div class="two" style="margin-top:12px">
+    <div>
+     <h3>Versión de 2018: filtro en Excel</h3>
+     <img src="../version-2018-excel-filter/output-2018-exact-marks.png" alt="Recreación del filtro de 2018: hoja Every 10 min con las primeras 12 marcas y gráfico de presión de alimentación y caudal de permeado" style="width:100%;height:auto;border:1px solid #B4C3B9;border-radius:6px;background:#fff">
+     <p class="small">Hoja «Every 10 min» del libro de salida recreado: una fila por marca y un gráfico de presión y caudal de permeado.</p>
+     <div class="bar" style="margin-top:8px"><a id="dl2018" href="../version-2018-excel-filter/scada-reconstructed-workbook.xlsm" download style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);font-weight:600;color:inherit;text-decoration:none">Descargar el filtro de 2018 (.xlsm)</a></div>
+     <p class="small">El libro trae sus macros: cargar el archivo en bruto, elegir el intervalo y crear la hoja filtrada. Para probarlo, el archivo data/nrel_2h.csv del repositorio tiene 2 horas de datos de NREL. Excel pide habilitar las macros al abrirlo.</p>
+     <div class="msg" id="dl18Msg" role="status" aria-live="polite"></div>
+    </div>
+    <div>
+     <h3>Diferencias de método</h3>
+     <div class="scroll"><table class="stack" id="t18Tabla">
+      <thead><tr><th>Aspecto</th><th>2018</th><th>Analizador actual</th></tr></thead>
+      <tbody>
+       <tr><td class="t">Dato por marca</td><td class="t">Una lectura, la del instante de la marca</td><td class="t">Media, mínimo, máximo y cobertura de toda la ventana</td></tr>
+       <tr><td class="t">Calidad del dato</td><td class="t">No se informa</td><td class="t">Cobertura, faltantes, valores fuera de rango y sensores sin variación</td></tr>
+       <tr><td class="t">Condiciones de operación</td><td class="t">Valores medidos, sin corrección</td><td class="t">Normalización ASTM D4516 por presión neta y temperatura</td></tr>
+       <tr><td class="t">Criterio de limpieza</td><td class="t">Lectura del gráfico por el ingeniero de proceso</td><td class="t">Alertas con umbrales ajustables, medidas frente a limpiezas registradas</td></tr>
+       <tr><td class="t">Tiempo de procesamiento</td><td class="t">Entre 10 y 15 minutos por filtrado (antes, una semana de trabajo manual)</td><td class="t" id="t18Tiempo">–</td></tr>
+      </tbody>
+     </table></div>
+    </div>
+   </div>
+   <h3 style="margin-top:18px">Las dos versiones con el archivo cargado</h3>
+   <div class="figs" style="margin-top:8px">
+    <div><b id="k18a">–</b><span>Desvío mediano de la lectura puntual del caudal de permeado frente a la media de su ventana</span></div>
+    <div><b id="k18b">–</b><span>Desvío máximo de la lectura puntual frente a la media de su ventana</span></div>
+    <div><b id="k18c">–</b><span>Variación del caudal de permeado entre ventanas válidas: medido → normalizado</span></div>
+    <div><b id="k18d">–</b><span>Variación del paso de sales entre ventanas válidas: medido → normalizado</span></div>
+   </div>
+   <p class="note" id="f18Frase"></p>
+  </section>
+  <section class="panel sec" aria-labelledby="tCal">
+   <h2 id="tCal">Calidad del dato por variable</h2>
+   <p class="small">Una ventana con pocas lecturas, un sensor sin variación o valores fuera de rango pueden mover un indicador sin que la membrana cambie. Esta tabla muestra esos casos por variable, para revisarlos antes de interpretar un indicador.</p>
+   <div class="scroll"><table class="stack" id="tCalidad"></table></div>
+  </section>
+
+  <section class="panel sec" aria-labelledby="tReg">
+   <h2 id="tReg">Precisión de la regla de limpieza frente a limpiezas reales</h2>
+   <p id="regFrase" class="lead" style="color:var(--ink)"></p>
+   <div class="figs" style="margin-top:12px">
+    <div><b id="rE">–</b><span>Días con la regla encendida</span></div>
+    <div><b id="rA">–</b><span>Avisos (episodios)</span></div>
+    <div><b id="rP">–</b><span>Avisos que terminan en limpieza</span></div>
+    <div><b id="rL">–</b><span>Limpiezas con aviso en los 7 días previos</span></div>
+   </div>
+   <div class="sl" style="grid-template-columns:minmax(0,1fr)"><label for="uR">Umbral: alza de la DP normalizada (mediana de 7 días) <output id="oR">15 %</output><input type="range" id="uR" min="5" max="40" step="1" value="15"></label></div>
+   <div class="two">
+    <div>
+     <h3>Cada tren, día a día</h3>
+     <div class="chart" id="chartTrenes"><svg id="svgTrenes" height="330" role="img" aria-label="DP normalizada por tren, umbral y limpiezas reales"></svg></div>
+     <div class="legend"><span><i style="background:var(--blue)"></i>DP normalizada, mediana 7 días</span><span><i style="background:var(--brick)"></i>Umbral</span><span><i style="background:var(--ink);width:3px;height:12px"></i>Limpieza real</span><span><i style="background:var(--acc);opacity:.5;height:10px"></i>Aviso sin limpieza</span><span><i style="background:var(--blue);opacity:.25;height:10px"></i>Aviso con limpieza</span></div>
+    </div>
+    <div>
+     <h3>Qué pasa al mover el umbral</h3>
+     <div class="chart" id="chartBarrido"><svg id="svgBarrido" height="330" role="img" aria-label="Precisión, días encendida y limpiezas anticipadas según el umbral"></svg><div class="tip" id="tip2"></div></div>
+     <div class="legend"><span><i style="background:var(--ink)"></i>Avisos que terminan en limpieza</span><span><i style="background:var(--blue)"></i>Limpiezas anticipadas</span><span><i style="background:var(--grey)"></i>Días encendida</span></div>
+    </div>
+   </div>
+   <p class="note" id="regFuente"></p>
+   <details class="cfg" id="histDet">
+    <summary>Calibrar con el historial de tu planta</summary>
+    <p class="small">Sube un CSV diario con las columnas tren (opcional), día o fecha, y el alza de la DP normalizada respecto a la línea base (en fracción o en %). Para las limpiezas, sube un CSV con tren y día o fecha, o escribe las fechas.</p>
+    <div class="bar" style="margin-top:4px">
+     <label class="file" for="fHist">Historial diario<input type="file" id="fHist" accept=".csv,.txt"></label>
+     <label class="file" for="fLimp">Registro de limpiezas<input type="file" id="fLimp" accept=".csv,.txt"></label>
+     <button type="button" id="usarScada" hidden>Usar la DP del export cargado</button>
+     <button type="button" id="volverEswrt">Volver al ejemplo</button>
+    </div>
+    <label for="tLimp" class="small" style="display:block;margin-top:12px">Fechas de limpieza (dd-mm-aaaa, separadas por coma; opcional)</label>
+    <textarea id="tLimp" rows="2"></textarea>
+    <div class="msg" id="histMsg" role="status" aria-live="polite"></div>
+   </details>
+  </section>
+
+  <section class="panel sec" aria-labelledby="tSPC">
+   <h2 id="tSPC">Validación fuera de muestra: regla fija y gráficos de control</h2>
+   <p id="spcFrase" class="lead" style="color:var(--ink)"></p>
+   <div class="bar" style="margin-top:4px">
+    <label class="f" for="spcTramo">Tramo
+     <select id="spcTramo"><option value="test">Prueba (fuera de muestra)</option><option value="cal">Calibración</option></select>
+    </label>
+   </div>
+   <div class="scroll" style="margin-top:12px"><table id="tSpc" class="stack"></table></div>
+   <p class="note" id="spcNota"></p>
+  </section>
+
+  <section class="panel sec" aria-labelledby="tTab">
+   <h2 id="tTab">Tabla por ventana</h2>
+   <div class="bar" style="margin:4px 0 12px">
+    <button type="button" class="pri" id="exportar" disabled>Exportar a Excel</button>
+    <button type="button" id="copiar" disabled>Copiar como CSV</button>
+    <label class="f" for="soloAl"><input type="checkbox" id="soloAl" style="width:20px;height:20px;accent-color:var(--ink)"> Solo ventanas con alerta</label>
+   </div>
+   <div class="msg" id="expMsg" role="status" aria-live="polite"></div>
+   <div class="scroll"><table class="stack" id="tabla"></table></div>
+   <div class="pager"><button type="button" id="ant">Anterior</button><span id="pag" class="small"></span><button type="button" id="sig">Siguiente</button></div>
+  </section>
+ </div>
+</main>
+
+<footer class="band" style="padding-top:0">
+ <div class="in">
+  <h3 style="color:var(--ink)">Método</h3>
+  <ul>
+   <li>Las columnas se asignan por su nombre, en español o inglés y con abreviaturas como P, Q, CE o EC, y cada asignación se puede corregir a mano. La fecha y la hora se aceptan en una o en dos columnas, como día-mes-año, mes-día-año o año-mes-día, con reloj de 12 o de 24 horas. Si el orden de día y mes es ambiguo, se elige el que deja la serie ordenada y más compacta en el tiempo.</li>
+   <li>Cada ventana resume todas sus lecturas (media, mínimo, máximo y cobertura), en vez de tomar solo la lectura que cae en la marca, como hacía el filtro de 2018.</li>
+   <li>Normalización según ASTM D4516: caudal de permeado referido a la presión neta (NDP) y la temperatura de la línea base (factor de temperatura de DuPont FilmTec, referencia 25 °C; presión osmótica de NaCl por van 't Hoff). El paso de sales normalizado se calcula con la permeabilidad de sal, lectura a lectura. La DP se normaliza por el caudal medio en el canal con exponente 1,5.</li>
+   <li>Se excluyen las ventanas con cobertura bajo el mínimo o con presión neta bajo 10 bar, donde el error de la presión osmótica estimada domina. La línea base es la mediana de las primeras ventanas válidas.</li>
+   <li>La regla de limpieza se mide como en el depósito ESWRT: mediana móvil de 7 días, avisos a menos de 14 días se unen, y un aviso termina en limpieza si hay una entre 3 días antes de su inicio y 21 días después de su fin.</li>
+   <li>Prueba fuera de muestra: se toma el último tramo continuo del historial (sin huecos de más de 30 días) y se parte por la mitad en el tiempo. Cada método elige su ajuste solo con la primera mitad (el que maximiza el F1 diario) y se evalúa sin cambios en la segunda. Un día cuenta como positivo si hay una limpieza en los 21 días siguientes; la precisión se compara con la de un aviso al azar, que es la proporción de días positivos.</li>
+   <li>Gráficos de control sobre la DP normalizada diaria de cada tren: individuos de Shewhart, EWMA y CUSUM unilateral superior. Tras cada limpieza, el nivel de referencia es la media de los 7 primeros días del ciclo. La sigma de corto plazo es el rango móvil medio dividido por d2 = 1,128, calculada solo con los días de referencia del tramo de calibración.</li>
+  </ul>
+  <h3 style="color:var(--ink)">Límites</h3>
+  <ul>
+   <li>La presión osmótica se estima con la ecuación de van 't Hoff y una conversión de conductividad a sales como NaCl. En agua de mar es una aproximación, y su error pesa más cuando la presión neta es baja.</li>
+   <li>El factor de temperatura corresponde a membranas DuPont FilmTec. Otras membranas pueden usar otros coeficientes.</li>
+   <li>Un aviso sin limpieza registrada no es necesariamente una falsa alarma: la fecha de una limpieza depende también de la programación de la planta.</li>
+   <li>La validación fuera de muestra usa una sola planta, con 6 limpiezas en el tramo de prueba del historial de ejemplo. Sus resultados no se pueden extender a otra planta sin calibrar con su propio historial.</li>
+   <li>Los tiempos de 2018 y de hoy se midieron con archivos y equipos distintos, por lo que no son directamente comparables.</li>
+   <li>Las fechas se leen como hora local de la planta. Una zona horaria escrita junto a la fecha no se aplica.</li>
+   <li>En el ejemplo de NREL, la línea de tiempo une 30 ensayos de laboratorio. Las fechas y las tendencias en el tiempo de ese ejemplo no representan una operación continua.</li>
+  </ul>
+  <h3 style="color:var(--ink)">Referencias del método</h3>
+  <ul>
+   <li>ISO 7870-2:2023. Control charts. Part 2: Shewhart control charts.</li>
+   <li>ISO 7870-4:2021. Control charts. Part 4: Cumulative sum charts.</li>
+   <li>ISO 7870-6:2024. Control charts. Part 6: EWMA control charts for the process mean.</li>
+   <li>Montgomery, D. C. Introduction to Statistical Quality Control, 8.ª edición. Wiley. ISBN 978-1-119-72309-7.</li>
+   <li>Lucas, J. M. y Saccucci, M. S. (1990). Exponentially weighted moving average control schemes: properties and enhancements. Technometrics, 32(1), 1-12.</li>
+  </ul>
+  <h3 style="color:var(--ink)">Fuentes de los ejemplos</h3>
+  <ul>
+   <li>Sitterley, K., Jenne, S. y Binger, Z. (2025). Experimental Wave Desalination Data. NREL, MHKDR, envío 649. <a href="https://mhkdr.openei.org/submissions/649">mhkdr.openei.org/submissions/649</a>. CC BY 4.0. Una membrana de agua de mar en laboratorio, una lectura cada 0,25 s; la línea de tiempo une 30 ensayos, porque la fuente solo trae tiempo relativo por ensayo.</li>
+   <li>Su, Y. H. (2026). Auditable clean-in-place decision support from routine single-plant SWRO SCADA: reproducibility deposit. Zenodo. <a href="https://doi.org/10.5281/zenodo.21055948">doi.org/10.5281/zenodo.21055948</a>. Datos CC BY 4.0. Indicadores diarios de tres trenes de una desaladora industrial y 18 limpiezas reales.</li>
+  </ul>
+  <p>Proyecto de Paz Reumante. Recrea el filtro de datos SCADA que desarrolló en 2018, con el que el filtrado pasó de una semana de trabajo manual a entre 10 y 15 minutos, y le agrega normalización, control de calidad del dato y validación frente a limpiezas reales.</p>
+ </div>
+</footer>
+
+<script src="motor.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const M = window.Motor;
+const nf = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const ni = x => Number.isFinite(x) ? Math.round(x).toLocaleString('es-CL') : '–';
+const sg = (x, d = 1) => Number.isFinite(x) ? (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x), d) + ' %' : '–';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const fFecha = ms => { const d = new Date(ms); return `${p2(d.getUTCDate())}-${p2(d.getUTCMonth() + 1)}-${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+const fHora = ms => { const d = new Date(ms); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+const fDia = ms => { const d = new Date(ms); return `${p2(d.getUTCDate())}-${p2(d.getUTCMonth() + 1)}`; };
+const NOMBRES = { qf: 'Caudal de alimentación', pf: 'Presión de alimentación', pr: 'Presión de rechazo', tf: 'Temperatura', cf: 'Conductividad de alimentación', cp: 'Conductividad de permeado', cr: 'Conductividad de rechazo', qp: 'Caudal de permeado', qr: 'Caudal de rechazo' };
+const ALERTA = { q: 'caudal normalizado bajo', sp: 'paso de sales alto', dp: 'DP normalizada alta' };
+
+const S = { tab: 'q', pagina: 0, datos: null, res: null, archivo: '', ejemplo: false, hist: null, eswrt: null };
+let guardado = {};
+try { guardado = JSON.parse(localStorage.getItem('scada-ajustes') || '{}'); } catch (e) { guardado = {}; }
+for (const id of ['intervalo', 'uQ', 'uSP', 'uDP', 'uB', 'uC', 'uR']) if (guardado[id] !== undefined) $(id).value = guardado[id];
+const guardar = () => { try { const g = {}; for (const id of ['intervalo', 'uQ', 'uSP', 'uDP', 'uB', 'uC', 'uR']) g[id] = $(id).value; localStorage.setItem('scada-ajustes', JSON.stringify(g)); } catch (e) {} };
+
+const estado = (html) => { $('estado').innerHTML = html; };
+const progreso = (f) => { const p = $('prog'); if (f === null) { p.hidden = true; return; } p.hidden = false; p.firstElementChild.style.width = Math.min(100, f * 100) + '%'; };
+const pausa = () => new Promise(r => setTimeout(r, 20));
+
+// ---------- SheetJS a pedido ----------
+let xlsxP = null;
+const xlsx = () => xlsxP || (xlsxP = new Promise((ok, mal) => {
+  if (window.XLSX) return ok(window.XLSX);
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = () => ok(window.XLSX); s.onerror = () => { xlsxP = null; mal(new Error('No se pudo cargar el lector de Excel.')); };
+  document.head.appendChild(s);
+}));
+
+// ---------- Carga ----------
+async function leerArchivo(f) {
+  S.archivo = f.name; S.ejemplo = false;
+  estado(`Leyendo <b>${esc(f.name)}</b>…`);
+  progreso(0.1); await pausa();
+  try {
+    if (/\.(xlsx|xls|xlsm)$/i.test(f.name)) {
+      const X = await xlsx();
+      const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = X.utils.sheet_to_json(ws, { header: 1, raw: true, blankrows: false });
+      prepararFilas(aoa);
+    } else {
+      prepararTexto(await f.text());
+    }
+    await ejecutar(true);
+  } catch (e) { progreso(null); estado(`No se pudo leer el archivo: ${esc(e.message)}`); }
+}
+
+function prepararTexto(tx) {
+  const L = M.leerTexto(tx);
+  S.datos = { cabeceras: L.cabeceras, columnas: L.columnas, filas: L.filas };
+  prepararColumnas();
+}
+function prepararFilas(aoa) {
+  let h = 0;
+  while (h < Math.min(aoa.length, 30) && (aoa[h] || []).filter(x => x !== null && x !== undefined && x !== '').length < 3) h++;
+  const cab = (aoa[h] || []).map(x => String(x ?? '').trim());
+  const filas = aoa.slice(h + 1);
+  S.datos = { cabeceras: cab, columnas: cab.map((_, j) => filas.map(r => r[j])), filas: filas.length };
+  prepararColumnas();
+}
+function prepararColumnas() {
+  const D = S.datos;
+  D.esNum = D.columnas.map(c => M.esNumerica(c));
+  D.num = D.columnas.map((c, j) => D.esNum[j] ? M.aNumeros(c) : null);
+  // una columna de fecha como número de Excel no es una variable
+  D.roles = M.detectarRoles(D.cabeceras, D.esNum.map((x, j) => x && !/fecha|time|date|hora/i.test(D.cabeceras[j])));
+  if (D.roles.t === undefined) { const j = D.cabeceras.findIndex((_, j) => !D.esNum[j]); if (j >= 0) D.roles.t = j; }
+  const u = M.sugerirUnidades(D.cabeceras, D.roles, D.num);
+  $('uPres').value = u.pres; $('uCond').value = u.cond; $('uTemp').value = u.temp;
+  D.firma = firmaColumnas(D.cabeceras);
+  const previo = S.ejemplo ? null : leerMapas()[D.firma];
+  $('mapaMsg').textContent = '';
+  if (previo) {
+    D.roles = {};
+    for (const [k, nombre] of Object.entries(previo.roles)) { const j = D.cabeceras.indexOf(nombre); if (j >= 0) D.roles[k] = j; }
+    for (const id of ['uPres', 'uCond', 'uTemp', 'fFecha']) if (previo[id]) $(id).value = previo[id];
+    $('mapaMsg').textContent = 'Asignación recuperada de un archivo anterior con las mismas columnas.';
+  } else if (D.roles.t !== undefined && !D.esNum[D.roles.t]) {
+    const f = M.sugerirFormatoFecha(D.columnas[D.roles.t]);
+    if (f) $('fFecha').value = f;
+  }
+  D.tiempo = null;
+  dibujarMapa();
+}
+
+function dibujarMapa() {
+  const D = S.datos;
+  if (!D.muestra) D.muestra = D.cabeceras.map((_, i) => muestraColumna(D, i));
+  const opts = j => `<option value="">— sin columna —</option>` + D.cabeceras.map((c, i) => `<option value="${i}"${i === j ? ' selected' : ''}>${esc(c || 'columna ' + (i + 1))}${D.muestra[i] ? ' · ' + esc(D.muestra[i]) : ''}</option>`).join('');
+  $('mapa').innerHTML = M.ROLES.map(r => `<label for="rol-${r.id}" class="${r.req ? 'req' : ''}">${r.nombre}<select id="rol-${r.id}" data-rol="${r.id}">${opts(D.roles[r.id])}</select></label>`).join('');
+  const falta = M.ROLES.filter(r => r.req && D.roles[r.id] === undefined);
+  if (falta.length) $('cfg').open = true;
+}
+$('mapa').addEventListener('change', e => {
+  const r = e.target.dataset.rol; if (!r) return;
+  if (e.target.value === '') delete S.datos.roles[r]; else S.datos.roles[r] = +e.target.value;
+  if (r === 't' || r === 'h') S.datos.tiempo = null;
+  guardarMapa();
+  ejecutar(false);
+});
+function firmaColumnas(c) { return c.map(x => String(x).trim().toLowerCase()).sort().join('|'); }
+function leerMapas() { try { return JSON.parse(localStorage.getItem('scada-mapas') || '{}'); } catch (e) { return {}; } }
+function guardarMapa() {
+  const D = S.datos; if (!D || S.ejemplo || !D.firma) return;
+  try {
+    const m = leerMapas(), roles = {};
+    for (const [k, j] of Object.entries(D.roles)) roles[k] = D.cabeceras[j];
+    m[D.firma] = { roles, uPres: $('uPres').value, uCond: $('uCond').value, uTemp: $('uTemp').value, fFecha: $('fFecha').value };
+    const claves = Object.keys(m); if (claves.length > 20) delete m[claves[0]];
+    localStorage.setItem('scada-mapas', JSON.stringify(m));
+    $('mapaMsg').textContent = 'Asignación guardada en este navegador para los próximos archivos con las mismas columnas.';
+  } catch (e) {}
+}
+function muestraColumna(D, i) {
+  if (D.esNum[i] && D.num[i]) {
+    const a = D.num[i], paso = Math.max(1, Math.floor(a.length / 400)), v = [];
+    for (let k = 0; k < a.length; k += paso) if (Number.isFinite(a[k])) v.push(a[k]);
+    const med = M.mediana(v);
+    if (!Number.isFinite(med)) return '';
+    const ab = Math.abs(med);
+    return 'mediana ' + nf(med, ab >= 1000 ? 0 : ab >= 10 ? 1 : ab >= 1 ? 2 : 3);
+  }
+  const x = (D.columnas[i] || []).find(y => y !== null && y !== undefined && String(y).trim() !== '');
+  return x === undefined ? '' : String(x).trim().slice(0, 24);
+}
+for (const id of ['uPres', 'uCond', 'uTemp']) $(id).addEventListener('change', () => { guardarMapa(); ejecutar(false); });
+$('fFecha').addEventListener('change', () => { if (S.datos) { S.datos.tiempo = null; guardarMapa(); ejecutar(false); } });
+
+function config() {
+  return {
+    minutos: +$('intervalo').value,
+    unidades: { pres: $('uPres').value, cond: $('uCond').value, temp: $('uTemp').value },
+    nBase: +$('uB').value, coberturaMin: +$('uC').value, ndpMin: 10,
+    umbrales: { q: +$('uQ').value, sp: +$('uSP').value, dp: +$('uDP').value },
+  };
+}
+
+async function ejecutar(nuevo) {
+  const D = S.datos; if (!D) return;
+  const falta = M.ROLES.filter(r => r.req && D.roles[r.id] === undefined);
+  if (falta.length) {
+    progreso(null);
+    estado(`Falta indicar ${falta.map(r => r.nombre.toLowerCase()).join(', ')}. Elige la columna en <b>Columnas y unidades</b>.`);
+    limpiarResultados();
+    $('cfg').open = true; return;
+  }
+  estado(`Analizando ${ni(D.filas)} lecturas…`); progreso(0.6); await pausa();
+  try {
+    const t0 = performance.now();
+    if (!D.tiempo) {
+      const col = j => D.esNum[j] ? Array.from(D.num[j]) : D.columnas[j];
+      D.tiempo = D.roles.h !== undefined
+        ? M.unirFechaHora(col(D.roles.t), col(D.roles.h), $('fFecha').value)
+        : M.aTiempo(col(D.roles.t), $('fFecha').value);
+    }
+    const malas = D.tiempo.reduce((s, x) => s + (Number.isFinite(x) ? 0 : 1), 0);
+    if (malas > D.filas * 0.5) throw new Error('la columna de fecha y hora no tiene un formato reconocido. Revisa Columnas y unidades; si la hora va en otra columna, indícala en Hora.');
+    const v = {};
+    for (const k of M.VARS) if (D.roles[k] !== undefined && D.num[D.roles[k]]) v[k] = D.num[D.roles[k]];
+    const et = D.roles.et !== undefined ? D.columnas[D.roles.et] : null;
+    S.res = M.analizar({ t: D.tiempo, v, et }, config());
+    S.res.msTotal = performance.now() - t0;
+    S.res.fechasMalas = malas;
+    if (nuevo) S.pagina = 0;
+    progreso(null);
+    mostrar();
+    xlsx().catch(() => {});
+  } catch (e) { progreso(null); estado(`No se pudo analizar el archivo: ${esc(e.message)}`); }
+}
+
+// ---------- Presentación ----------
+// Sin asignación completa no se muestran los resultados del archivo anterior.
+function limpiarResultados() {
+  S.res = null;
+  for (const id of ['kQ', 'kSP', 'kV', 'kA']) $(id).textContent = '–';
+  $('hallazgos').innerHTML = '<li>Sin resultados: falta asignar columnas obligatorias.</li>';
+  $('nota').textContent = '';
+  for (const id of ['svg', 'leyenda', 'franja', 'tCalidad', 'tabla']) $(id).innerHTML = '';
+  $('pag').textContent = '';
+  for (const id of ['k18a', 'k18b', 'k18c', 'k18d', 't18Tiempo']) $(id).textContent = '–';
+  $('f18Frase').textContent = '';
+  $('exportar').disabled = true; $('copiar').disabled = true; $('usarScada').hidden = true;
+}
+function mostrar() {
+  const r = S.res, I = r.ind;
+  const val = I.filter(x => x.ok);
+  const al = I.filter(x => x.alertas.length);
+  const min = +$('intervalo').value;
+  const etiq = min === 1440 ? '1 día' : min >= 60 ? (min / 60) + (min === 60 ? ' hora' : ' horas') : min + ' min';
+  estado(`<b>${ni(r.lecturas)}</b> lecturas de ${S.ejemplo ? 'ejemplo (NREL)' : esc(S.archivo)} → <b>${ni(I.length)}</b> ventanas de ${etiq} en ${nf(r.msTotal / 1000, 2)} s. Una lectura cada ${nf(r.dt / 1000, r.dt < 1000 ? 2 : 0)} s.`);
+  const ult = val[val.length - 1];
+  $('kQ').textContent = ult ? sg(ult.dQ) : '–';
+  $('kSP').textContent = ult ? sg(ult.dSP) : '–';
+  $('kQ').classList.toggle('al', !!ult && ult.alertas.includes('q'));
+  $('kSP').classList.toggle('al', !!ult && ult.alertas.includes('sp'));
+  $('kV').textContent = `${ni(val.length)} de ${ni(I.length)}`;
+  $('kA').textContent = ni(al.length);
+  $('kA').classList.toggle('al', al.length > 0);
+  hallazgos();
+  antesHoy();
+  grafico();
+  franja();
+  calidad();
+  tabla();
+  $('exportar').disabled = false; $('copiar').disabled = false;
+  $('usarScada').hidden = !elegibleScada();
+}
+
+function hallazgos() {
+  const r = S.res, I = r.ind, V = r.ventanas;
+  const val = I.filter(x => x.ok);
+  const H = [];
+  const ult = val[val.length - 1];
+  const cfg = config();
+  if (!val.length) H.push(['alta', 'Ninguna ventana pasa los filtros de calidad, por lo que no hay indicadores normalizados. Prueba con un intervalo más largo o con una cobertura mínima menor.']);
+  if (ult) {
+    if (ult.alertas.length) H.push(['alta', `<b>La última ventana válida (${fFecha(ult.ini)}) tiene alerta:</b> caudal normalizado ${sg(ult.dQ)}, paso de sales normalizado ${sg(ult.dSP)}${Number.isFinite(ult.dDP) ? `, DP normalizada ${sg(ult.dDP)}` : ''} respecto a la línea base.`]);
+    else H.push(['info', `<b>La última ventana válida (${fFecha(ult.ini)}) está dentro de los umbrales:</b> caudal normalizado ${sg(ult.dQ)} y paso de sales normalizado ${sg(ult.dSP)} respecto a la línea base.`]);
+  }
+  for (const k of ['q', 'sp', 'dp']) {
+    const w = I.map((x, i) => [x, i]).filter(([x]) => x.alertas.includes(k));
+    if (!w.length) continue;
+    const et = [...new Set(w.map(([, i]) => V[i].etiqueta).filter(Boolean).flatMap(s => s.split('; ')))];
+    const grupos = et.length && et.length <= 3 ? `, en ${et.map(esc).join(', ')}` : '';
+    const umbral = k === 'q' ? `cae más de ${cfg.umbrales.q} %` : k === 'sp' ? `sube más de ${cfg.umbrales.sp} %` : `sube más de ${cfg.umbrales.dp} %`;
+    const extremo = k === 'q' ? Math.min(...w.map(([x]) => x.dQ)) : k === 'sp' ? Math.max(...w.map(([x]) => x.dSP)) : Math.max(...w.map(([x]) => x.dDP));
+    H.push(['alta', `<b>${ni(w.length)} ${w.length === 1 ? 'ventana' : 'ventanas'} con ${ALERTA[k]}</b> (${k === 'q' ? 'el caudal normalizado' : k === 'sp' ? 'el paso de sales normalizado' : 'la DP normalizada'} ${umbral}; extremo ${sg(extremo)}), entre ${fFecha(I[w[0][1]].ini)} y ${fFecha(I[w[w.length - 1][1]].ini)}${grupos}.`]);
+  }
+  // tendencia si hay al menos 2 días de ventanas válidas
+  if (val.length >= 6 && (val[val.length - 1].ini - val[0].ini) >= 2 * 86400000) {
+    const x = val.map(v => (v.ini - val[0].ini) / 86400000), y = val.map(v => v.dQ);
+    const mx = x.reduce((a, b) => a + b) / x.length, my = y.reduce((a, b) => a + b) / y.length;
+    const b = x.reduce((s, xi, i) => s + (xi - mx) * (y[i] - my), 0) / x.reduce((s, xi) => s + (xi - mx) ** 2, 0);
+    H.push([b < -0.5 ? 'media' : 'info', `<b>Tendencia del caudal normalizado:</b> ${sg(b, 2)} por día en las ventanas válidas.`]);
+  }
+  const exc = I.filter(x => !x.ok);
+  if (exc.length) {
+    const c = {}; exc.forEach(x => c[x.calidad] = (c[x.calidad] || 0) + 1);
+    H.push(['media', `<b>${ni(exc.length)} de ${ni(I.length)} ventanas quedan fuera del análisis:</b> ${Object.entries(c).map(([k, n]) => `${ni(n)} por ${k}`).join(', ')}.`]);
+  }
+  if (r.tienePr && r.dpNegTotal > 50) H.push(['media', `<b>La presión de rechazo marca más que la de alimentación en el ${nf(r.dpNegTotal, 0)} % de las lecturas.</b> Por eso no se calcula la caída de presión de la membrana. Causa posible: un error en los transmisores o en la asignación de columnas.`]);
+  else if (!r.tienePr) H.push(['info', 'Sin presión de rechazo no se calcula la caída de presión (DP) ni su alerta.']);
+  const planos = {}; r.ventanas.forEach(o => o.planos.forEach(k => planos[k] = (planos[k] || 0) + 1));
+  const pl = Object.entries(planos).filter(([, n]) => n >= 2);
+  if (pl.length) H.push(['media', `<b>Sensores sin variación:</b> ${pl.map(([k, n]) => `${NOMBRES[k].toLowerCase()} en ${ni(n)} ventanas`).join(', ')}. Causa posible: un valor congelado en el SCADA.`]);
+  const inv = Object.entries(r.invalidas).filter(([, n]) => n / r.lecturas > 0.01);
+  if (inv.length) H.push(['media', `<b>Lecturas faltantes o fuera de rango:</b> ${inv.map(([k, n]) => `${NOMBRES[k].toLowerCase()} ${nf(n / r.lecturas * 100)} %`).join(', ')}.`]);
+  if (I.base.n) H.push(['info', `Línea base: mediana de ${I.base.n === 1 ? 'la primera ventana válida' : `las ${I.base.n} primeras ventanas válidas`}, desde ${fFecha(I.find(x => x.base).ini)}. Puedes cambiarla abajo del gráfico.`]);
+  const orden = { alta: 0, media: 1, info: 2 };
+  H.sort((a, b) => orden[a[0]] - orden[b[0]]);
+  $('hallazgos').innerHTML = H.map(([c, t]) => `<li class="${c}">${t}</li>`).join('');
+  $('nota').textContent = S.ejemplo ? 'Datos de ejemplo: 30 ensayos de laboratorio de NREL con una membrana de agua de mar. Resultado: las alertas se concentran en los ensayos con oleaje simulado, donde la presión oscila. Incertidumbre: con estos datos no es posible distinguir un cambio de la membrana de un límite de la normalización con presión variable. Para analizar otra planta, carga su export.' : '';
+}
+
+// ---------- Gráficos ----------
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function escala(d0, d1, r0, r1) { const k = (r1 - r0) / ((d1 - d0) || 1); return x => r0 + (x - d0) * k; }
+function ticks(a, b, n) {
+  const paso0 = (b - a) / n, p = 10 ** Math.floor(Math.log10(paso0 || 1)), m = paso0 / p;
+  const paso = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  const out = []; for (let x = Math.ceil(a / paso) * paso; x <= b + paso * 1e-9; x += paso) out.push(+x.toFixed(10));
+  return { out, paso };
+}
+function rango(vals, ceroEn) {
+  const v = vals.filter(Number.isFinite);
+  if (!v.length) return [0, 1];
+  let a = Math.min(...v), b = Math.max(...v);
+  if (ceroEn !== undefined) { a = Math.min(a, ceroEn); b = Math.max(b, ceroEn); }
+  const pad = (b - a) * 0.08 || Math.abs(a) * 0.1 || 1;
+  return [a - pad, b + pad];
+}
+
+function grafico() {
+  const svg = $('svg'), r = S.res; if (!r) return;
+  const I = r.ind, W = svg.clientWidth || 600, H = 320;
+  const m = { l: 52, r: 14, t: 14, b: 30 };
+  const x = I.map(o => o.ini + (+$('intervalo').value) * 30000);
+  const tab = S.tab;
+  const okY = (k) => I.map(o => o.ok ? o[k] : NaN);
+  let series = [], yRef = [], unidad = '', vacio = '';
+  if (tab === 'q') {
+    series = [{ n: 'Caudal medido (media de la ventana)', y: I.map(o => o.Qp), c: 'var(--grey)', w: 1.5 },
+              { n: 'Caudal normalizado', y: okY('Qn'), c: 'var(--blue)', w: 2.5 }];
+    if ($('ver2018').checked) series.unshift({ n: 'Lectura puntual en la marca (2018)', y: r.ventanas.map(o => o.marca ?? NaN), c: 'var(--brick)', w: 1, pts: true });
+    yRef = [{ y: I.base.Qn, n: 'línea base' }]; unidad = 'caudal';
+  } else if (tab === 'sp') {
+    series = [{ n: 'Paso de sales medido', y: I.map(o => o.SP), c: 'var(--grey)', w: 1.5 },
+              { n: 'Paso de sales normalizado', y: okY('SPn'), c: 'var(--blue)', w: 2.5 }];
+    yRef = [{ y: I.base.SPn, n: 'línea base' }]; unidad = '%';
+  } else if (tab === 'dp') {
+    if (!r.tienePr) vacio = 'Este archivo no trae presión de rechazo, así que no se puede calcular la caída de presión.';
+    else if (!I.some(o => o.dpOk && Number.isFinite(o.DP))) vacio = `La presión de rechazo marca más que la de alimentación en el ${nf(r.dpNegTotal, 0)} % de las lecturas, por lo que no se calcula la caída de presión de esta membrana.`;
+    series = [{ n: 'DP medida', y: I.map(o => o.dpOk ? o.DP : NaN), c: 'var(--grey)', w: 1.5 },
+              { n: 'DP normalizada', y: okY('DPn'), c: 'var(--blue)', w: 2.5 }];
+    yRef = [{ y: I.base.DPn, n: 'línea base' }]; unidad = 'bar';
+  } else {
+    const u = config().umbrales;
+    series = [{ n: 'Caudal normalizado', y: okY('dQ'), c: 'var(--blue)', w: 2 },
+              { n: 'Paso de sales normalizado', y: okY('dSP'), c: 'var(--ink)', w: 2 }];
+    if (I.some(o => o.ok && Number.isFinite(o.dDP))) series.push({ n: 'DP normalizada', y: okY('dDP'), c: 'var(--grey)', w: 2 });
+    yRef = [{ y: 0, n: 'línea base' }, { y: -u.q, n: `−${u.q} %`, al: 1 }, { y: u.sp, n: `+${u.sp} %`, al: 1 }]; unidad = '% vs base';
+  }
+  const ys = series.flatMap(s => s.y);
+  let [y0, y1] = rango(ys.concat(yRef.map(r => r.y)));
+  const X = escala(x[0], x[x.length - 1], m.l, W - m.r), Y = escala(y0, y1, H - m.b, m.t);
+  const g = [];
+  // ventanas excluidas
+  const ancho = Math.max(1, (W - m.l - m.r) / Math.max(1, I.length));
+  I.forEach((o, i) => { if (!o.ok) g.push(`<rect x="${X(x[i]) - ancho / 2}" y="${m.t}" width="${ancho}" height="${H - m.t - m.b}" fill="var(--shade)"/>`); });
+  const ty = ticks(y0, y1, 5);
+  ty.out.forEach(v => g.push(`<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${nf(v, ty.paso < 1 ? (ty.paso < 0.1 ? 2 : 1) : 0)}</text>`));
+  g.push(`<text x="${m.l}" y="${m.t - 2}" font-size="12" fill="var(--mute)">${unidad}</text>`);
+  // eje x
+  const span = x[x.length - 1] - x[0];
+  const nT = Math.max(2, Math.floor((W - m.l - m.r) / 90));
+  for (let k = 0; k <= nT; k++) {
+    const t = x[0] + span * k / nT;
+    g.push(`<text x="${X(t)}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === nT ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${span > 2 * 86400000 ? fDia(t) : fHora(t)}</text>`);
+  }
+  yRef.forEach(rf => { if (Number.isFinite(rf.y)) g.push(`<line x1="${m.l}" x2="${W - m.r}" y1="${Y(rf.y)}" y2="${Y(rf.y)}" stroke="${rf.al ? 'var(--brick)' : 'var(--ink)'}" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${W - m.r}" y="${Y(rf.y) - 5}" text-anchor="end" font-size="12" fill="${rf.al ? 'var(--brick)' : 'var(--ink)'}">${rf.n}</text>`); });
+  if (!vacio) series.forEach(s => {
+    if (s.pts) { s.y.forEach((v, i) => { if (Number.isFinite(v) && v >= y0 && v <= y1) g.push(`<circle cx="${X(x[i])}" cy="${Y(v)}" r="2.5" fill="${s.c}"/>`); }); return; }
+    let d = '', abierto = false;
+    s.y.forEach((v, i) => { if (Number.isFinite(v)) { d += (abierto ? 'L' : 'M') + X(x[i]).toFixed(1) + ' ' + Y(v).toFixed(1); abierto = true; } else abierto = false; });
+    g.push(`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round"/>`);
+  });
+  // alertas
+  if (!vacio) I.forEach((o, i) => {
+    if (!o.alertas.length) return;
+    const k = tab === 'q' ? 'Qn' : tab === 'sp' ? 'SPn' : tab === 'dp' ? 'DPn' : (o.alertas.includes('q') ? 'dQ' : o.alertas.includes('sp') ? 'dSP' : 'dDP');
+    const rel = tab === 'q' ? o.alertas.includes('q') : tab === 'sp' ? o.alertas.includes('sp') : tab === 'dp' ? o.alertas.includes('dp') : true;
+    if (rel && Number.isFinite(o[k])) g.push(`<circle cx="${X(x[i])}" cy="${Y(o[k])}" r="5" fill="var(--acc)" stroke="var(--brick)" stroke-width="1.5"/>`);
+  });
+  if (vacio) g.push(`<foreignObject x="${m.l + 10}" y="${m.t + 40}" width="${Math.max(100, W - m.l - m.r - 20)}" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;color:var(--ink);max-width:52ch">${esc(vacio)}</div></foreignObject>`);
+  g.push(`<line id="cursor" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--brick)" stroke-width="1.5" visibility="hidden"/>`);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g.join('');
+  $('leyenda').innerHTML = (vacio ? [] : series).map(s => `<span><i style="background:${s.c}${s.pts ? ';height:6px;width:6px;border-radius:50%' : ''}"></i>${s.n}</span>`).join('') + '<span><i style="background:var(--shade);height:10px;outline:1px solid var(--line)"></i>Ventana excluida</span><span><i style="background:var(--acc);height:8px;width:8px;border-radius:50%;outline:1.5px solid var(--brick)"></i>Alerta</span>';
+  S.ejeX = { X, x, m, W, series, vacio };
+}
+
+$('svg').addEventListener('pointermove', e => {
+  const E = S.ejeX; if (!E || !S.res) return;
+  const b = $('svg').getBoundingClientRect();
+  const px = (e.clientX - b.left) * (E.W / b.width);
+  let i = 0, best = Infinity;
+  E.x.forEach((t, k) => { const d = Math.abs(E.X(t) - px); if (d < best) { best = d; i = k; } });
+  const o = S.res.ind[i], v = S.res.ventanas[i];
+  const c = $('svg').querySelector('#cursor');
+  if (c) { c.setAttribute('x1', E.X(E.x[i])); c.setAttribute('x2', E.X(E.x[i])); c.setAttribute('visibility', 'visible'); }
+  const filas = [`<b>${fFecha(o.ini)}</b>${v.etiqueta ? ' · ' + esc(v.etiqueta) : ''}`, `${ni(v.lecturas)} lecturas, cobertura ${nf(v.cobertura, 0)} %, ${esc(o.calidad)}`];
+  if (!E.vacio) E.series.forEach(s => filas.push(`${esc(s.n)}: ${nf(s.y[i], 2)}`));
+  if (o.alertas.length) filas.push(`Alerta: ${o.alertas.map(a => ALERTA[a]).join(', ')}`);
+  const tip = $('tip'); tip.innerHTML = filas.join('<br>'); tip.style.display = 'block';
+  const xr = e.clientX - b.left;
+  tip.style.left = Math.min(Math.max(0, xr + 14), b.width - tip.offsetWidth) + 'px';
+  tip.style.top = Math.max(0, e.clientY - b.top - tip.offsetHeight - 12) + 'px';
+});
+$('svg').addEventListener('pointerleave', () => { $('tip').style.display = 'none'; const c = $('svg').querySelector('#cursor'); if (c) c.setAttribute('visibility', 'hidden'); });
+
+function franja() {
+  const I = S.res.ind;
+  const paso = Math.max(1, Math.ceil(I.length / 400));
+  const out = [];
+  for (let i = 0; i < I.length; i += paso) {
+    const g = I.slice(i, i + paso);
+    const c = g.some(o => o.alertas.length) ? 'al' : g.some(o => o.base) ? 'ba' : g.every(o => o.calidad === 'sin datos') ? 'no' : g.every(o => !o.ok) ? 'ex' : '';
+    out.push(`<span class="${c}"></span>`);
+  }
+  $('franja').innerHTML = out.join('');
+}
+
+function calidad() {
+  if (!S.res) return;
+  const r = S.res, V = r.ventanas;
+  const filas = r.vars.map(k => {
+    const tot = V.reduce((s, o) => s + o.var[k].n + o.var[k].nan, 0);
+    const nan = V.reduce((s, o) => s + o.var[k].nan, 0);
+    const fu = V.reduce((s, o) => s + o.var[k].fuera, 0);
+    const pl = V.filter(o => o.planos.includes(k)).length;
+    const mn = Math.min(...V.map(o => o.var[k].mn)), mx = Math.max(...V.map(o => o.var[k].mx));
+    const col = S.datos.cabeceras[S.datos.roles[k]] || '';
+    const mal = nan / Math.max(1, tot) > 0.01 || fu / Math.max(1, tot) > 0.01 || pl >= 2;
+    return `<tr><td class="t">${NOMBRES[k]}<br><small>${esc(col)}</small></td><td>${nf(nan / Math.max(1, tot) * 100)} %</td><td>${nf(fu / Math.max(1, tot) * 100)} %</td><td>${ni(pl)}</td><td>${nf(mn, Math.abs(mx) >= 100 ? 0 : 2)} a ${nf(mx, Math.abs(mx) >= 100 ? 0 : 2)}</td><td class="${mal ? 'al est' : 'okc est'}">${mal ? '▲ Revisar' : '● Bien'}</td></tr>`;
+  });
+  const sinCob = V.filter(o => o.cobertura < config().coberturaMin).length;
+  $('tCalidad').innerHTML = `<thead><tr><th>Variable</th><th>Faltantes</th><th>Fuera de rango</th><th>Ventanas sin variación</th><th>Rango (unidades convertidas)</th><th>Estado</th></tr></thead><tbody>${filas.join('')}<tr><td class="t">Cobertura de las ventanas<br><small>lecturas recibidas vs esperadas</small></td><td colspan="4" style="text-align:left">${ni(sinCob)} de ${ni(V.length)} ventanas bajo ${config().coberturaMin} %; ${S.res.fechasMalas ? ni(S.res.fechasMalas) + ' filas sin fecha válida' : 'todas las filas con fecha válida'}</td><td class="${sinCob ? 'al' : ''}">${sinCob ? 'Revisar' : 'Bien'}</td></tr></tbody>`;
+}
+
+const POR_PAG = 25;
+function filasTabla() { const I = S.res.ind; return I.map((o, i) => [o, i]).filter(([o]) => !$('soloAl').checked || o.alertas.length); }
+function tabla() {
+  if (!S.res) return;
+  const F = filasTabla(), V = S.res.ventanas;
+  const pags = Math.max(1, Math.ceil(F.length / POR_PAG));
+  S.pagina = Math.min(S.pagina, pags - 1);
+  const parte = F.slice(S.pagina * POR_PAG, (S.pagina + 1) * POR_PAG);
+  $('tabla').innerHTML = `<thead><tr><th>Inicio</th><th>Lecturas</th><th>Cobertura</th><th>Calidad</th><th>Caudal norm.</th><th>vs base</th><th>Paso sales norm.</th><th>vs base</th><th>DP norm.</th><th>Alerta</th></tr></thead><tbody>` +
+    (parte.length ? parte.map(([o, i]) => `<tr><td class="t">${fFecha(o.ini)}${V[i].etiqueta ? '<br><small>' + esc(V[i].etiqueta) + '</small>' : ''}</td><td>${ni(V[i].lecturas)}</td><td>${nf(V[i].cobertura, 0)} %</td><td>${esc(o.calidad)}</td><td>${o.ok ? nf(o.Qn, 2) : '–'}</td><td class="${o.alertas.includes('q') ? 'al' : ''}">${o.ok ? sg(o.dQ) : '–'}</td><td>${o.ok ? nf(o.SPn, 2) + ' %' : '–'}</td><td class="${o.alertas.includes('sp') ? 'al' : ''}">${o.ok ? sg(o.dSP) : '–'}</td><td>${o.ok && Number.isFinite(o.DPn) ? nf(o.DPn, 2) : '–'}</td><td class="t ${o.alertas.length ? 'al' : ''}">${o.alertas.map(a => ALERTA[a]).join(', ')}</td></tr>`).join('') : '<tr><td class="t" colspan="10">No hay ventanas con alerta con estos umbrales.</td></tr>') + '</tbody>';
+  $('pag').textContent = `Página ${S.pagina + 1} de ${pags} · ${ni(F.length)} ventanas`;
+  $('ant').disabled = S.pagina === 0; $('sig').disabled = S.pagina >= pags - 1;
+}
+$('ant').onclick = () => { S.pagina--; tabla(); };
+$('sig').onclick = () => { S.pagina++; tabla(); };
+$('soloAl').onchange = () => { S.pagina = 0; tabla(); };
+
+// ---------- Regla de limpieza ----------
+function elegibleScada() {
+  const I = S.res?.ind; if (!I) return false;
+  const v = I.filter(o => o.ok && Number.isFinite(o.dDP));
+  return v.length > 0 && v[v.length - 1].ini - v[0].ini >= 14 * 86400000;
+}
+function fuenteRegla() { return S.hist || S.eswrt; }
+function regla() {
+  const F = fuenteRegla(); if (!F) return;
+  const u = +$('uR').value;
+  $('oR').textContent = u + ' %';
+  const lim = F.limpiezas.map(c => [c[0], c[1]]);
+  const m = M.medirRegla(F.serie, lim, u / 100);
+  $('rE').textContent = nf(m.diasEncendidaPct, 0) + ' %';
+  $('rA').textContent = ni(m.episodios);
+  $('rP').textContent = m.episodios ? `${ni(m.terminanEnLimpieza)} de ${ni(m.episodios)}` : '–';
+  $('rL').textContent = m.conDatos ? `${ni(m.anticipadas)} de ${ni(m.conDatos)}` : '–';
+  $('rP').classList.toggle('al', m.episodios > 0 && m.precisionPct < 50);
+  $('regFrase').textContent = m.episodios
+    ? `Con el umbral en ${u} %, la regla queda encendida el ${nf(m.diasEncendidaPct, 0)} % de los días y ${m.terminanEnLimpieza === 1 ? '1 de sus' : ni(m.terminanEnLimpieza) + ' de sus'} ${ni(m.episodios)} avisos terminan en una limpieza registrada (${nf(m.precisionPct, 0)} %). ${m.precisionPct < 50 ? 'Más de la mitad de los avisos no termina en una limpieza registrada. Interpretación: el umbral necesita calibrarse con el historial de cada planta.' : 'Más de la mitad de los avisos termina en una limpieza registrada en este historial.'}`
+    : `Con el umbral en ${u} %, la regla no se enciende en este historial.`;
+  $('regFuente').textContent = F.nota;
+  trenes(F, m, u / 100);
+  barrido(F, lim, u);
+  spc();
+  guardar();
+}
+
+// ---------- Prueba fuera de muestra: regla fija vs control estadístico ----------
+const NOM_SPC = { fija15: 'Regla fija 15 % (umbral por defecto)', fija: 'Regla fija calibrada', shewhart: 'Shewhart (individuos)', ewma: 'EWMA', cusum: 'CUSUM' };
+function ajusteTxt(m, p) {
+  if (m === 'fija' || m === 'fija15') return `umbral ${Math.round(p.u * 100)} %`;
+  if (m === 'shewhart') return `límite a ${nf(p.L, 1)} σ`;
+  if (m === 'ewma') return `λ = ${nf(p.lam, 1)}, L = ${nf(p.L, 1)}`;
+  return `k = ${nf(p.k, 1)} σ, h = ${nf(p.h, 0)} σ`;
+}
+function pct(x) { return Number.isFinite(x) ? nf(x * 100, 0) + ' %' : '–'; }
+function spc() {
+  const F = fuenteRegla(); if (!F) return;
+  if (!F.spc) {
+    try { F.spc = M.validarSPC(F.serie, F.limpiezas.map(c => [c[0], c[1]])); } catch (e) { F.spc = null; }
+  }
+  const R = F.spc, tramo = $('spcTramo').value;
+  const nT = R && R.metodos.fija15.test.limpiezas, nC = R && R.metodos.fija15.cal.limpiezas;
+  if (!R || !Number.isFinite(R.sigma) || nT < 2 || nC < 2) {
+    $('spcFrase').textContent = 'Esta validación requiere al menos 2 limpiezas en cada mitad del tramo continuo del historial.';
+    $('tSpc').innerHTML = ''; $('spcNota').textContent = ''; return;
+  }
+  const orden = ['fija15', 'fija', 'shewhart', 'ewma', 'cusum'];
+  const filas = orden.map(k => {
+    const r = R.metodos[k], e = r[tramo];
+    const mejor = e.precision > e.azar * 1.15;
+    return `<tr><td class="t">${NOM_SPC[k]}</td><td>${ajusteTxt(k, r.p)}</td><td>${pct(e.diasOn)}</td><td class="${mejor ? 'okc est' : 'al est'}">${pct(e.precision)}</td><td>${pct(e.azar)}</td><td>${pct(e.sensibilidad)}</td><td>${ni(e.conAviso)} de ${ni(e.limpiezas)}</td><td>${ni(e.anticipacion)} días</td></tr>`;
+  });
+  $('tSpc').innerHTML = `<thead><tr><th>Método</th><th>Ajuste elegido en calibración</th><th>Días con aviso</th><th>Precisión del aviso</th><th>Precisión al azar</th><th>Días previos a limpieza con aviso</th><th>Limpiezas con aviso en los 7 días previos</th><th>Anticipación mediana</th></tr></thead><tbody>${filas.join('')}</tbody>`;
+  const T = k => R.metodos[k].test;
+  const spcs = ['shewhart', 'ewma', 'cusum'];
+  const mejorSpc = spcs.reduce((a, b) => T(b).F1 > T(a).F1 ? b : a);
+  const f15 = T('fija15'), ms = T(mejorSpc);
+  const gana = ms.F1 > f15.F1;
+  const dia = d => F.fechas ? fDia(F.fechas + d * 86400000) : 'día ' + d;
+  let txt = `Resultado en la mitad de prueba (${dia(R.corte + 1)} a ${dia(R.fin)}, ${ni(f15.limpiezas)} limpiezas), `;
+  txt += gana
+    ? `el gráfico ${NOM_SPC[mejorSpc]} obtiene un F1 diario mayor que la regla fija del 15 %. Su precisión es del ${pct(ms.precision)}, frente al ${pct(f15.precision)} de la regla y al ${pct(f15.azar)} de un aviso al azar.`
+    : `ningún gráfico de control obtiene un F1 diario mayor que la regla fija del 15 %. La precisión de la regla es del ${pct(f15.precision)}, frente al ${pct(f15.azar)} de un aviso al azar, y avisa en los 7 días previos a ${ni(f15.conAviso)} de ${ni(f15.limpiezas)} limpiezas. La precisión de los gráficos de control va del ${pct(Math.min(...spcs.map(k => T(k).precision)))} al ${pct(Math.max(...spcs.map(k => T(k).precision)))}.`;
+  if (R.metodos.fija.p.u === 0.15) txt += ' La calibración, hecha solo con la primera mitad, seleccionó el mismo umbral del 15 %.';
+  $('spcFrase').textContent = txt;
+  const sim = F === S.eswrt ? ' En este historial, las limpiezas de los tres trenes caen en la misma semana en la mayoría de los casos. Interpretación probable: la fecha de limpieza responde también a la programación de la planta, y no solo a la DP de cada tren.' : '';
+  $('spcNota').textContent = `Calibración: ${dia(R.ini)} a ${dia(R.corte)} (${ni(R.metodos.fija15.cal.limpiezas)} limpiezas). Sigma de corto plazo de la DP normalizada: ${nf(R.sigma * 100, 2)} puntos, con ${ni(R.nRangos)} rangos móviles. Incertidumbre: con tan pocas limpiezas de prueba, una diferencia de pocos puntos no es concluyente.${sim}`;
+}
+$('spcTramo').onchange = spc;
+
+function trenes(F, m, umbral) {
+  const svg = $('svgTrenes'), W = svg.clientWidth || 500;
+  const tr = Object.keys(F.serie).sort();
+  const alto = Math.max(110, Math.min(150, 330 / tr.length));
+  const H = alto * tr.length + 24;
+  svg.setAttribute('height', H);
+  const todos = tr.flatMap(t => F.serie[t].map(x => x[0]));
+  const d0 = Math.min(...todos, ...F.limpiezas.map(c => c[1])), d1 = Math.max(...todos, ...F.limpiezas.map(c => c[1]));
+  const m0 = { l: 44, r: 10 };
+  const X = escala(d0, d1, m0.l, W - m0.r);
+  const g = [];
+  tr.forEach((t, k) => {
+    const top = k * alto + 8, bot = top + alto - 26;
+    const s = F.serie[t];
+    const med = s.map((x, i) => i + 1 < 4 ? NaN : M.mediana(s.slice(Math.max(0, i - 6), i + 1).map(z => z[1])));
+    const y1 = Math.max(umbral * 1.6, Math.min(0.8, Math.max(...med.filter(Number.isFinite)) * 1.05 || 0.5));
+    const Y = escala(-0.05, y1, bot, top);
+    m.listaEpisodios.filter(e => e.tren === t).forEach(e => g.push(`<rect x="${X(e.ini)}" y="${top}" width="${Math.max(2, X(e.fin) - X(e.ini))}" height="${bot - top}" fill="${e.ok ? 'var(--blue)' : 'var(--acc)'}" opacity="${e.ok ? 0.14 : 0.35}"/>`));
+    [0, umbral].forEach((v, j) => g.push(`<line x1="${m0.l}" x2="${W - m0.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${j ? 'var(--brick)' : 'var(--line)'}" ${j ? 'stroke-dasharray="5 4"' : ''}/>`));
+    g.push(`<text x="${m0.l - 6}" y="${Y(umbral) + 4}" text-anchor="end" font-size="12" fill="var(--brick)">${Math.round(umbral * 100)} %</text><text x="${m0.l - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">0 %</text>`);
+    let d = '', ab = false;
+    s.forEach((x, i) => { const v = med[i]; if (Number.isFinite(v)) { d += (ab && x[0] - s[i - 1][0] <= 14 ? 'L' : 'M') + X(x[0]).toFixed(1) + ' ' + Y(Math.min(v, y1)).toFixed(1); ab = true; } });
+    g.push(`<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="1.8"/>`);
+    F.limpiezas.filter(c => c[0] === t).forEach(c => g.push(`<line x1="${X(c[1])}" x2="${X(c[1])}" y1="${top}" y2="${bot}" stroke="var(--ink)" stroke-width="2"/>`));
+    g.push(`<text x="${m0.l}" y="${top + 12}" font-size="13" font-weight="700" fill="var(--ink)">${tr.length > 1 || t !== 'Planta' ? 'Tren ' + esc(t) : 'Planta'}</text>`);
+  });
+  const nT = Math.max(2, Math.floor((W - m0.l - m0.r) / 80));
+  for (let k = 0; k <= nT; k++) { const v = d0 + (d1 - d0) * k / nT; g.push(`<text x="${X(v)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === nT ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${F.fechas ? fDia(F.fechas + v * 86400000) : 'día ' + Math.round(v)}</text>`); }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g.join('');
+}
+
+function barrido(F, lim, u) {
+  const svg = $('svgBarrido'), W = svg.clientWidth || 500, H = 330;
+  const m = { l: 44, r: 14, t: 14, b: 36 };
+  if (!F.barrido) F.barrido = Array.from({ length: 36 }, (_, i) => M.medirRegla(F.serie, lim, (i + 5) / 100));
+  const B = F.barrido;
+  const X = escala(5, 40, m.l, W - m.r), Y = escala(0, 100, H - m.b, m.t);
+  const g = [];
+  [0, 25, 50, 75, 100].forEach(v => g.push(`<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v} %</text>`));
+  [5, 10, 15, 20, 25, 30, 35, 40].forEach(v => g.push(`<text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v} %</text>`));
+  g.push(`<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--mute)">umbral de alza de la DP normalizada</text>`);
+  const lin = (f, c, w) => { let d = ''; B.forEach((b, i) => { const v = f(b); if (Number.isFinite(v)) d += (d ? 'L' : 'M') + X(i + 5).toFixed(1) + ' ' + Y(v).toFixed(1); }); g.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`); };
+  lin(b => b.diasEncendidaPct, 'var(--grey)', 2);
+  lin(b => b.conDatos ? b.anticipadas / b.conDatos * 100 : NaN, 'var(--blue)', 2.2);
+  lin(b => b.precisionPct, 'var(--ink)', 2.6);
+  g.push(`<line x1="${X(u)}" x2="${X(u)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--acc)" stroke-width="3"/>`);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g.join('');
+  S.barX = { X, W, B };
+}
+$('svgBarrido').addEventListener('pointermove', e => {
+  const E = S.barX; if (!E) return;
+  const b = $('svgBarrido').getBoundingClientRect();
+  const px = (e.clientX - b.left) * (E.W / b.width);
+  let i = Math.round((px - E.X(5)) / (E.X(6) - E.X(5))); i = Math.max(0, Math.min(35, i));
+  const r = E.B[i];
+  const tip = $('tip2');
+  tip.innerHTML = `<b>Umbral ${i + 5} %</b><br>Terminan en limpieza: ${r.episodios ? `${r.terminanEnLimpieza} de ${r.episodios} (${nf(r.precisionPct, 0)} %)` : 'sin avisos'}<br>Limpiezas anticipadas: ${r.anticipadas} de ${r.conDatos}<br>Días encendida: ${nf(r.diasEncendidaPct, 0)} %`;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(Math.max(0, e.clientX - b.left + 14), b.width - tip.offsetWidth) + 'px';
+  tip.style.top = Math.max(0, e.clientY - b.top - tip.offsetHeight - 12) + 'px';
+});
+$('svgBarrido').addEventListener('pointerleave', () => { $('tip2').style.display = 'none'; });
+$('svgBarrido').addEventListener('click', e => {
+  const E = S.barX; if (!E) return;
+  const b = $('svgBarrido').getBoundingClientRect();
+  const px = (e.clientX - b.left) * (E.W / b.width);
+  $('uR').value = Math.max(5, Math.min(40, Math.round(5 + (px - E.X(5)) / (E.X(6) - E.X(5)))));
+  regla();
+});
+
+// historial propio
+const diaUTC = ms => Math.floor(ms / 86400000);
+function leerHistorial(tx) {
+  const L = M.leerTexto(tx);
+  const h = L.cabeceras.map(c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+  const jT = h.findIndex(c => /tren|train/.test(c));
+  const jD = h.findIndex(c => /^(dia|day|day_index|fecha|date)/.test(c) || /fecha|date|day_index/.test(c));
+  const jV = h.findIndex(c => /dp/.test(c));
+  return { L, jT, jD, jV };
+}
+function aDias(col) {
+  const nums = M.aNumeros(col);
+  const enteros = Array.from(nums).every(x => !Number.isFinite(x) || (Number.isInteger(x) && x < 20000));
+  if (enteros) return { dias: nums, fechas: null };
+  const t = M.aTiempo(col.map(s => s && !/\d:\d/.test(s) ? s + ' 00:00' : s), $('fFecha').value);
+  const min = Math.min(...Array.from(t).filter(Number.isFinite));
+  return { dias: Array.from(t, x => Number.isFinite(x) ? diaUTC(x) - diaUTC(min) : NaN), fechas: diaUTC(min) * 86400000 };
+}
+const histPend = { serie: null, limpiezas: null, fechas: null, nombre: '' };
+$('fHist').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const { L, jT, jD, jV } = leerHistorial(await f.text());
+  if (jD < 0 || jV < 0) { $('histMsg').textContent = 'No se encontraron las columnas de día o fecha y de DP. Revisa los nombres de las columnas.'; return; }
+  const { dias, fechas } = aDias(L.columnas[jD]);
+  const val = M.aNumeros(L.columnas[jV]);
+  const pct = M.mediana(Array.from(val).map(Math.abs)) > 1.5;
+  const serie = {};
+  for (let i = 0; i < L.filas; i++) {
+    if (!Number.isFinite(dias[i]) || !Number.isFinite(val[i])) continue;
+    const t = jT >= 0 ? String(L.columnas[jT][i]).trim() : 'Planta';
+    (serie[t] = serie[t] || []).push([dias[i], pct ? val[i] / 100 : val[i]]);
+  }
+  Object.values(serie).forEach(s => s.sort((a, b) => a[0] - b[0]));
+  histPend.serie = serie; histPend.fechas = fechas; histPend.nombre = f.name;
+  aplicarHist();
+};
+$('fLimp').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const { L, jT, jD } = leerHistorial(await f.text());
+  if (jD < 0) { $('histMsg').textContent = 'No se encontró la columna de día o fecha en el registro de limpiezas.'; return; }
+  const col = L.columnas[jD];
+  const nums = M.aNumeros(col);
+  const enteros = Array.from(nums).every(x => !Number.isFinite(x) || (Number.isInteger(x) && x < 20000));
+  const dias = enteros ? Array.from(nums) : Array.from(M.aTiempo(col.map(s => s && !/\d:\d/.test(s) ? s + ' 00:00' : s), $('fFecha').value), x => Number.isFinite(x) ? diaUTC(x) : NaN);
+  histPend.limpiezas = dias.map((d, i) => [jT >= 0 ? String(L.columnas[jT][i]).trim() : null, d]).filter(c => Number.isFinite(c[1]));
+  histPend.limpAbs = !enteros;
+  aplicarHist();
+};
+$('tLimp').onchange = () => {
+  const p = $('tLimp').value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+  if (!p.length) return;
+  const t = M.aTiempo(p.map(s => s + ' 00:00'), $('fFecha').value);
+  histPend.limpiezas = Array.from(t).filter(Number.isFinite).map(x => [null, diaUTC(x)]);
+  histPend.limpAbs = true;
+  if (!histPend.limpiezas.length) { $('histMsg').textContent = 'Fechas no reconocidas. Escríbelas como dd-mm-aaaa.'; return; }
+  aplicarHist();
+};
+$('usarScada').onclick = () => {
+  const I = S.res.ind.filter(o => o.ok && Number.isFinite(o.dDP));
+  const por = {};
+  I.forEach(o => { const d = diaUTC(o.ini); (por[d] = por[d] || []).push(o.dDP / 100); });
+  const d0 = Math.min(...Object.keys(por).map(Number));
+  histPend.serie = { Planta: Object.keys(por).map(Number).sort((a, b) => a - b).map(d => [d - d0, M.mediana(por[d])]) };
+  histPend.fechas = d0 * 86400000; histPend.nombre = S.archivo;
+  aplicarHist();
+};
+$('volverEswrt').onclick = () => { S.hist = null; histPend.serie = null; histPend.limpiezas = null; $('histMsg').textContent = 'Historial de ejemplo restablecido.'; regla(); };
+function aplicarHist() {
+  if (!histPend.serie) { $('histMsg').textContent = 'Registro de limpiezas leído. Falta el historial diario.'; return; }
+  const trenes = Object.keys(histPend.serie);
+  if (!histPend.limpiezas || !histPend.limpiezas.length) { $('histMsg').textContent = `Historial leído: ${trenes.length === 1 ? '1 serie' : trenes.length + ' trenes'}. Falta el registro de limpiezas.`; return; }
+  if (histPend.limpAbs && histPend.fechas === null) { $('histMsg').textContent = 'El historial usa números de día y las limpiezas usan fechas. Usa el mismo formato en los dos.'; return; }
+  const off = histPend.limpAbs ? diaUTC(histPend.fechas) : 0;
+  const lim = histPend.limpiezas.flatMap(([t, d]) => (t === null || !trenes.includes(t) ? trenes : [t]).map(x => [x, d - off]));
+  S.hist = { serie: histPend.serie, limpiezas: lim, fechas: histPend.fechas, nota: `Historial: ${histPend.nombre}, ${lim.length} limpiezas. Se mide igual que con el ejemplo.` };
+  $('histMsg').textContent = `Historial cargado: ${Object.values(histPend.serie).reduce((s, x) => s + x.length, 0)} días con dato y ${lim.length} limpiezas.`;
+  regla();
+}
+
+// ---------- Exportar ----------
+function tablaExport() {
+  const r = S.res, V = r.ventanas, I = r.ind;
+  const cab = ['Inicio', 'Etiqueta', 'Lecturas', 'Cobertura (%)', 'Calidad'];
+  r.vars.forEach(k => cab.push(NOMBRES[k] + ' media', NOMBRES[k] + ' mín', NOMBRES[k] + ' máx'));
+  cab.push('Lectura puntual caudal permeado (2018)', 'TCF', 'NDP (bar)', 'Caudal permeado normalizado', 'Cambio caudal vs base (%)', 'Paso de sales (%)', 'Paso de sales normalizado (%)', 'Cambio paso de sales vs base (%)', 'DP (bar)', 'DP normalizada (bar)', 'Cambio DP vs base (%)', 'Variabilidad presión alimentación (%)', 'Línea base', 'Alerta');
+  const rd = (x, d = 4) => Number.isFinite(x) ? +x.toFixed(d) : null;
+  const filas = I.map((o, i) => {
+    const v = V[i];
+    const f = [o.ini / 86400000 + 25569, v.etiqueta, v.lecturas, rd(v.cobertura, 1), o.calidad];
+    r.vars.forEach(k => f.push(rd(v.m[k]), rd(v.var[k].mn === Infinity ? NaN : v.var[k].mn), rd(v.var[k].mx === -Infinity ? NaN : v.var[k].mx)));
+    f.push(rd(v.marca ?? NaN), rd(o.TCF), rd(o.NDP), o.ok ? rd(o.Qn) : null, o.ok ? rd(o.dQ, 2) : null, rd(o.SP), o.ok ? rd(o.SPn) : null, o.ok ? rd(o.dSP, 2) : null, o.dpOk ? rd(o.DP) : null, o.ok ? rd(o.DPn) : null, o.ok ? rd(o.dDP, 2) : null, rd(v.cvPf, 2), o.base ? 'sí' : '', o.alertas.map(a => ALERTA[a]).join(', '));
+    return f;
+  });
+  return [cab, ...filas];
+}
+function antesHoy() {
+  const r = S.res; if (!r) return;
+  const V = r.ventanas, I = r.ind;
+  const d = [];
+  V.forEach(v => { const m = v.m && v.m.qp; if (Number.isFinite(v.marca) && m > 0) d.push(Math.abs(v.marca - m) / m * 100); });
+  d.sort((a, b) => a - b);
+  const ok = I.map((o, i) => [o, i]).filter(([o]) => o.ok);
+  const cv = a => { a = a.filter(Number.isFinite); if (a.length < 3) return NaN; const mu = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - mu) ** 2, 0) / (a.length - 1)) / Math.abs(mu) * 100; };
+  const cQ = cv(ok.map(([o, i]) => V[i].m.qp)), cQn = cv(ok.map(([o]) => o.Qn));
+  const cS = cv(ok.map(([o]) => o.SP)), cSn = cv(ok.map(([o]) => o.SPn));
+  const med = d.length ? d[d.length >> 1] : NaN, max = d.length ? d[d.length - 1] : NaN;
+  $('k18a').textContent = Number.isFinite(med) ? nf(med, 0) + ' %' : '–';
+  $('k18b').textContent = Number.isFinite(max) ? nf(max, 0) + ' %' : '–';
+  $('k18c').textContent = Number.isFinite(cQ) && Number.isFinite(cQn) ? `${nf(cQ, 1)} → ${nf(cQn, 1)} %` : '–';
+  $('k18d').textContent = Number.isFinite(cS) && Number.isFinite(cSn) ? `${nf(cS, 1)} → ${nf(cSn, 1)} %` : '–';
+  $('t18Tiempo').textContent = `${nf(r.msTotal / 1000, 2)} s de cálculo para las ${ni(r.lecturas)} lecturas de este archivo, sin contar su lectura`;
+  const partes = [];
+  if (d.length) partes.push(`Resultado: en ${ni(d.length)} ventanas, la lectura puntual del caudal de permeado se aleja de la media de su ventana en un ${nf(med, 0)} % (mediana) y hasta un ${nf(max, 0)} %.`);
+  if (Number.isFinite(cQn)) partes.push(`El coeficiente de variación entre ventanas válidas baja del ${nf(cQ, 1)} % al ${nf(cQn, 1)} % en el caudal de permeado y del ${nf(cS, 1)} % al ${nf(cSn, 1)} % en el paso de sales al normalizar.`);
+  if (partes.length) partes.push('Interpretación: una sola lectura por marca puede no representar lo ocurrido en la ventana, y la normalización reduce la parte de la variación que se debe a la presión y la temperatura. La variación que queda puede incluir cambios de la membrana, de la calidad del agua de alimentación o de la medición.');
+  if (S.ejemplo) partes.push('En el gráfico de caudal, la casilla «Mostrar la lectura puntual de cada marca» superpone la versión de 2018.');
+  $('f18Frase').textContent = partes.join(' ');
+}
+// En el repositorio, el libro de 2018 se descarga con un enlace directo (ver la sección del filtro de 2018).
+async function exportar() {
+  $('expMsg').textContent = 'Preparando el Excel…';
+  try {
+    const X = await xlsx();
+    const cfg = config(), r = S.res;
+    const wb = X.utils.book_new();
+    const tmp = document.createElement('div');
+    const textos = [...$('hallazgos').children].map(li => { tmp.innerHTML = li.innerHTML; return tmp.textContent; });
+    const res = [['Analizador SCADA de ósmosis inversa'], [], ['Archivo', S.ejemplo ? 'Ejemplo NREL (CC BY 4.0)' : S.archivo], ['Lecturas', r.lecturas], ['Una lectura cada (s)', +(r.dt / 1000).toFixed(3)], ['Intervalo (min)', cfg.minutos], ['Ventanas', r.ind.length], ['Ventanas válidas', r.ind.filter(o => o.ok).length], ['Ventanas con alerta', r.ind.filter(o => o.alertas.length).length], ['Cobertura mínima (%)', cfg.coberturaMin], ['Presión neta mínima (bar)', cfg.ndpMin], ['Línea base (ventanas válidas)', r.ind.base.n], ['Umbral caída caudal normalizado (%)', cfg.umbrales.q], ['Umbral alza paso de sales normalizado (%)', cfg.umbrales.sp], ['Umbral alza DP normalizada (%)', cfg.umbrales.dp], [], ['Qué revisar'], ...textos.map(t => [t]), [], ['Método', 'ASTM D4516; TCF DuPont FilmTec (25 °C); presión osmótica NaCl van \'t Hoff; ventanas con cobertura o NDP bajos excluidas.']];
+    const ws0 = X.utils.aoa_to_sheet(res); ws0['!cols'] = [{ wch: 42 }, { wch: 60 }];
+    X.utils.book_append_sheet(wb, ws0, 'Resumen');
+    const T = tablaExport();
+    const ws1 = X.utils.aoa_to_sheet(T);
+    for (let i = 1; i < T.length; i++) { const c = ws1[X.utils.encode_cell({ r: i, c: 0 })]; if (c) c.z = 'dd-mm-yyyy hh:mm'; }
+    ws1['!cols'] = [{ wch: 18 }, { wch: 16 }]; ws1['!freeze'] = { xSplit: 1, ySplit: 1 };
+    X.utils.book_append_sheet(wb, ws1, 'Indicadores');
+    const F = fuenteRegla();
+    if (F) {
+      const B = F.barrido || [];
+      const ws2 = X.utils.aoa_to_sheet([['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : null, b.anticipadas, b.conDatos]), [], [F.nota]]);
+      X.utils.book_append_sheet(wb, ws2, 'Regla de limpieza');
+      if (F.spc) {
+        const R = F.spc, cab = ['Método', 'Ajuste', 'Tramo', 'Días con aviso (%)', 'Precisión (%)', 'Precisión al azar (%)', 'Sensibilidad (%)', 'Falsas alarmas (%)', 'Limpiezas', 'Con aviso 7 días antes', 'Anticipación mediana (días)'];
+        const rows = [];
+        for (const k of ['fija15', 'fija', 'shewhart', 'ewma', 'cusum']) for (const t of ['cal', 'test']) { const e = R.metodos[k][t]; rows.push([NOM_SPC[k], ajusteTxt(k, R.metodos[k].p), t === 'cal' ? 'Calibración' : 'Prueba', +(e.diasOn * 100).toFixed(1), +(e.precision * 100).toFixed(1), +(e.azar * 100).toFixed(1), +(e.sensibilidad * 100).toFixed(1), +(e.falsas * 100).toFixed(1), e.limpiezas, e.conAviso, e.anticipacion]); }
+        X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([cab, ...rows, [], [`Calibración: días ${R.ini} a ${R.corte}. Prueba: días ${R.corte + 1} a ${R.fin}. Sigma de corto plazo: ${(R.sigma * 100).toFixed(2)} puntos.`]]), 'Prueba fuera de muestra');
+      }
+    }
+    const buf = X.write(wb, { type: 'array', bookType: 'xlsx' });
+    const nombre = 'analisis-scada-' + (S.ejemplo ? 'ejemplo' : S.archivo.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')) + '.xlsx';
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    if (window.claude && window.claude.use) {
+      const d = await descargas;
+      if (!d) { $('expMsg').textContent = 'Esta vista no permite descargar archivos. Usa Copiar como CSV.'; return; }
+      await d.save({ filename: nombre, data: blob });
+      $('expMsg').textContent = 'Excel guardado.';
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $('expMsg').textContent = 'Excel descargado.';
+    }
+  } catch (e) {
+    $('expMsg').textContent = e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo generar el Excel' + (e && e.message ? ': ' + e.message : '.');
+  }
+}
+const descargas = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+$('exportar').onclick = exportar;
+$('copiar').onclick = async () => {
+  const T = tablaExport();
+  const csv = T.map((f, i) => f.map((x, j) => i > 0 && j === 0 ? fFecha(S.res.ind[i - 1].ini) : x === null || x === undefined ? '' : typeof x === 'number' ? String(x).replace('.', ',') : /[;"\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x)).join(';')).join('\n');
+  try { await navigator.clipboard.writeText(csv); $('expMsg').textContent = `Copiado: ${ni(T.length - 1)} ventanas, separadas por punto y coma, listas para pegar en Excel.`; }
+  catch (e) { $('expMsg').textContent = 'El navegador no permitió copiar. Usa Exportar a Excel.'; }
+};
+
+// ---------- Controles ----------
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  S.tab = b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('ver2018').parentElement.style.display = S.tab === 'q' ? '' : 'none';
+  grafico();
+});
+$('ver2018').onchange = grafico;
+$('intervalo').onchange = () => { guardar(); ejecutar(true); };
+const etiquetas = { uQ: ['oQ', ' %'], uSP: ['oSP', ' %'], uDP: ['oDP', ' %'], uB: ['oB', ''], uC: ['oC', ' %'] };
+let tm = null;
+for (const [id, [o, suf]] of Object.entries(etiquetas)) {
+  $(o).textContent = $(id).value + suf;
+  $(id).addEventListener('input', () => { $(o).textContent = $(id).value + suf; clearTimeout(tm); tm = setTimeout(() => { guardar(); ejecutar(false); }, 120); });
+}
+$('uR').addEventListener('input', regla);
+$('archivo').onchange = e => { const f = e.target.files[0]; if (f) leerArchivo(f); e.target.value = ''; };
+$('ejemplo').onclick = () => cargarEjemplo();
+let arrastre = 0;
+addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { arrastre++; $('drop').classList.add('on'); } });
+addEventListener('dragleave', () => { if (--arrastre <= 0) { arrastre = 0; $('drop').classList.remove('on'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); arrastre = 0; $('drop').classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) leerArchivo(f); });
+const ro = new ResizeObserver(() => { if (S.res) grafico(); if (fuenteRegla()) regla(); });
+ro.observe($('chart'));
+
+// ---------- Ejemplo ----------
+async function bajar(url, etiqueta) {
+  const r = await fetch(url);
+  if (!r.ok || !r.body) throw new Error('respuesta ' + r.status);
+  const total = +r.headers.get('content-length') || 0;
+  const lector = r.body.getReader(); const partes = []; let n = 0;
+  for (;;) {
+    const { done, value } = await lector.read(); if (done) break;
+    partes.push(value); n += value.length;
+    estado(`Descargando ${etiqueta}: ${nf(n / 1048576, 1)} MB${total ? ' de ' + nf(total / 1048576, 1) + ' MB' : ''}`);
+    progreso(total ? n / total * 0.5 : Math.min(0.5, n / 8e6 * 0.5));
+  }
+  return new Blob(partes);
+}
+async function cargarEjemplo() {
+  S.ejemplo = true; S.archivo = 'nrel_ejemplo.csv';
+  try {
+    // Export público de NREL del repositorio (data/nrel_export.csv.gz), descomprimido en el navegador.
+    const gz = await bajar('../data/nrel_export.csv.gz', 'datos de ejemplo');
+    const tx = await new Response(gz.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    estado('Leyendo 240.041 lecturas…'); await pausa();
+    prepararTexto(tx);
+    await ejecutar(true);
+  } catch (e) { progreso(null); estado('No se pudieron cargar los datos de ejemplo. Puedes cargar tu propio export.'); }
+}
+async function cargarEswrt() {
+  try {
+    const E = await (await fetch('eswrt.json')).json();
+    S.eswrt = { serie: E.daily, limpiezas: E.cip.map(c => [c[0], c[1]]), fechas: null, nota: 'Historial de ejemplo: desaladora industrial de agua de mar, 3 trenes, 332 días con dato por tren y 18 limpiezas reales (ESWRT, Su 2026, CC BY 4.0). El depósito no publica fechas, solo el número de día.' };
+    regla();
+  } catch (e) { $('regFrase').textContent = 'No se pudo cargar el historial de ejemplo.'; }
+}
+cargarEswrt();
+cargarEjemplo();
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Spanish version: [case-2018-then-and-now.es.md](case-2018-then-and-now.es.md).
 
+The two versions are in separate folders: the 2018 filter in [`version-2018-excel-filter/`](../version-2018-excel-filter/) and today's analyzer in [`version-today-analyzer/`](../version-today-analyzer/).
+
 ## 2018: what I built
 
 *Evidence: historical, declared by me. The original workbook was not kept, so this section is my account and cannot be checked against a file.*
@@ -24,12 +26,12 @@ The same method (one row per exact time mark) is rebuilt in Python, `scada_toolk
 
 - 240,041 readings reduce to 119 marks of 10 minutes and 20 of one hour, all complete.
 - In the runs recorded for this case, reading the export took 1.4 to 2.1 seconds and each filter under half a second, on a cloud development machine. Times depend on the machine.
-- The output workbook has one sheet per interval, as in 2018, and adds the chart that the engineers used to make themselves from it: [`excel/output-2018-exact-marks.xlsx`](../excel/output-2018-exact-marks.xlsx), made by `python -m scada_toolkit.exact_workbook`.
-- The macro box is recreated in [`excel/scada-reconstructed-workbook.xlsm`](../excel/scada-reconstructed-workbook.xlsm): a **Load file** button, hour and minute lists, an optional time window and an **Accept** button that creates the filtered sheet. It is a panel on a sheet, with the same VBA filtering code as the project. See [excel/BUILD.md](../excel/BUILD.md).
+- The output workbook has one sheet per interval, as in 2018, and adds the chart that the engineers used to make themselves from it: [`version-2018-excel-filter/output-2018-exact-marks.xlsx`](../version-2018-excel-filter/output-2018-exact-marks.xlsx), made by `python -m scada_toolkit.exact_workbook`.
+- The macro box is recreated in [`version-2018-excel-filter/scada-reconstructed-workbook.xlsm`](../version-2018-excel-filter/scada-reconstructed-workbook.xlsm): a **Load file** button, hour and minute lists, an optional time window and an **Accept** button that creates the filtered sheet. It is a panel on a sheet, with the same VBA filtering code as the project. See [version-2018-excel-filter/BUILD.md](../version-2018-excel-filter/BUILD.md).
 
-![The macro panel: Load file and Accept buttons, hour and minute boxes, optional time window and a status box](../assets/panel-2018-recreation.png)
+![The macro panel: Load file and Accept buttons, hour and minute boxes, optional time window and a status box](../version-2018-excel-filter/panel-2018-recreation.png)
 
-![The first marks of the 10-minute sheet in a table, with feed pressure and permeate flow over the run](../assets/output-2018-exact-marks.png)
+![The first marks of the 10-minute sheet in a table, with feed pressure and permeate flow over the run](../version-2018-excel-filter/output-2018-exact-marks.png)
 
 ## Today: what I would change
 
@@ -39,9 +41,9 @@ The same method (one row per exact time mark) is rebuilt in Python, `scada_toolk
 
 **2. Show data quality instead of hiding it.** Each window reports the share of readings it has and any values out of range. In NREL, for example, reject pressure reads above feed pressure in 99 % of readings. Pressure cannot rise along a membrane, so this points to a sensor or calibration offset that the source does not document. The pressure drop of that membrane cannot be computed, and the tool says so instead of returning a number.
 
-**3. Normalise before deciding.** Permeate flow and salt passage change with pressure and temperature even when the membrane does not. With ASTM D4516-style normalisation, the coefficient of variation of permeate flow across the 88 valid windows (of 119) falls from 15.9 % to 4.9 %, and that of salt passage from 24.1 % to 13.1 %. Windows with under 80 % of their readings or under 10 bar of net driving pressure are left out, and the baseline is the median of the first three valid windows. Salt passage is normalised through the salt permeability computed reading by reading, my approximation of the standard's method. The remaining variation is the part that pressure and temperature do not explain. It is the signal worth following, but in these short laboratory tests it should not be read as membrane ageing: the salt-passage alerts appear in one test type only, and the data cannot show why. Workbook: [`excel/output-today-ro-indicators.xlsx`](../excel/output-today-ro-indicators.xlsx).
+**3. Normalise before deciding.** Permeate flow and salt passage change with pressure and temperature even when the membrane does not. With ASTM D4516-style normalisation, the coefficient of variation of permeate flow across the 88 valid windows (of 119) falls from 15.9 % to 4.9 %, and that of salt passage from 24.1 % to 13.1 %. Windows with under 80 % of their readings or under 10 bar of net driving pressure are left out, and the baseline is the median of the first three valid windows. Salt passage is normalised through the salt permeability computed reading by reading, my approximation of the standard's method. The remaining variation is the part that pressure and temperature do not explain. It is the signal worth following, but in these short laboratory tests it should not be read as membrane ageing: the salt-passage alerts appear in one test type only, and the data cannot show why. Workbook: [`version-today-analyzer/output-today-ro-indicators.xlsx`](../version-today-analyzer/output-today-ro-indicators.xlsx).
 
-![Measured and normalised permeate flow and salt passage over the 88 valid windows; the normalised lines are much flatter](../assets/output-today-ro-indicators.png)
+![Measured and normalised permeate flow and salt passage over the 88 valid windows; the normalised lines are much flatter](../version-today-analyzer/output-today-ro-indicators.png)
 
 **4. Measure the cleaning rule before trusting it with the decision.** I tested the common rule "clean when normalised differential pressure rises 15 %" against the log of an anonymised industrial seawater desalination plant with 18 real cleanings (ESWRT, Su 2026). In the 7 days before 12 of the 15 cleanings with data, the median pressure rise was above the threshold. But the rule was also on half of all days, and only 7 of its 17 alert episodes ended in a cleaning (41 % precision). An episode joins alert days less than 14 days apart, and it counts as ending in a cleaning when one falls between 3 days before its start and 21 days after its end. The deposit's own analysis reaches the same view: on this plant, generic 10 to 15 % thresholds are on 47 to 65 % of the time, and the author recommends a threshold calibrated for each plant and reported with how often it is right.
 
@@ -53,7 +55,7 @@ My proposal is not to let a rule decide. It is to give the process engineer norm
 | 15 % | 50 % | 17 | 7 | 41 % |
 | 20 % | 31 % | 15 | 7 | 47 % |
 
-![Normalised differential pressure rise per train, with the 15 % threshold and the dates of the real cleanings](../assets/cleaning-rule-eswrt.png)
+![Normalised differential pressure rise per train, with the 15 % threshold and the dates of the real cleanings](../version-today-analyzer/cleaning-rule-eswrt.png)
 
 ## Reproduce
 
@@ -61,13 +63,13 @@ My proposal is not to let a rule decide. It is to give the process engineer norm
 cd 02-scada-operational-data-processing-toolkit
 pip install -r requirements.txt
 export PYTHONPATH=src
-python -m scada_toolkit.exact_workbook data/nrel_export.csv.gz excel/output-2018-exact-marks.xlsx
-python -m scada_toolkit.ro_kpis data/nrel_export.csv.gz excel/output-today-ro-indicators.xlsx
+python -m scada_toolkit.exact_workbook data/nrel_export.csv.gz version-2018-excel-filter/output-2018-exact-marks.xlsx
+python -m scada_toolkit.ro_kpis data/nrel_export.csv.gz version-today-analyzer/output-today-ro-indicators.xlsx
 python -m scada_toolkit.cleaning_rule data/eswrt
-python -m scada_toolkit.views    # the PNG views in assets/
+python -m scada_toolkit.views    # the PNG views, in each version folder
 ```
 
-Both output workbooks are committed in [`excel/`](../excel/), so they can be downloaded and opened without running anything. GitHub does not preview Excel files, so the images above show what they hold.
+The 2018 output workbook is in [`version-2018-excel-filter/`](../version-2018-excel-filter/) and today's in [`version-today-analyzer/`](../version-today-analyzer/), so both can be downloaded and opened without running anything. GitHub does not preview Excel files, so the images above show what they hold.
 
 ## Sources
 

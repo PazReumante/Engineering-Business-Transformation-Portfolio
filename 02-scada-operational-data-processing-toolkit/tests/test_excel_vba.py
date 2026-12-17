@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-VBA = Path(__file__).resolve().parents[1] / "excel" / "vba"
+VBA = Path(__file__).resolve().parents[1] / "version-2018-excel-filter" / "vba"
 FORBIDDEN = re.compile(
     r"^\s*(Public |Private )?Declare\b|CreateObject|GetObject|Scripting\.|ADODB|MSXML|WScript|\bShell\s*\(|ActiveX",
     re.I | re.M,

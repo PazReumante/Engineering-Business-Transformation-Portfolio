@@ -391,7 +391,7 @@ def decompress(data: bytes) -> bytes:
 
 # ---------------------------------------------------------------- the panel workbook
 
-EXCEL_DIR = Path(__file__).resolve().parents[2] / "excel"
+EXCEL_DIR = Path(__file__).resolve().parents[2] / "version-2018-excel-filter"
 STANDARD_MODULES = ("ScadaParse", "ScadaIO", "ScadaFilter", "ScadaMain", "ScadaSelfTest", "ScadaForm", "ScadaPanel")
 
 

@@ -39,9 +39,9 @@ class ForbiddenTests(unittest.TestCase):
         self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES)), 1)
 
 
-SCADA_XLSM = "02-scada-operational-data-processing-toolkit/excel/scada-reconstructed-workbook.xlsm"
-SCADA_OUTPUTS = {"02-scada-operational-data-processing-toolkit/excel/output-2018-exact-marks.xlsx",
-                 "02-scada-operational-data-processing-toolkit/excel/output-today-ro-indicators.xlsx"}
+SCADA_XLSM = "02-scada-operational-data-processing-toolkit/version-2018-excel-filter/scada-reconstructed-workbook.xlsm"
+SCADA_OUTPUTS = {"02-scada-operational-data-processing-toolkit/version-2018-excel-filter/output-2018-exact-marks.xlsx",
+                 "02-scada-operational-data-processing-toolkit/version-today-analyzer/output-today-ro-indicators.xlsx"}
 ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
 
 
@@ -59,13 +59,14 @@ class ExceptionTests(unittest.TestCase):
 
     def test_xlsm_elsewhere_fails(self):
         for other in ("other/book.xlsm", "02-scada-operational-data-processing-toolkit/book.xlsm",
-                      "02-scada-operational-data-processing-toolkit/excel/other.xlsm",
+                      "02-scada-operational-data-processing-toolkit/version-2018-excel-filter/other.xlsm",
+                      "02-scada-operational-data-processing-toolkit/excel/scada-reconstructed-workbook.xlsm",
                       "01-engineering-degree-project/excel/scada-reconstructed-workbook.xlsm"):
             d = make_repo({other: "x"})
             self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
 
     def test_xlsx_in_allowed_folder_still_fails(self):
-        d = make_repo({"02-scada-operational-data-processing-toolkit/excel/x.xlsx": "x"})
+        d = make_repo({"02-scada-operational-data-processing-toolkit/version-2018-excel-filter/x.xlsx": "x"})
         self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1)
 
 
