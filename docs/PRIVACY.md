@@ -25,7 +25,7 @@ Full attribution, where needed, is kept only in a private register outside this 
   contain names of real companies or people, because a public list would reveal them.
 - Real names live in the private secret `FORBIDDEN_TERMS_PRIVATE` (one literal term per line),
   read by `scripts/ci/scan_forbidden.py` in CI. Findings never echo private rules.
-- Changes reach `main` only by pull request, approved by the Board.
+- Changes reach `main` only by pull request, approved by the repository owner.
 
 ### Legal basis (reference, not a certification)
 
@@ -60,7 +60,7 @@ La atribución completa, cuando se necesite, se guarda solo en un registro priva
   de empresas o personas reales, porque una lista pública los revelaría.
 - Los nombres reales están en el secreto privado `FORBIDDEN_TERMS_PRIVATE` (un término literal
   por línea), leído por `scripts/ci/scan_forbidden.py` en CI. Los hallazgos nunca muestran las reglas privadas.
-- Los cambios llegan a `main` solo por PR, aprobados por el Board.
+- Los cambios llegan a `main` solo por PR, aprobados por la propietaria del repositorio.
 
 ### Base legal (referencia, no certificación)
 

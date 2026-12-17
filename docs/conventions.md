@@ -1,6 +1,6 @@
 # Repository conventions and project template
 
-Status: proposed (P02-004). Changes arrive by pull request and are approved by the repository owner.
+Status: proposed. Changes arrive by pull request and are approved by the repository owner.
 
 This document sets the naming, structure and documentation rules for the five portfolio projects (DEG, SCADA, RE, BPA, AI), and explains how to use the project template in [`docs/templates/project/`](templates/project/README.md).
 

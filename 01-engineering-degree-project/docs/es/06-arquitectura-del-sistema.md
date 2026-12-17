@@ -11,7 +11,7 @@ El estudio original no incluyó un sistema de software. La «arquitectura» es l
 5. Evaluar el flujo de caja (ingresos por tramo de ley, costos variables y fijos, impuesto, tasa de descuento).
 6. Añadir evaluación ambiental y cierre.
 
-**Motor DEG-03 planificado (prototipo, no iniciado):** un módulo de cálculo que implemente los pasos 4 y 5 con insumos sintéticos, siguiendo las fórmulas y la tabla de tolerancias de [método](../method.md). No se fija ningún diseño aquí hasta que comience el trabajo.
+**Motor DEG-03 (prototipo):** un módulo de cálculo que implementa los costos unitarios del paso 4 y la fórmula del VAN, siguiendo las fórmulas y la tabla de tolerancias de [método](../method.md) ([model.py](../../src/deg_feasibility/model.py)). El flujo de caja completo del paso 5 no está implementado, porque sus cuadros fuente solo existen como imagen.
 
 Anterior: [Metodología](05-metodologia.md). Siguiente: [Arquitectura de datos](07-arquitectura-de-datos.md).
 

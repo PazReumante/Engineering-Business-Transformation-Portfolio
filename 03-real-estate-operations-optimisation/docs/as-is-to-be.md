@@ -3,7 +3,7 @@
 **Project:** RE (Real Estate Operations Optimisation)  
 **Evidence label:** AS-IS = *inspected artefact* (anonymised summary of an internal procedure, two private presentations reviewed on 2026-12-10; nothing copied). TO-BE and the state machine = *prototype* (a new proposal, not used in operation).  
 **Individual contribution:** not declared here. This document does not claim any historical result.  
-**Status:** draft for QA review.
+**Status:** draft; independent review pending.
 
 ## 1. Scope and privacy
 

@@ -21,7 +21,7 @@
 - Ocho discrepancias de la fuente registradas; dos sin resolver.
 - La fuente no contiene análisis de sensibilidad.
 - La aprobación regulatoria y la ejecución del cierre no están documentadas.
-- Este caso aún no tiene dictamen de QA. Esta autoverificación no es una aprobación de QA.
+- Estas comprobaciones son de la autora; la revisión independiente está pendiente.
 
 Anterior: [Implementación](08-implementacion.md). Siguiente: [Impacto de negocio](10-impacto-de-negocio.md).
 

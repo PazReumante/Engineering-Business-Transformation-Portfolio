@@ -8,7 +8,8 @@ A team of mining-engineering students studied in 2018, in Chile, whether a small
 - **Project status:** In Progress (the portfolio case is being completed; the original study is finished).
 - **Individual contribution:** co-author of the degree seminar. The share of work is not declared; no individual result is claimed beyond co-authorship. The co-author is cited without a name.
 - **Outcome (declared):** the study reported favourable economic indicators under its own 2018 assumptions. Execution of the proposal and any operating impact are **not documented**.
-- **What is pending:** the DEG-03 calculation engine, its validation and the live demo are not started (see [implementation](08-implementation.md), [validation](09-validation-and-testing.md) and [live demo](11-live-demo.md)).
+- **Built in this portfolio:** the DEG-03 calculation engine, a prototype that reproduces the study's reference unit costs within the method's tolerances, with automated tests (see [implementation](08-implementation.md) and [validation](09-validation-and-testing.md)).
+- **What is pending:** the full cash-flow model, whose source tables exist only as images, and the [live demo](11-live-demo.md), which is not started.
 
 Next: [Business context](02-business-context.md). Back to the [case summary](../README.md).
 

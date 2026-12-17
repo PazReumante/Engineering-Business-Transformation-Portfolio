@@ -1,6 +1,6 @@
 # Resultados de un vistazo: priorización de excepciones
 
-**Etiqueta de evidencia:** prototipo con datos sintéticos. Nada de lo que aparece aquí describe una operación real. Versión en inglés: [results.md](results.md). Método completo y límites: [model card](model-card.es.md).
+**Etiqueta de evidencia:** prototipo con datos sintéticos construidos para este caso. Versión en inglés: [results.md](results.md). Método completo y límites: [model card](model-card.es.md).
 
 ## La pregunta
 

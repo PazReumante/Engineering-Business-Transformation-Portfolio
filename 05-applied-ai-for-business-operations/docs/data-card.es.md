@@ -1,6 +1,6 @@
 # Ficha de datos: excepciones operativas sintéticas
 
-**Etiqueta de evidencia:** simulación (datos 100 % sintéticos generados desde cero; sin afirmaciones sobre ningún sistema real). Versión en inglés: [data-card.md](data-card.md).
+**Etiqueta de evidencia:** simulación (datos sintéticos generados desde cero para este caso). Versión en inglés: [data-card.md](data-card.md).
 
 ## Resumen
 

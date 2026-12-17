@@ -1,6 +1,6 @@
 # Results at a glance: exception prioritisation
 
-**Evidence label:** prototype on synthetic data. Nothing here describes a real operation. Spanish version: [results.es.md](results.es.md). Full method and limits: [model card](model-card.md).
+**Evidence label:** prototype on synthetic data built for this case. Spanish version: [results.es.md](results.es.md). Full method and limits: [model card](model-card.md).
 
 ## The question
 

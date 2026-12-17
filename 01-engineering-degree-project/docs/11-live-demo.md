@@ -4,7 +4,7 @@
 
 ## Scope
 
-No demo is live. The planned DEG-03 demo would be a prototype using only synthetic data. Nothing in this folder runs yet.
+No demo is live. The planned demo would be built on the DEG-03 engine, which already runs from the command line, and would use only synthetic data.
 
 ## Limitations
 
