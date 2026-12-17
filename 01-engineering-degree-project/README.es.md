@@ -38,14 +38,14 @@ Las doce secciones están en [docs/es/](docs/es/01-resumen-ejecutivo.md): 1 [Res
 
 ```mermaid
 flowchart LR
-    A[Insumos sintéticos<br/>geometría, equipos, precios unitarios] --> B[Validación<br/>tipos, rangos, unidades]
+    A[Insumos de referencia de la nota de método<br/>geometría, equipos, precios unitarios] --> B[Validación<br/>tipos, rangos, unidades]
     B --> C[Costos unitarios, CLP/t<br/>perforación, tronadura, carguío, transporte]
     C --> D[Costo total por tonelada<br/>contrastado con el caso de referencia]
     C --> E[Sensibilidad<br/>una variable a la vez]
     F[Flujos de caja] --> G[VAN]
 ```
 
-`src/deg_feasibility/model.py` implementa las fórmulas de costos unitarios y VAN de [docs/method.md](docs/method.md) con aritmética `Decimal`, validación de entradas (tipos, valores finitos, rangos y unidades) y una función de sensibilidad de una variable. Usa solo parámetros sintéticos de referencia; no incluye datos privados. Los costos de referencia se verifican contra las tolerancias de la sección 4 del método (total ≈ 8.488 CLP/t). Las pruebas están en [tests/](tests/).
+`src/deg_feasibility/model.py` implementa las fórmulas de costos unitarios y VAN de [docs/method.md](docs/method.md) con aritmética `Decimal`, validación de entradas (tipos, valores finitos, rangos y unidades) y una función de sensibilidad de una variable. Los parámetros de referencia son los valores documentados en la nota de método; no usa ningún archivo privado. Los costos de referencia se verifican contra las tolerancias de la sección 4 del método (total ≈ 8.488 CLP/t). Las pruebas están en [tests/](tests/).
 
 ```bash
 cd 01-engineering-degree-project
