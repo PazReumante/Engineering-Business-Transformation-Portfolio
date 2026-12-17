@@ -1,6 +1,6 @@
 # SCADA Operational Data Processing Toolkit
 
-In 2018 I built an Excel macro that filtered raw SCADA exports of a reverse-osmosis plant to fixed time marks, so process engineers could review membrane condition in 10 to 15 minutes instead of about a week. This project recreates that filter in Python and VBA, runs it on public seawater RO data, and shows what I would add today: window summaries, data-quality flags, normalised indicators and a cleaning rule measured against real cleanings.
+In 2018 I built an Excel macro that filtered raw SCADA exports of a reverse-osmosis plant and a wastewater plant to fixed time marks. By my account, filtering that took the process engineers about a week by hand then took 10 to 15 minutes. This project recreates the reverse-osmosis part of that filter in Python and VBA, runs it on public seawater RO data, and shows what I would add today: window summaries, data-quality flags, normalised indicators and a cleaning rule measured against the real cleanings of one plant.
 
 **Project ID:** SCADA  
 **Individual contribution:** my own work at a water treatment company (name kept confidential): I designed and built the original 2018 filter and its executive dashboard. The original files were not kept; everything in this folder is new code.  
@@ -25,7 +25,7 @@ GitHub does not preview Excel files, so each workbook in [`excel/`](excel/) has 
 
 ![Measured and normalised permeate flow and salt passage over the 88 valid windows; the normalised lines are much flatter](assets/output-today-ro-indicators.png)
 
-**The cleaning rule measured against 18 real cleanings** (ESWRT plant log).
+**The cleaning rule measured against 18 real cleanings** (ESWRT log of one anonymised plant).
 
 ![Normalised differential pressure rise per train, with the 15 % threshold and the dates of the real cleanings](assets/cleaning-rule-eswrt.png)
 
@@ -62,7 +62,7 @@ Invalid values are reported, never replaced. A test oracle checks the exact filt
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests          # from this directory (about 1-2 min: the oracle is slow by design)
+python -m pytest tests          # from this directory (2 to 3 min: the oracle is slow by design)
 python benchmarks/bench_filter.py
 PYTHONPATH=src python -m scada_toolkit.filter data/sample_24h.csv out.csv --interval 10 \
   --start "2026-03-14 12:00:00" --end "2026-03-15 12:00:00"
