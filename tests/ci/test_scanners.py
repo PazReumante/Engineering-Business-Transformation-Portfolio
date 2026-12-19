@@ -42,12 +42,22 @@ class ForbiddenTests(unittest.TestCase):
 SCADA_XLSM = "02-scada-operational-data-processing-toolkit/version-2018-excel-filter/scada-reconstructed-workbook.xlsm"
 SCADA_OUTPUTS = {"02-scada-operational-data-processing-toolkit/version-2018-excel-filter/output-2018-exact-marks.xlsx",
                  "02-scada-operational-data-processing-toolkit/version-today-analyzer/output-today-ro-indicators.xlsx"}
+KPI_XLSM = "04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/kpi-scorecard-2019.xlsm"
 ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
 
 
 class ExceptionTests(unittest.TestCase):
-    def test_exceptions_are_three_exact_paths(self):
-        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS}))
+    def test_exceptions_are_four_exact_paths(self):
+        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS, KPI_XLSM}))
+
+    def test_kpi_workbook_passes_only_at_its_path(self):
+        d = make_repo({KPI_XLSM: "x"})
+        self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED), [])
+        for other in ("04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/other.xlsm",
+                      "04-business-process-automation/contract-kpi-scorecard/kpi-scorecard-2019.xlsm",
+                      "04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/kpi-scorecard-2019.xlsx"):
+            d = make_repo({other: "x"})
+            self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
 
     def test_output_workbooks_pass(self):
         d = make_repo({path: "x" for path in SCADA_OUTPUTS})

@@ -17,10 +17,11 @@ Thumbs.db
 # Private originals (must never be committed; also blocked by CI)
 *.xlsx
 *.xlsm
-# The one approved exception (see .github/forbidden-files-exceptions.txt)
+# The approved exceptions (see .github/forbidden-files-exceptions.txt)
 !02-scada-operational-data-processing-toolkit/version-2018-excel-filter/scada-reconstructed-workbook.xlsm
 !02-scada-operational-data-processing-toolkit/version-2018-excel-filter/output-2018-exact-marks.xlsx
 !02-scada-operational-data-processing-toolkit/version-today-analyzer/output-today-ro-indicators.xlsx
+!04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/kpi-scorecard-2019.xlsm
 *.xls
 *.pptx
 *.ppt

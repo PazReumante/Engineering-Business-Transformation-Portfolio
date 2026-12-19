@@ -132,7 +132,7 @@ Rules that CI enforces and reviewers check:
 
 - No empty folders and no placeholder files (`.gitkeep`, `.keep`): `check_structure.py` rule S1.
 - Every project folder has a `README.md` (rule S2); the template keeps its mandatory files (rule S3).
-- No Office files (`.xlsx`, `.docx`, `.pptx`, `.pdf` and similar) except the one listed exception in [.github/CI-README.md](../../.github/CI-README.md).
+- No Office files (`.xlsx`, `.docx`, `.pptx`, `.pdf` and similar) except the exact paths listed in [.github/CI-README.md](../../.github/CI-README.md).
 - No secrets, and no names of companies, sites or third parties.
 - Data is synthetic, generated from scratch and labelled as such, with provenance in `data/README.md`.
 - A demo must meet every applicable requirement of the [demo contract](../demo-contract.md) before its `demo_status` can become `in_review` or `live`.
