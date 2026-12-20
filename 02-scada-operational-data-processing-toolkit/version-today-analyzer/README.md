@@ -46,7 +46,7 @@ Then open <http://localhost:8000/version-today-analyzer/>.
 
 ## Code and tests
 
-The Python modules of this version are `ro_kpis` (normalised indicators), `cleaning_rule` (rule against real cleanings) and `views` (images), in [`../src/scada_toolkit/`](../src/scada_toolkit/). `tests/test_web_analyzer.py` checks that `eswrt.json` matches the public log and that every file the page loads exists. The page's calculations run in the browser and are not part of CI.
+The Python modules of this version are `ro_kpis` (normalised indicators), `cleaning_rule` (rule against real cleanings) and `views` (images), in [`../src/scada_toolkit/`](../src/scada_toolkit/). `tests/test_web_analyzer.py` checks that `eswrt.json` matches the public log and that every file the page loads exists. `tests/js/motor.test.js` tests the page's engine, `motor.js`, with Node: the reader, column detection, the NREL figures above, the cleaning rule and the out-of-sample test. `tests/test_motor_js.py` runs those tests in CI.
 
 ## Methods and sources
 
