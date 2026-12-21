@@ -2,6 +2,7 @@ Attribute VB_Name = "KpiCarga"
 Option Explicit
 ' BPA-04 - "Cargar datos" button. Reads a CSV in long format, one row per contract and KPI,
 ' and writes period, numerator, denominator and source into the matching row of Maestra.
+' A row without figures carries the reason in its source, which replaces Maestra's.
 ' Columns are found by their header, in English (kpi_long.csv) or in Spanish (Maestra).
 ' A row whose contract and KPI are not in Maestra is skipped and counted; so is a row whose
 ' figures are not numbers. An empty numerator and denominator clear the row's figures.
@@ -44,7 +45,9 @@ Public Function LoadFile(ByVal path As String) As String
     cPeriod = FindColumn(header, "period|periodo|período")
     cNum = FindColumn(header, "numerator|numerador")
     cDen = FindColumn(header, "denominator|denominador")
-    cSource = FindColumn(header, "source|fuente")
+    ' The Spanish source goes first: kpi_long.csv has both "source" and "source_es".
+    cSource = FindColumn(header, "source_es|fuente")
+    If cSource < 0 Then cSource = FindColumn(header, "source")
     If cContract < 0 Or cKpi < 0 Or cNum < 0 Or cDen < 0 Then
         LoadFile = "No se cargó nada: faltan las columnas de contrato, KPI, numerador o denominador."
         Exit Function

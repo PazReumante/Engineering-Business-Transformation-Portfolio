@@ -1,13 +1,14 @@
 """The eleven KPIs used to evaluate each contract administrator.
 
 Each KPI is a ratio: numerator / denominator x factor. ``data_status`` says
-whether this case has real figures for it:
+where this case takes its figures from:
 
-- ``public_data``: computed from public data in this case (OSHA Form 300A).
-- ``public_source_pending``: a public source exists (EPA discharge monitoring
-  reports) but its data is not loaded yet.
-- ``no_public_data``: no public per-plant source exists; the KPI is defined
-  with its formula, frequency and goal, and has no figure.
+- ``public_data``: public data about each plant (K08: NACWA awards; K10 and K11:
+  OSHA Form 300A).
+- ``agency_data``: the annual financial report of the agency that runs the plant
+  (K01 to K03). Where a report does not publish a figure, the row says why.
+- ``no_public_data``: the operator's internal records, which no plant publishes; the
+  KPI keeps its formula, frequency and goal, and each row says why it has no figure.
 
 ``op`` and ``threshold`` turn the goal into a test: the KPI meets its goal when
 ``value op threshold``. ``source_es`` and ``source_en`` say where the goal comes from.
@@ -18,7 +19,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 PUBLIC = "public_data"
-PENDING = "public_source_pending"
+AGENCY = "agency_data"
 NONE = "no_public_data"
 
 
@@ -72,12 +73,12 @@ KPIS = (
         "Ingresos reales / ingresos presupuestados x 100",
         "Actual revenue / budgeted revenue x 100",
         "Mensual y acumulado", "Monthly and year to date",
-        "100 % o más", "100 % or more", 100.0, "%", 100.0, NONE, ">=", BUDGET_ES, BUDGET_EN),
+        "100 % o más", "100 % or more", 100.0, "%", 100.0, AGENCY, ">=", BUDGET_ES, BUDGET_EN),
     Kpi("K02", "Ingresos y costos", "Costos vs. presupuesto", "Costs vs. budget",
         "Costos reales / costos presupuestados x 100",
         "Actual costs / budgeted costs x 100",
         "Mensual y acumulado", "Monthly and year to date",
-        "100 % o menos", "100 % or less", 100.0, "%", 100.0, NONE, "<=", BUDGET_ES, BUDGET_EN),
+        "100 % o menos", "100 % or less", 100.0, "%", 100.0, AGENCY, "<=", BUDGET_ES, BUDGET_EN),
     Kpi("K03", "Ingresos y costos", "Margen EBITDA vs. P&L del contrato",
         "EBITDA margin vs. contract P&L",
         "EBITDA / ingresos x 100",
@@ -85,7 +86,7 @@ KPIS = (
         "Mensual y acumulado", "Monthly and year to date",
         "Margen del P&L replanteado de cada contrato",
         "Margin of each contract's restated P&L",
-        100.0, "%", None, NONE, ">=", TRAINING_ES, TRAINING_EN),
+        100.0, "%", None, AGENCY, ">=", TRAINING_ES, TRAINING_EN),
     Kpi("K04", "Mantenimiento", "Cumplimiento del plan preventivo",
         "Preventive maintenance plan compliance",
         "Mantenciones preventivas ejecutadas / programadas x 100",
@@ -114,7 +115,7 @@ KPIS = (
         "Samples within limits",
         "Muestras dentro del límite / muestras analizadas x 100",
         "Samples within the limit / samples analysed x 100",
-        "Mensual", "Monthly", "100 %", "100 %", 100.0, "%", 100.0, PENDING, ">=",
+        "Mensual", "Monthly", "100 %", "100 %", 100.0, "%", 100.0, PUBLIC, ">=",
         "40 CFR 122.41(a): el permiso de descarga obliga a cumplir todas sus condiciones",
         "40 CFR 122.41(a): the discharge permit requires compliance with all its conditions"),
     Kpi("K09", "Sistema de gestión integrado", "Cierre de hallazgos", "Findings closure",

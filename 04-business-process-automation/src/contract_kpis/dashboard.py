@@ -8,13 +8,14 @@ from html import escape
 from pathlib import Path
 from typing import Dict, List, Sequence
 
-from .catalogue import KPIS, PENDING, PUBLIC
+from .catalogue import AGENCY, KPIS
 from .pipeline import PORTFOLIO, Row
 
 BAR = "#257de0"
 BAR_DARK = "#338ced"
 INK = "#191919"
 INK_2 = "#666666"
+SAFETY = ("K10", "K11")   # the two rates drawn as charts; every other KPI is a percentage
 
 
 def _values(rows: Sequence[Row], code: str) -> Dict[str, float]:
@@ -56,24 +57,26 @@ def bar_svg(title: str, values: Dict[str, float], portfolio: float) -> str:
 
 
 def _status(rows: Sequence[Row], letter: str, code: str) -> str:
+    """A table cell: the value, or "not published" with the reason on hover."""
     for r in rows:
         if r.contract == letter and r.kpi == code:
             if r.value is not None:
-                return _fmt(r.value)
-            return "pending" if r.data_status == PENDING else "no public data"
-    return ""
+                return f"<td title='{escape(r.source, quote=True)}'>{_fmt(r.value)}</td>"
+            return f"<td class='na' title='{escape(r.source, quote=True)}'>not published</td>"
+    return "<td></td>"
 
 
 def html(rows: Sequence[Row], totals: Sequence[Row]) -> str:
     letters: List[str] = sorted({r.contract for r in rows})
     total = {r.kpi: r.value for r in totals if r.value is not None}
     charts = "".join(bar_svg(f"{k.name_en} ({k.unit_en()}), 2019", _values(rows, k.code),
-                             total[k.code]) for k in KPIS if k.data_status == PUBLIC)
+                             total[k.code]) for k in KPIS if k.code in SAFETY)
     head = "".join(f"<th>{letter}</th>" for letter in letters) + f"<th>{PORTFOLIO}</th>"
     body = []
     for k in KPIS:
-        cells = "".join(f"<td>{_status(rows, letter, k.code)}</td>" for letter in letters)
-        port = _fmt(total[k.code]) if k.code in total else ""
+        cells = "".join(_status(rows, letter, k.code) for letter in letters)
+        port = (_fmt(total[k.code]) if k.code in total
+                else "by agency" if k.data_status == AGENCY else "not published")
         body.append(f"<tr><th scope='row'>{k.code} {escape(k.name_en)}</th>{cells}"
                     f"<td>{port}</td><td>{escape(k.goal_en)}</td></tr>")
     return f"""<!DOCTYPE html>
@@ -102,13 +105,18 @@ table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
 th, td {{ border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }}
 th[scope=row], thead th:first-child, td:last-child {{ text-align: left; }}
 thead th {{ color: var(--ink-2); font-weight: 600; }}
+td.na {{ color: var(--ink-2); }}
 </style>
 </head>
 <body>
 <h1>Contract administrator KPIs, 2019</h1>
-<p>Seven wastewater treatment plants stand in for contracts A to G. Safety figures:
-OSHA Injury Tracking Application, Form 300A, calendar year 2019 (public U.S. federal data).
-The portfolio adds numerators and denominators; it does not average the rates.</p>
+<p>Seven wastewater treatment plants stand in for contracts A to G. Finance (K01 to K03): the
+2019 annual financial report of the agency that runs each plant; contracts A and E share one
+agency. Discharge permit (K08): NACWA Peak Performance Awards 2020, which cover 2019. Safety
+(K10, K11): OSHA Injury Tracking Application, Form 300A, calendar year 2019. Maintenance and
+management system KPIs are the operator's internal records, which no plant publishes; hover a
+cell for the source or the reason. The portfolio adds numerators and denominators of the plant
+KPIs; it does not average the rates.</p>
 <div class="charts">{charts}</div>
 <table>
 <thead><tr><th>KPI</th>{head}<th>Goal</th></tr></thead>
@@ -128,7 +136,7 @@ def png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None:
     import matplotlib.pyplot as plt
 
     total = {r.kpi: r.value for r in totals if r.value is not None}
-    public = [k for k in KPIS if k.data_status == PUBLIC]
+    public = [k for k in KPIS if k.code in SAFETY]
     fig, axes = plt.subplots(1, len(public), figsize=(11, 3.8), dpi=150)
     for ax, k in zip(axes, public):
         values = _values(rows, k.code)
@@ -159,7 +167,7 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from .workbook_2019 import BAD, GOOD, admin_label, goal_label
+    from .workbook_2019 import BAD, GOOD, NO_FIGURE, admin_label, goal_label, portfolio_text
 
     letters = sorted({r.contract for r in rows})
     value = {(r.contract, r.kpi): r.value for r in rows}
@@ -173,33 +181,40 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
             return ""
         return "good" if k.meets(v) else "bad"
 
-    def share(letter: str) -> str:
-        states = [state(letter, k.code) for k in KPIS]
+    def share(*contracts: str) -> str:
+        states = [state(x, k.code) for x in contracts for k in KPIS]
         rated = states.count("good") + states.count("bad")
-        return f"{round(100 * states.count('good') / rated)} %" if rated else "Sin dato"
+        return f"{round(100 * states.count('good') / rated)} %" if rated else NO_FIGURE
+
+    def count(*contracts: str) -> int:
+        return sum(value[(x, k.code)] is not None for x in contracts for k in KPIS)
 
     fill = {"good": GOOD["bg_color"], "bad": BAD["bg_color"]}
     ink = {"good": GOOD["font_color"], "bad": BAD["font_color"]}
-    fig, (top, bottom) = plt.subplots(2, 1, figsize=(12, 6.4), dpi=150,
-                                      gridspec_kw={"height_ratios": [6, 9]})
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(12, 7.6), dpi=150,
+                                      gridspec_kw={"height_ratios": [7, 11]})
     for ax in (top, bottom):
         ax.axis("off")
     fig.suptitle("KPI's AdM - O&M", x=0.02, ha="left", fontsize=15, fontweight="bold", color=INK)
 
     def f(letter: str, code: str) -> str:
         v = value[(letter, code)]
-        return "Sin dato" if v is None else _fmt_es(v)
+        return NO_FIGURE if v is None else _fmt_es(v)
 
     head = ["Contrato"] + letters + ["Cartera"]
-    body = [["Administrador/a"] + [admin_label(x) for x in letters] + [""],
-            ["Estado de cumplimiento"] + [share(x) for x in letters] + [""],
+    body = [["Administrador/a"] + [admin_label(x) for x in letters] + [f"{len(letters)} contratos"],
+            ["Estado de cumplimiento"] + [share(x) for x in letters] + [share(*letters)],
             ["Índice de frecuencia"] + [f(x, "K10") for x in letters] + [_fmt_es(total["K10"])],
-            ["Índice de gravedad"] + [f(x, "K11") for x in letters] + [_fmt_es(total["K11"])]]
+            ["Índice de gravedad"] + [f(x, "K11") for x in letters] + [_fmt_es(total["K11"])],
+            ["KPIs con dato (de 11)"] + [str(count(x)) for x in letters]
+            + [f"{count(*letters)} de {len(KPIS) * len(letters)}"]]
     t1 = top.table(cellText=body, colLabels=head, loc="upper left", cellLoc="center",
                    colWidths=[0.2] + [0.09] * (len(letters) + 1))
     t2_head = ["Código KPI"] + [k.code for k in KPIS]
     t2_body = [["Meta"] + [goal_label(k.code) for k in KPIS]]
     t2_body += [[x] + [f(x, k.code) for k in KPIS] for x in letters]
+    t2_body += [["Cartera"] + [_fmt_es(total[k.code]) if k.code in total else portfolio_text(k.code)
+                               for k in KPIS]]
     t2 = bottom.table(cellText=t2_body, colLabels=t2_head, loc="upper left", cellLoc="center",
                       colWidths=[0.12] + [0.08] * len(KPIS))
     bottom.set_title("RESUMEN GENERAL", loc="left", fontsize=11, fontweight="bold", color=INK)
@@ -228,8 +243,14 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
                 t2[i, j].get_text().set_color(INK_2)
     for j in range(1, len(KPIS) + 1):
         t2[1, j].get_text().set_fontstyle("italic")
-    fig.text(0.02, 0.02, "Verde: cumple la meta. Rojo: no la cumple. Sin dato: no hay cifra pública "
-             "por planta. Seguridad: OSHA Form 300A 2019; meta: índice del sector en el mismo archivo.",
+        t2[len(letters) + 2, j].get_text().set_fontweight("bold")
+    t2[len(letters) + 2, 0].set_facecolor("white")
+    t2[len(letters) + 2, 0].get_text().set_color(INK)
+    fig.text(0.02, 0.035, "Verde: cumple la meta. Rojo: no la cumple. No publicado: la cifra no se publica; "
+             "el Excel dice por qué. Por agencia: cifra de la agencia, no de la planta.",
+             fontsize=8, color=INK_2)
+    fig.text(0.02, 0.012, "Finanzas: informes anuales 2019 de las agencias. Permiso: premios NACWA 2020 "
+             "(año 2019). Seguridad: OSHA Form 300A 2019, con la meta del sector.",
              fontsize=8, color=INK_2)
     fig.savefig(path)
     plt.close(fig)

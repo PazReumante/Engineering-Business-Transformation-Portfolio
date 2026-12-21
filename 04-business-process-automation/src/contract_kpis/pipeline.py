@@ -1,16 +1,18 @@
 """Today's pipeline: validate the inputs, build one long table, compute the KPIs.
 
-One row per contract, KPI and period. A KPI without data keeps its row with
-empty numerator, denominator and value, so the gap is visible, never filled.
-Portfolio figures add numerators and denominators across contracts; they never
-average the contract ratios.
+One row per contract, KPI and period. A KPI without a published figure keeps its
+row with empty numerator, denominator and value, and ``source`` says why; the gap is
+explained, never filled. Portfolio figures add numerators and denominators across
+contracts, and never average the contract ratios. They cover the plant KPIs only:
+K01 to K03 are agency figures, and contracts A and E share one agency.
 """
 import csv
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import List, Optional, Sequence
 
-from .catalogue import KPIS, PUBLIC
+from . import agencies
+from .catalogue import AGENCY, KPIS, NONE, PUBLIC
 from .sources import CONTRACTS, Plant
 
 PERIOD = "2019"
@@ -29,10 +31,11 @@ class Row:
     unit: str
     data_status: str
     source: str
+    source_es: str = ""
 
 
 FIELDS = ("contract", "kpi", "period", "period_type", "numerator", "denominator",
-          "value", "unit", "data_status", "source")
+          "value", "unit", "data_status", "source", "source_es")
 
 
 def validate(plants: Sequence[Plant]) -> List[str]:
@@ -58,31 +61,32 @@ def _ratio(num: int, den: int, factor: float) -> float:
     return round(num * factor / den, 1)
 
 
-def build(plants: Sequence[Plant]) -> List[Row]:
+def build(plants: Sequence[Plant], entries: Optional[Sequence[agencies.Entry]] = None) -> List[Row]:
     issues = validate(plants)
     if issues:
         raise ValueError("; ".join(issues))
-    source = "OSHA ITA Form 300A, CY2019, establishment {}"
+    figures = agencies.figures(plants, agencies.read() if entries is None else entries)
     rows = []
-    for p in plants:
-        figures: Dict[str, tuple] = {"K10": (p.dafw_cases, p.hours),
-                                     "K11": (p.dafw_days, p.hours)}
+    for letter in sorted(figures):
         for k in KPIS:
-            if k.data_status == PUBLIC:
-                num, den = figures[k.code]
-                rows.append(Row(p.contract, k.code, PERIOD, "annual", num, den,
-                                _ratio(num, den, k.factor), k.unit_en(), k.data_status,
-                                source.format(p.establishment_id)))
+            e = figures[letter][k.code]
+            kind = "fiscal year" if k.data_status == AGENCY else "annual"
+            if e.has_figure:
+                num, den = e.numerator or 0, e.denominator or 0
+                rows.append(Row(letter, k.code, PERIOD, kind, num, den, _ratio(num, den, k.factor),
+                                k.unit_en(), k.data_status, e.note_en, e.note_es))
             else:
-                rows.append(Row(p.contract, k.code, PERIOD, "monthly", None, None, None,
-                                k.unit_en(), k.data_status, ""))
+                rows.append(Row(letter, k.code, PERIOD, kind, None, None, None, k.unit_en(), NONE,
+                                e.note_en, e.note_es))
     return rows
 
 
 def portfolio(rows: Sequence[Row]) -> List[Row]:
-    """Sum of numerators over sum of denominators, per KPI with data."""
+    """Sum of numerators over sum of denominators, per plant KPI with data."""
     out = []
     for k in KPIS:
+        if k.data_status != PUBLIC:
+            continue
         mine = [r for r in rows if r.kpi == k.code and r.numerator is not None]
         if not mine:
             continue
@@ -90,7 +94,8 @@ def portfolio(rows: Sequence[Row]) -> List[Row]:
         den = sum(r.denominator or 0 for r in mine)
         out.append(Row(PORTFOLIO, k.code, PERIOD, mine[0].period_type, num, den,
                        _ratio(num, den, k.factor), k.unit_en(), k.data_status,
-                       f"sum of contracts {', '.join(r.contract for r in mine)}"))
+                       f"sum of contracts {', '.join(r.contract for r in mine)}",
+                       f"suma de los contratos {', '.join(r.contract for r in mine)}"))
     return out
 
 
