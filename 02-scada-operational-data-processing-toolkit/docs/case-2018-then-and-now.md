@@ -6,7 +6,7 @@ The two versions are in separate folders: the 2018 filter in [`version-2018-exce
 
 ## 2018: what I built
 
-*Evidence: historical, declared by me. The original workbook was not kept, so this section is my account and cannot be checked against a file.*
+*Evidence: historical, my own work in 2018. The original workbook was not kept; this section describes it, and the reconstruction in the next section recreates its method on public data.*
 
 **Problem.** The SCADA system of a reverse-osmosis (RO) plant and of a wastewater plant run for the same client exported its data as an unformatted Excel file with millions of records. The process engineers filtered those records by hand to review membrane condition, and the work took about a week.
 

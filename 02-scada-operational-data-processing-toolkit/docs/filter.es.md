@@ -8,12 +8,12 @@ si hay discrepancia, manda el contrato. Versión inglesa: [filter.md](filter.md)
 ```python
 from scada_toolkit.filter import read_scada_csv, select_exact, export_csv
 
-df, time_col = read_scada_csv("data/sample_24h.csv")          # cabecera desplazada, pares fecha+hora
+df, time_col = read_scada_csv("data/nrel_2h.csv")             # cabecera desplazada, pares fecha+hora
 selected, report = select_exact(df, time_col, 10,             # intervalo en minutos
-                                start="2026-03-14 12:00:00",  # ventana [start, end)
-                                end="2026-03-15 12:00:00",
-                                value_columns=None,           # por defecto: todas las no temporales
-                                ranges={"feed_ph": (5.5, 9.0)})
+                                start="2026-01-05 08:00:00",  # ventana [start, end)
+                                end="2026-01-05 10:00:00",
+                                value_columns=["feed_flow_l_min", "feed_temperature_c"],  # None = todas las no temporales
+                                ranges={"feed_temperature_c": (0.0, 45.0)})
 export_csv(selected, "marcas_10min.csv")
 ```
 

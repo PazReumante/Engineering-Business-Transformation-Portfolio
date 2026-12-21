@@ -6,7 +6,7 @@ Las dos versiones están en carpetas separadas: el filtro de 2018 en [`version-2
 
 ## 2018: lo que construí
 
-*Evidencia: histórica, declarada por mí. El libro original no se conserva, así que esta sección es mi relato y no puede contrastarse con un archivo.*
+*Evidencia: histórica, mi propio trabajo de 2018. El libro original no se conserva; esta sección lo describe, y la reconstrucción de la sección siguiente recrea su método con datos públicos.*
 
 **Problema.** El SCADA de una planta de ósmosis inversa y de una planta de aguas servidas del mismo cliente entregaba sus datos en un Excel sin formato, con millones de registros. Los ingenieros de proceso filtraban esos datos a mano para revisar el estado de las membranas, y el trabajo tomaba alrededor de una semana.
 

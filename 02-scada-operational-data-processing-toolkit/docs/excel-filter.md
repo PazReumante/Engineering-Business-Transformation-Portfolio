@@ -1,9 +1,8 @@
 # SCADA-02 — Excel macro filter
 
 Implements the exact-mode rule of
-[temporal-contract.md](temporal-contract.md) in VBA, from scratch. It was
-written against synthetic test data and runs on any CSV or XLSX export, such
-as the public NREL sample in `data/nrel_2h.csv`.
+[temporal-contract.md](temporal-contract.md) in VBA, from scratch. It runs on
+any CSV or XLSX export, such as the public NREL sample in `data/nrel_2h.csv`.
 
 ## The panel (2018 macro box)
 

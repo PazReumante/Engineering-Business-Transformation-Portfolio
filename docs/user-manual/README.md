@@ -20,7 +20,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 
 - Each project folder has a `README.md` with its case summary and links to its documents.
 - Every claim is labelled as **historical (declared)**, **inspected artefact**, **reconstruction**, **simulation** or **prototype**. A simulation or prototype makes no claim about a real system.
-- All data in the repository is synthetic, generated from scratch, and labelled as such. Private originals are never published.
+- Data in the repository is either public, with its source and licence, or generated from scratch and labelled as such. Private originals are never published.
 - A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a synthetic sample.
 
 ## DEG: Engineering Degree Project
@@ -33,7 +33,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## SCADA: Operational Data Processing Toolkit
 
 - **Status:** project in progress. Demo not started. Case not published.
-- **What exists today:** a generator of synthetic reverse-osmosis plant data, a 24-hour sample dataset, a data dictionary and a test suite. See [the project README](../../02-scada-operational-data-processing-toolkit/README.md). These are developer artefacts: there is nothing to open or click yet.
+- **What exists today:** the 2018 filter recreated as an Excel macro workbook and in Python, a web analyzer with normalised indicators, public reverse-osmosis data (NREL, ESWRT), a data dictionary and a test suite. See [the project README](../../02-scada-operational-data-processing-toolkit/README.md). The web analyzer runs locally from the project folder; no demo is published yet.
 - **What you will be able to do once the demo exists:** not yet defined: the repository defines no demo scope for this project.
 - **Usage instructions:** to be written when a demo exists. To run the existing tests, see the [developer guide](../developer-guide/README.md#project-tests).
 
