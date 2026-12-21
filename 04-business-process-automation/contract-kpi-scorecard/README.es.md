@@ -15,9 +15,25 @@ Cómo funcionaba el archivo original y cómo se usaba es **histórico (declarado
 
 ![Índices de frecuencia y de gravedad de los siete contratos en 2019, cada uno con el índice de la cartera como línea discontinua](version-today-pipeline/dashboard-today.png)
 
-## Los cuatro KPIs del caso
+## El diseño original: once KPIs
 
-El archivo original tenía diez KPIs en cinco áreas: ingresos, costos, mantenimiento, cumplimiento del sistema de gestión integrado (SGI) y seguridad. Su KPI del SGI cubría dos cosas, el Plan de Normalización y las muestras dentro de norma, así que la reconstrucción los define como once, K01 a K11.
+El archivo original tenía diez KPIs en cinco áreas: ingresos, costos, mantenimiento, cumplimiento del sistema de gestión integrado (SGI) y seguridad. Su KPI del SGI cubría dos cosas, el Plan de Normalización y las muestras dentro de norma, así que la reconstrucción los define como once, K01 a K11. Con ellos se evaluaba a cada administrador de contrato mes a mes y en el año.
+
+| Código | Área | KPI | Fórmula | Frecuencia | En este caso |
+|---|---|---|---|---|---|
+| K01 | Ingresos y costos | Ingresos vs. presupuesto | Ingresos reales / ingresos presupuestados x 100 | Mensual y acumulado | No |
+| K02 | Ingresos y costos | Costos vs. presupuesto | Costos reales / costos presupuestados x 100 | Mensual y acumulado | No |
+| K03 | Ingresos y costos | Margen EBITDA vs. P&L del contrato | EBITDA / ingresos x 100 | Mensual y acumulado | No |
+| K04 | Mantenimiento | Cumplimiento del plan preventivo | Mantenciones preventivas ejecutadas / programadas x 100 | Mensual | No |
+| K05 | Mantenimiento | Disponibilidad de equipos críticos | Horas disponibles / horas del período x 100 | Mensual | No |
+| K06 | Mantenimiento | Cierre de órdenes de trabajo | Órdenes de trabajo cerradas / creadas x 100 | Mensual | No |
+| K07 | SGI | Cumplimiento del Plan de Normalización | Promedio del cumplimiento de los tres componentes del plan, en % | Mensual | No |
+| K08 | SGI | Muestras dentro de norma | Muestras dentro del límite / muestras analizadas x 100 | Mensual | Sí |
+| K09 | SGI | Cierre de hallazgos | Hallazgos cerrados / abiertos x 100, y acciones abiertas por más de 60 días | Mensual | Sí |
+| K10 | Seguridad | Índice de frecuencia | Casos con días perdidos x 1.000.000 / horas trabajadas | Mensual | Sí |
+| K11 | Seguridad | Índice de gravedad | Días perdidos x 1.000.000 / horas trabajadas | Mensual | Sí |
+
+## Los cuatro KPIs del caso
 
 Este caso publica solo los KPIs que se pueden alimentar con registros públicos de cada planta, y conserva sus códigos originales:
 

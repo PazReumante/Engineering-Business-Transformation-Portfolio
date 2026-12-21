@@ -15,9 +15,25 @@ How the original file worked and how it was used is **historical (declared)**: i
 
 ![Frequency and severity rates of the seven contracts in 2019, each with the portfolio rate as a dashed line](version-today-pipeline/dashboard-today.png)
 
-## The four KPIs of the case
+## The original design: eleven KPIs
 
-The original file had ten KPIs in five areas: revenue, costs, maintenance, compliance with the integrated management system (SGI) and safety. Its SGI KPI covered two things, the normalisation plan and the samples within limits, so the reconstruction defines eleven, K01 to K11.
+The original file had ten KPIs in five areas: revenue, costs, maintenance, compliance with the integrated management system (SGI) and safety. Its SGI KPI covered two things, the normalisation plan and the samples within limits, so the reconstruction defines eleven, K01 to K11. They were used to assess each contract administrator month by month and over the year.
+
+| Code | Area | KPI | Formula | Frequency | In this case |
+|---|---|---|---|---|---|
+| K01 | Revenue and costs | Revenue vs. budget | Actual revenue / budgeted revenue x 100 | Monthly and year to date | No |
+| K02 | Revenue and costs | Costs vs. budget | Actual costs / budgeted costs x 100 | Monthly and year to date | No |
+| K03 | Revenue and costs | EBITDA margin vs. contract P&L | EBITDA / revenue x 100 | Monthly and year to date | No |
+| K04 | Maintenance | Preventive maintenance plan compliance | Preventive maintenance tasks done / scheduled x 100 | Monthly | No |
+| K05 | Maintenance | Critical equipment availability | Available hours / hours in the period x 100 | Monthly | No |
+| K06 | Maintenance | Work order closure | Work orders closed / created x 100 | Monthly | No |
+| K07 | SGI | Normalisation plan compliance | Average completion of the plan's three components, in % | Monthly | No |
+| K08 | SGI | Samples within limits | Samples within the limit / samples analysed x 100 | Monthly | Yes |
+| K09 | SGI | Findings closure | Findings closed / opened x 100, and actions open for more than 60 days | Monthly | Yes |
+| K10 | Safety | Frequency rate | Cases with days away x 1,000,000 / hours worked | Monthly | Yes |
+| K11 | Safety | Severity rate | Days away x 1,000,000 / hours worked | Monthly | Yes |
+
+## The four KPIs of the case
 
 This case publishes only the KPIs that each plant's public records can feed, and keeps their original codes:
 
