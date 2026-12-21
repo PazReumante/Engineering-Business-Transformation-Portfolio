@@ -7,7 +7,7 @@ El reporte operativo y la facturación de contratos de servicio suelen depender 
 **Naturaleza del trabajo:** síntesis de experiencia profesional, con datos de diseño. Véanse las [etiquetas de evidencia](#etiquetas-de-evidencia).  
 **Estado del proyecto:** en curso  
 **Demo:** no iniciada. No hay ninguna demo en vivo.  
-**Evidencia principal:** [Diccionario de KPI de 7 contratos ficticios](docs/kpi-dictionary.md) · [ETL, migración y código de KPI con pruebas](docs/etl-migracion.es.md)  
+**Evidencia principal:** [Diccionario de KPI de 7 contratos ficticios](docs/kpi-dictionary.md) · [ETL, migración y código de KPI con pruebas](docs/etl-migracion.es.md) · [Cuadro de KPIs por contrato con datos públicos de OSHA](contract-kpi-scorecard/README.es.md)  
 **Versión en inglés:** [README.md](README.md)
 
 ## Problema y restricciones
@@ -38,13 +38,14 @@ Las secciones de arquitectura y metodología aún no están escritas.
 
 ## Resultado y validación
 
-El diccionario de KPI y el código de BPA-02 trabajan con datos sintéticos. Sus 21 pruebas automáticas comprueban la conciliación, la idempotencia y los KPI contra datos de prueba (`python -m pytest -q tests`, desde esta carpeta). No se ha ejecutado nada con datos reales, así que no se informa ningún resultado operativo.
+El diccionario de KPI y el código de BPA-02 trabajan con datos sintéticos o públicos. Sus 21 pruebas automáticas comprueban la conciliación, la idempotencia y los KPI contra datos de prueba (`python -m pytest -q tests`, desde esta carpeta). No se ha ejecutado nada con datos reales, así que no se informa ningún resultado operativo.
 
 ## Documentación
 
 1. [Diccionario de KPI de 7 contratos ficticios](docs/kpi-dictionary.md) (BPA-01)
 2. [ETL, migración y cálculo de KPI](docs/etl-migracion.es.md) (BPA-02, [EN](docs/etl-migration.md))
 3. [Caso anónimo de recuperación de acceso, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulación; no es un incidente comprobado.
+4. [Cuadro de KPIs por contrato, versión 2019 y versión de hoy](contract-kpi-scorecard/README.es.md) (BPA-04, [EN](contract-kpi-scorecard/README.md)). Reconstrucción de un archivo mío perdido, con datos públicos de OSHA.
 
 Las doce secciones estándar de documentación (véanse las [convenciones](../docs/conventions.md)) aún no están escritas.
 
@@ -60,4 +61,4 @@ Cada afirmación de este caso pertenece a una de estas categorías. Cada documen
 
 ## Confidencialidad
 
-Este caso reúne mi experiencia profesional en reporte operativo y facturación. Para respetar la confidencialidad de empleadores y clientes, no se publica ningún nombre de empresa, archivo original, cifra ni dato personal. Los conjuntos de datos son datos de diseño generados con una semilla fija e incluyen los errores típicos de una operación real (formatos mezclados, fechas y números mal formados, duplicados), para que cada resultado pueda recalcularse. No contienen registros de clientes.
+Este caso reúne mi experiencia profesional en reporte operativo y facturación. Para respetar la confidencialidad de empleadores y clientes, no se publica ningún nombre de empresa, archivo original, cifra ni dato personal. Los conjuntos de datos son datos de diseño generados con una semilla fija e incluyen los errores típicos de una operación real (formatos mezclados, fechas y números mal formados, duplicados), para que cada resultado pueda recalcularse. No contienen registros de clientes. El cuadro de KPIs por contrato (BPA-04) es la excepción: usa registros públicos de OSHA de siete plantas de aguas servidas de EE. UU., citados con su fuente y licencia, y ningún dato de mi empleador.
