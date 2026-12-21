@@ -3,6 +3,10 @@
 ``select`` reads the national file published by OSHA (``ITA Data CY 2019.csv``,
 about 84 MB, not committed) and keeps the seven establishments listed in
 ``CONTRACTS``. ``read_selected`` reads the committed extract.
+
+``sector`` adds up the same file over every wastewater establishment (NAICS 221320)
+with at least ``MIN_HOURS`` hours worked: the 101 establishments the seven plants were
+chosen from. Its rates are the goals of K10 and K11.
 """
 import csv
 from dataclasses import dataclass
@@ -28,6 +32,9 @@ COLUMNS = (
     "total_hours_worked", "total_deaths", "total_dafw_cases", "total_djtr_cases",
     "total_other_cases", "total_dafw_days",
 )
+
+MIN_HOURS = 100_000
+SECTOR_COLUMNS = ("establishments", "total_hours_worked", "total_dafw_cases", "total_dafw_days")
 
 INTEGER_COLUMNS = (
     "establishment_id", "naics_code", "year_filing_for", "annual_average_employees",
@@ -95,3 +102,46 @@ def read_selected(path: Path) -> List[Plant]:
                     int(r["total_hours_worked"]), int(r["total_dafw_cases"]),
                     int(r["total_dafw_days"])) for r in rows]
     return sorted(plants, key=lambda p: p.contract)
+
+
+@dataclass(frozen=True)
+class Sector:
+    establishments: int
+    hours: int
+    dafw_cases: int
+    dafw_days: int
+
+
+def sector(rows: Iterable[Dict[str, str]]) -> Sector:
+    """Totals of the wastewater establishments with at least MIN_HOURS hours worked."""
+    n = hours = cases = days = 0
+    for row in rows:
+        if _integer(row["naics_code"]) != "221320":
+            continue
+        worked = int(_integer(row["total_hours_worked"]))
+        if worked < MIN_HOURS:
+            continue
+        n += 1
+        hours += worked
+        cases += int(_integer(row["total_dafw_cases"]))
+        days += int(_integer(row["total_dafw_days"]))
+    if n == 0:
+        raise ValueError("no wastewater establishment with enough hours")
+    return Sector(n, hours, cases, days)
+
+
+def sector_file(src: Path, dst: Path) -> Sector:
+    """Write the sector totals from OSHA's national CSV (read as latin-1, as published)."""
+    with open(src, newline="", encoding="latin-1") as f:
+        totals = sector(csv.DictReader(f))
+    with open(dst, "w", newline="", encoding="utf-8") as g:
+        writer = csv.writer(g, lineterminator="\n")
+        writer.writerow(SECTOR_COLUMNS)
+        writer.writerow([totals.establishments, totals.hours, totals.dafw_cases, totals.dafw_days])
+    return totals
+
+
+def read_sector(path: Path) -> Sector:
+    with open(path, newline="", encoding="utf-8") as f:
+        row = next(csv.DictReader(f))
+    return Sector(*(int(row[c]) for c in SECTOR_COLUMNS))

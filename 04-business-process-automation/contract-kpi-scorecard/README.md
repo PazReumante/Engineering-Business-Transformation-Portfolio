@@ -21,19 +21,28 @@ The original file had ten KPIs in five areas: revenue, costs, maintenance, compl
 
 | Code | KPI | Formula | Goal | Public data |
 |---|---|---|---|---|
-| K01 | Revenue vs. budget | Actual revenue / budgeted revenue x 100 | To be defined | None |
-| K02 | Costs vs. budget | Actual costs / budgeted costs x 100 | To be defined | None |
-| K03 | EBITDA margin vs. contract P&L | EBITDA / revenue x 100 | Margin of the contract's restated P&L | None |
-| K04 | Preventive maintenance plan compliance | Preventive tasks done / scheduled x 100 | To be defined | None |
-| K05 | Critical equipment availability | Available hours / hours in the period x 100 | To be defined | None |
-| K06 | Work order closure | Work orders closed / created x 100 | To be defined | None |
+| K01 | Revenue vs. budget | Actual revenue / budgeted revenue x 100 | 100 % or more | None |
+| K02 | Costs vs. budget | Actual costs / budgeted costs x 100 | 100 % or less | None |
+| K03 | EBITDA margin vs. contract P&L | EBITDA / revenue x 100 | Margin of each contract's restated P&L | None |
+| K04 | Preventive maintenance plan compliance | Preventive tasks done / scheduled x 100 | Above 90 % | None |
+| K05 | Critical equipment availability | Available hours / hours in the period x 100 | Above 90 % | None |
+| K06 | Work order closure | Work orders closed / created x 100 | Above 95 % | None |
 | K07 | Normalisation plan compliance | Average completion of the plan's three components, in % | Above 90 % | None |
-| K08 | Samples within limits | Samples within the limit / samples analysed x 100 | To be defined | Source pending (EPA ECHO) |
-| K09 | Findings closure | Findings closed / opened x 100, and actions open for more than 60 days | 60-day threshold; % goal to be defined | None |
-| K10 | Frequency rate | Cases with days away x 1,000,000 / hours worked | To be defined | OSHA |
-| K11 | Severity rate | Days away x 1,000,000 / hours worked | To be defined | OSHA |
+| K08 | Samples within limits | Samples within the limit / samples analysed x 100 | 100 % | Source pending (EPA ECHO) |
+| K09 | Findings closure | Findings closed / opened x 100, and actions open for more than 60 days | 100 % or more, with no action open for more than 60 days | None |
+| K10 | Frequency rate | Cases with days away x 1,000,000 / hours worked | 8.6 or less | OSHA |
+| K11 | Severity rate | Days away x 1,000,000 / hours worked | 438.9 or less | OSHA |
 
-The goals of K03, K07 and K09 come from the company's training material for contract administrators, which I reviewed; only these summaries are published (**inspected artefact**). I found no public source of finance, maintenance or management-system figures by plant, so K01 to K06 and K09 have formula, frequency and goal but no figures. Neither version fills them with invented values.
+Where each goal comes from:
+
+- **K01, K02:** the indicator's own test, meeting the budget.
+- **K03, K07 and the 60 days of K09:** the company's training material for contract administrators, which I reviewed; only these summaries are published (**inspected artefact**). The 100 % of K09 means closing at least as many findings as are opened.
+- **K04:** SMRP Best Practices, metric 5.4.14, as cited by [Reliability Magazine](https://reliamag.com/topics/guides/pm-compliance-rate-benchmarks); the SMRP guide itself is paid and I did not read it.
+- **K05, K06:** the KPI tables of [PNNL's O&M Best Practices](https://www.pnnl.gov/projects/om-best-practices/applying-key-performance-indicators) (US Department of Energy, FEMP): availability above 90 %, and work order backlog below 5 %, which K06 reads as closure above 95 %.
+- **K08:** [40 CFR 122.41(a)](https://www.law.cornell.edu/cfr/text/40/122.41): the discharge permit requires compliance with all its conditions.
+- **K10, K11:** the 2019 rate of the 101 wastewater establishments (NAICS 221320) with 100,000 hours or more in the same OSHA file (281 cases and 14,365 days in 32,732,273 hours), the group the seven plants were chosen from.
+
+I found no public source of finance, maintenance or management-system figures by plant, so K01 to K07 and K09 have formula, frequency and goal but no figures. Neither version fills them with invented values.
 
 ## Data
 
@@ -49,6 +58,9 @@ The seven contracts, A to G, are seven US wastewater treatment plants, one per c
 | F | 8.0 | 376.4 |
 | G | 3.1 | 74.8 |
 | Portfolio | 10.4 | 490.0 |
+| Goal (2019 sector) | 8.6 or less | 438.9 or less |
+
+B, C, F and G meet both safety goals; A, D and E meet neither. Contract C sits exactly on the frequency goal (8.6).
 
 Rates are per million hours worked. The portfolio rate is the sum of numerators over the sum of denominators (45 cases x 1,000,000 / 4,336,782 hours), not the average of the seven rates, which would give 10.1.
 

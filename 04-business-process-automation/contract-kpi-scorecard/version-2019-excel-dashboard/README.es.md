@@ -2,7 +2,7 @@
 
 Versión en inglés: [README.md](README.md). Versión de hoy: [`../version-today-pipeline/`](../version-today-pipeline/README.es.md).
 
-El archivo de 2019 era un solo libro. Una portada listaba los siete contratos y llevaba a la hoja de cada uno; cada hoja mostraba el nombre del administrador de contrato y los KPIs, y cada cifra salía directamente de una hoja maestra. Sus macros movían entre esas hojas y cargaban los datos de cada mes en la hoja maestra. Este libro reconstruye esa estructura y esas dos macros con código nuevo, sobre datos públicos de OSHA. El original se perdió, así que la disposición sigue mi relato.
+El archivo de 2019 era un solo libro. Una portada listaba los siete contratos y llevaba a la hoja de cada uno; cada hoja mostraba el nombre del administrador de contrato y los KPIs, y cada cifra salía directamente de una hoja maestra. Sus macros movían entre esas hojas y cargaban los datos de cada mes en la hoja maestra. Este libro reconstruye esa estructura y esas dos macros con código nuevo, sobre datos públicos de OSHA. El original se perdió, así que la disposición sigue mi relato y mi propia revisión de esta reconstrucción.
 
 ## Archivos
 
@@ -14,14 +14,14 @@ El archivo de 2019 era un solo libro. Una portada listaba los siete contratos y 
 
 GitHub no muestra archivos Excel, así que la imagen enseña la hoja Dashboard. La genera `contract_kpis.dashboard`.
 
-![Hoja Dashboard: siete contratos con su administrador, índice de frecuencia, índice de gravedad, número de KPIs con dato y un enlace a cada hoja, más la fila de la cartera](dashboard-2019.png)
+![Hoja Dashboard: para cada uno de los siete contratos, su administrador, porcentaje de KPIs que cumplen la meta, índice de frecuencia, índice de gravedad, número de KPIs con dato y un enlace a su hoja; debajo, el resumen general con la meta y el valor de los once KPIs por contrato, en verde si cumple la meta y en rojo si no](dashboard-2019.png)
 
 ## Cómo funciona el libro
 
 - **Maestra** tiene una fila por contrato y KPI (77 filas): contrato, código del KPI, período, numerador, denominador y fuente.
-- Cada hoja **Contrato** muestra al administrador (ADC A a ADC G) y los once KPIs. Sus valores son fórmulas `SUMIFS` sobre Maestra: numerador x factor / denominador. Un KPI sin datos dice *Sin dato*; uno con datos y meta dice *Cumple* o *No cumple*; uno con datos y aún sin meta dice *Sin meta*.
-- **Dashboard** toma los índices de frecuencia y de gravedad de cada hoja de contrato, cuenta los KPIs con dato y enlaza a cada hoja. Su fila *Cartera* suma numeradores y denominadores desde Maestra.
-- **KPIs** lista la fórmula, la frecuencia y la meta de los once KPIs. **Fuentes** da la fuente de OSHA, su licencia y qué planta alimenta cada contrato.
+- Cada hoja **Contrato** muestra al administrador (ADC A a ADC G) y los once KPIs. Sus valores son fórmulas `SUMIFS` sobre Maestra: numerador x factor / denominador. Un KPI sin datos dice *Sin dato*; uno con datos y meta dice *Cumple* o *No cumple*; uno con datos y sin meta fija dice *Sin meta*; es K03, cuya meta es el margen propio de cada contrato. Valor y estado se ven en verde cuando el KPI cumple la meta y en rojo cuando no. La celda D4 da el estado de cumplimiento: el porcentaje de KPIs con dato y meta que la cumplen.
+- **Dashboard** tiene una columna por contrato: administrador, estado de cumplimiento, índices de frecuencia y de gravedad, KPIs con dato y enlace a la hoja. Su columna *Cartera* suma numeradores y denominadores desde Maestra. Debajo, **RESUMEN GENERAL** muestra la meta de cada KPI y su valor en cada contrato, con los mismos colores de las hojas de contrato.
+- **KPIs** lista la fórmula, la frecuencia, la meta y la fuente de cada meta. **Fuentes** da la fuente de OSHA, su licencia y qué planta alimenta cada contrato, y los totales del sector en que se basan las metas de seguridad.
 
 ## Macros
 
@@ -46,6 +46,6 @@ El libro se recalcula al abrirse. Sus valores se comprobaron contra el código P
 
 ## Límites
 
-- Solo K10 y K11 tienen cifras, y son anuales. Los otros nueve KPIs tienen su fórmula lista y dicen *Sin dato*.
+- Solo K10 y K11 tienen cifras, y son anuales. Los otros nueve KPIs tienen su fórmula y su meta listas y dicen *Sin dato*: sus cifras de finanzas, mantenimiento y cumplimiento no se publican por planta.
 - No se conservaron el formato, las fórmulas ni el código de macros exactos del archivo original, así que aquí no se afirman.
 - Las macros se comprobaron con pruebas sobre su código y sobre el proyecto guardado en el archivo, no ejecutándolas en Excel. LibreOffice abre el libro y sus valores, pero no ejecuta estas macros.

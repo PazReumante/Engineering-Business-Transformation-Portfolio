@@ -22,6 +22,7 @@ from contract_kpis import catalogue, dashboard, pipeline, sources, vba_build, wo
 
 CASE = Path(__file__).resolve().parents[1] / "contract-kpi-scorecard"
 EXTRACT = CASE / "data" / "osha_300a_2019_selected.csv"
+SECTOR = CASE / "data" / "osha_300a_2019_sector.csv"
 
 
 def raw_row(establishment_id, **extra):
@@ -49,6 +50,30 @@ class TestCatalogue(unittest.TestCase):
         self.assertEqual(status["K08"], catalogue.PENDING)
         self.assertEqual(catalogue.BY_CODE["K10"].unit_en(), "per million hours")
         self.assertEqual(catalogue.BY_CODE["K01"].unit_en(), "%")
+
+    def test_every_goal_has_a_source_and_a_test_but_k03(self):
+        for k in catalogue.KPIS:
+            self.assertTrue(k.source_es and k.source_en, k.code)
+            self.assertIn(k.op, catalogue.OPS, k.code)
+            self.assertEqual(k.threshold is None, k.code == "K03", k.code)
+        self.assertNotIn("definir", " ".join(k.goal_es for k in catalogue.KPIS))
+
+    def test_meets(self):
+        k02, k10, k04 = (catalogue.BY_CODE[c] for c in ("K02", "K10", "K04"))
+        self.assertTrue(k02.meets(100.0))
+        self.assertFalse(k02.meets(100.1))
+        self.assertTrue(k10.meets(8.6))
+        self.assertFalse(k10.meets(8.7))
+        self.assertFalse(k04.meets(90.0))
+        with self.assertRaises(ValueError):
+            catalogue.BY_CODE["K03"].meets(10.0)
+
+    def test_safety_goals_are_the_sector_rates(self):
+        s = sources.read_sector(SECTOR)
+        self.assertEqual((s.establishments, s.hours, s.dafw_cases, s.dafw_days),
+                         (101, 32732273, 281, 14365))
+        self.assertEqual(round(s.dafw_cases * 1e6 / s.hours, 1), catalogue.BY_CODE["K10"].threshold)
+        self.assertEqual(round(s.dafw_days * 1e6 / s.hours, 1), catalogue.BY_CODE["K11"].threshold)
 
 
 class TestSources(unittest.TestCase):
@@ -87,6 +112,26 @@ class TestSources(unittest.TestCase):
             plants = sources.read_selected(dst)
         self.assertEqual([p.contract for p in plants], list("ABCDEFG"))
         self.assertEqual(plants[0].city, "Peñalolén")
+
+    def test_sector_keeps_wastewater_with_enough_hours(self):
+        rows = [raw_row(1), raw_row(2, total_hours_worked="99999.00"),
+                raw_row(3, naics_code="221310.00"), raw_row(4, total_dafw_cases="3.00")]
+        s = sources.sector(rows)
+        self.assertEqual((s.establishments, s.hours, s.dafw_cases, s.dafw_days), (2, 200000, 4, 10))
+        with self.assertRaises(ValueError):
+            sources.sector([raw_row(3, naics_code="221310.00")])
+
+    def test_sector_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dst = Path(tmp) / "national.csv", Path(tmp) / "sector.csv"
+            rows = [raw_row(1), raw_row(2)]
+            with open(src, "w", newline="", encoding="latin-1") as f:
+                writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+            made = sources.sector_file(src, dst)
+            self.assertEqual(sources.read_sector(dst), made)
+        self.assertEqual(made.establishments, 2)
 
     def test_committed_extract(self):
         plants = sources.read_selected(EXTRACT)
@@ -174,20 +219,47 @@ class TestWorkbook(unittest.TestCase):
 
     def test_dashboard_links_to_each_contract_and_back(self):
         dash = self.wb["Dashboard"]
-        targets = [dash[f"F{r}"].hyperlink.location for r in range(5, 12)]
+        targets = [dash.cell(14, c).hyperlink.location for c in range(3, 10)]
         self.assertEqual(targets, [f"'Contrato {x}'!A1" for x in "ABCDEFG"])
+        matrix = [dash.cell(r, 2).hyperlink.location for r in range(20, 27)]
+        self.assertEqual(matrix, targets)
         self.assertEqual(self.wb["Contrato C"]["H1"].hyperlink.location, "'Dashboard'!A1")
-        self.assertEqual(dash["C5"].value, "='Contrato A'!$G$17")
-        self.assertIn('"K10"', dash["C12"].value)
+        self.assertEqual(dash["C11"].value, "='Contrato A'!$G$17")
+        self.assertEqual(dash["C10"].value, "='Contrato A'!$D$4")
+        self.assertIn('"K10"', dash["J11"].value)
 
     def test_cached_values_match_the_pipeline(self):
         dash = self.values["Dashboard"]
-        self.assertEqual([dash[f"C{r}"].value for r in range(5, 12)],
+        self.assertEqual([dash.cell(11, c).value for c in range(3, 10)],
                          [15.0, 2.3, 8.6, 22.2, 11.3, 8.0, 3.1])
-        self.assertEqual((dash["C12"].value, dash["D12"].value), (10.4, 490.0))
+        self.assertEqual((dash["J11"].value, dash["J12"].value), (10.4, 490.0))
+        self.assertEqual([dash.cell(10, c).value for c in range(3, 10)], [0, 1, 1, 0, 0, 1, 1])
         f = self.values["Contrato F"]
         self.assertEqual(f["G8"].value, "Sin dato")
         self.assertEqual(f["G18"].value, 376.4)
+
+    def test_status_follows_each_goal(self):
+        a, c = self.values["Contrato A"], self.values["Contrato C"]
+        self.assertEqual((a["H17"].value, a["H18"].value), ("No cumple", "No cumple"))
+        self.assertEqual((c["G17"].value, c["H17"].value), (8.6, "Cumple"))
+        self.assertEqual(a["H8"].value, "Sin dato")
+        self.assertEqual(a["D4"].value, 0)
+        self.assertEqual(c["E4"].value, "2 de 2 KPIs con dato y meta cumplen la meta")
+        formula = self.wb["Contrato A"]["H17"].value
+        self.assertIn("G17<=I17", formula)
+        self.assertIn("G11>I11", self.wb["Contrato A"]["H11"].value)
+        self.assertEqual(self.wb["Contrato A"]["I17"].value, 8.6)
+
+    def test_summary_matrix_reads_every_contract_sheet(self):
+        dash, values = self.wb["Dashboard"], self.values["Dashboard"]
+        self.assertEqual([dash.cell(18, c).value for c in range(3, 14)],
+                         [k.code for k in catalogue.KPIS])
+        self.assertEqual(dash["M26"].value, "='Contrato G'!$G$18")
+        self.assertEqual(values["M26"].value, 74.8)
+        self.assertEqual(values["C20"].value, "Sin dato")
+        self.assertEqual((values["L19"].value, values["E19"].value), ("≤ 8,6", "P&L"))
+        rules = [r.formula[0] for cf in dash.conditional_formatting for r in cf.rules]
+        self.assertIn("'Contrato G'!$H$18=\"Cumple\"", rules)
 
     def test_contract_sheets_read_the_master_sheet(self):
         ws = self.wb["Contrato B"]
@@ -343,7 +415,7 @@ class TestCli(unittest.TestCase):
             made = sorted(p.name for p in case.rglob("*") if p.is_file())
         self.assertEqual(made, ["dashboard-2019.png", "dashboard-today.png", "dashboard.html",
                                 "kpi-scorecard-2019.xlsm", "kpi_long.csv", "national.csv",
-                                "osha_300a_2019_selected.csv"])
+                                "osha_300a_2019_sector.csv", "osha_300a_2019_selected.csv"])
 
 
 if __name__ == "__main__":

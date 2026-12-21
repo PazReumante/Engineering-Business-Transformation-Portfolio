@@ -154,38 +154,82 @@ def png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None:
 
 
 def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None:
-    """A picture of the workbook's Dashboard sheet, with the values Excel computes."""
+    """A picture of the workbook's Dashboard sheet, with the values and colours Excel shows."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from .workbook_2019 import admin_label
+    from .workbook_2019 import BAD, GOOD, admin_label, goal_label
 
-    f = _values(rows, "K10")
-    g = _values(rows, "K11")
-    count = {letter: sum(1 for r in rows if r.contract == letter and r.value is not None)
-             for letter in f}
+    letters = sorted({r.contract for r in rows})
+    value = {(r.contract, r.kpi): r.value for r in rows}
     total = {r.kpi: r.value for r in totals if r.value is not None}
-    cells = [[letter, admin_label(letter), _fmt_es(f[letter]), _fmt_es(g[letter]),
-              str(count[letter]), f"Ver Contrato {letter}"] for letter in f]
-    cells.append(["Cartera", "", _fmt_es(total["K10"]), _fmt_es(total["K11"]), "", ""])
-    fig, ax = plt.subplots(figsize=(9, 3.6), dpi=150)
-    ax.axis("off")
-    ax.set_title("Evaluación de administradores de contrato · 2019", loc="left",
-                 fontsize=12, color=INK, fontweight="bold")
-    table = ax.table(cellText=cells, colLabels=["Contrato", "Administrador/a",
-                     "Índice de frecuencia", "Índice de gravedad", "KPIs con dato (de 11)",
-                     "Hoja"], loc="center", cellLoc="left")
-    table.auto_set_font_size(False)
-    table.set_fontsize(9)
-    table.scale(1, 1.35)
-    for (r, c), cell in table.get_celld().items():
-        cell.set_edgecolor("#d9d9d9")
-        if r == 0:
-            cell.set_facecolor("#1b64be")
-            cell.get_text().set_color("white")
-        elif c == 5 and r <= len(f):
-            cell.get_text().set_color("#1757ac")
-    fig.tight_layout()
+    by_code = {k.code: k for k in KPIS}
+
+    def state(letter: str, code: str) -> str:
+        v = value[(letter, code)]
+        k = by_code[code]
+        if v is None or k.threshold is None:
+            return ""
+        return "good" if k.meets(v) else "bad"
+
+    def share(letter: str) -> str:
+        states = [state(letter, k.code) for k in KPIS]
+        rated = states.count("good") + states.count("bad")
+        return f"{round(100 * states.count('good') / rated)} %" if rated else "Sin dato"
+
+    fill = {"good": GOOD["bg_color"], "bad": BAD["bg_color"]}
+    ink = {"good": GOOD["font_color"], "bad": BAD["font_color"]}
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(12, 6.4), dpi=150,
+                                      gridspec_kw={"height_ratios": [6, 9]})
+    for ax in (top, bottom):
+        ax.axis("off")
+    fig.suptitle("KPI's AdM - O&M", x=0.02, ha="left", fontsize=15, fontweight="bold", color=INK)
+
+    def f(letter: str, code: str) -> str:
+        v = value[(letter, code)]
+        return "Sin dato" if v is None else _fmt_es(v)
+
+    head = ["Contrato"] + letters + ["Cartera"]
+    body = [["Administrador/a"] + [admin_label(x) for x in letters] + [""],
+            ["Estado de cumplimiento"] + [share(x) for x in letters] + [""],
+            ["Índice de frecuencia"] + [f(x, "K10") for x in letters] + [_fmt_es(total["K10"])],
+            ["Índice de gravedad"] + [f(x, "K11") for x in letters] + [_fmt_es(total["K11"])]]
+    t1 = top.table(cellText=body, colLabels=head, loc="upper left", cellLoc="center",
+                   colWidths=[0.2] + [0.09] * (len(letters) + 1))
+    t2_head = ["Código KPI"] + [k.code for k in KPIS]
+    t2_body = [["Meta"] + [goal_label(k.code) for k in KPIS]]
+    t2_body += [[x] + [f(x, k.code) for k in KPIS] for x in letters]
+    t2 = bottom.table(cellText=t2_body, colLabels=t2_head, loc="upper left", cellLoc="center",
+                      colWidths=[0.12] + [0.08] * len(KPIS))
+    bottom.set_title("RESUMEN GENERAL", loc="left", fontsize=11, fontweight="bold", color=INK)
+    for table in (t1, t2):
+        table.auto_set_font_size(False)
+        table.set_fontsize(8.5)
+        table.scale(1, 1.3)
+        for (r, c), cell in table.get_celld().items():
+            cell.set_edgecolor("#d9d9d9")
+            if r == 0 or c == 0:
+                cell.set_facecolor("#1b64be")
+                cell.get_text().set_color("white")
+                cell.get_text().set_fontweight("bold")
+    for i, code in ((3, "K10"), (4, "K11")):
+        for j, letter in enumerate(letters, 1):
+            s = state(letter, code)
+            t1[i, j].set_facecolor(fill[s])
+            t1[i, j].get_text().set_color(ink[s])
+    for i, letter in enumerate(letters, 2):
+        for j, k in enumerate(KPIS, 1):
+            s = state(letter, k.code)
+            if s:
+                t2[i, j].set_facecolor(fill[s])
+                t2[i, j].get_text().set_color(ink[s])
+            else:
+                t2[i, j].get_text().set_color(INK_2)
+    for j in range(1, len(KPIS) + 1):
+        t2[1, j].get_text().set_fontstyle("italic")
+    fig.text(0.02, 0.02, "Verde: cumple la meta. Rojo: no la cumple. Sin dato: no hay cifra pública "
+             "por planta. Seguridad: OSHA Form 300A 2019; meta: índice del sector en el mismo archivo.",
+             fontsize=8, color=INK_2)
     fig.savefig(path)
     plt.close(fig)
