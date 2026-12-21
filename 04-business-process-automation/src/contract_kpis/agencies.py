@@ -6,7 +6,10 @@ with the source of both, or no figure and the reason it is missing:
 - K08 comes from the NACWA Peak Performance Awards 2020, which cover 2019: Gold means
   no permit violation in the year, Platinum means 100 % compliance for five years or more.
   Both are recorded as 12 of 12 months within the permit's limits.
-- K09 comes from the OSHA inspections of the same establishment.
+- K09 comes from the OSHA inspections of the same establishment opened from 2015 to
+  2019: current citation items in closed cases over current citation items issued. A
+  plant that OSHA left no finding to close is recorded as 0 of 0 and shown as
+  ``NO_FINDINGS``: it has a figure, but no rate and no pass or fail.
 
 ``figures`` adds K10 and K11 from the OSHA extract, so every KPI of every contract has
 one ``Entry``.
@@ -22,6 +25,8 @@ from .sources import CONTRACTS, Plant
 FILE = Path(__file__).resolve().parents[2] / "contract-kpi-scorecard" / "data" / "agencies_2019.csv"
 COLUMNS = ("contract", "kpi", "numerator", "denominator", "source_es", "source_en", "reason")
 CODES = tuple(k.code for k in KPIS if k.code not in ("K10", "K11"))
+ZERO_OK = ("K09",)   # KPIs where 0 of 0 is a real figure: nothing was found, so nothing to close
+NO_FINDINGS = ("Sin hallazgos (0\u00a0de\u00a00)", "No findings (0 of 0)")  # no line break inside "0 de 0"
 
 REASONS: Dict[str, Tuple[str, str]] = {
     "osha_inspections_pending": (
@@ -43,6 +48,11 @@ class Entry:
     @property
     def has_figure(self) -> bool:
         return self.numerator is not None
+
+    @property
+    def no_findings(self) -> bool:
+        """0 of 0: a figure with no rate, because there was nothing to close."""
+        return self.has_figure and self.denominator == 0
 
     @property
     def note_es(self) -> str:
@@ -75,8 +85,12 @@ def validate(entries: Sequence[Entry]) -> List[str]:
         if (e.numerator is None) != (e.denominator is None):
             issues.append(f"{where}: numerator and denominator go together")
         if e.has_figure:
-            if (e.denominator or 0) <= 0:
-                issues.append(f"{where}: denominator must be positive")
+            num, den = e.numerator or 0, e.denominator or 0
+            if den <= 0 and not (e.kpi in ZERO_OK and num == den == 0):
+                issues.append(f"{where}: denominator must be positive"
+                              + (", or 0 of 0" if e.kpi in ZERO_OK else ""))
+            elif e.kpi in ZERO_OK and num > den:
+                issues.append(f"{where}: more closed than issued")
             if not (e.source_es and e.source_en) or e.reason:
                 issues.append(f"{where}: a figure needs its source and no reason")
         elif e.reason not in REASONS or e.source_es or e.source_en:

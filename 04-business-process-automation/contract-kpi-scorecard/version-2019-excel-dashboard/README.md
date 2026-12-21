@@ -19,7 +19,7 @@ GitHub does not preview Excel files, so the image shows the Dashboard sheet. It 
 ## How the workbook works
 
 - **Maestra** holds one row per contract and KPI (28 rows): contract, KPI code, period, numerator, denominator and source.
-- Each **Contrato** sheet shows the administrator (ADC A to ADC G) and the four KPIs of the case, K08 to K11, with the codes of the original file. Its values are `SUMIFS` formulas over Maestra: numerator x factor / denominator. A KPI whose figure is not loaded yet reads *Por cargar*; one with a figure reads *Cumple* or *No cumple*. Value and status turn green when the KPI meets its goal and red when it does not. Cell D4 gives the compliance status: the share of KPIs with data and a goal that meet it.
+- Each **Contrato** sheet shows the administrator (ADC A to ADC G) and the four KPIs of the case, K08 to K11, with the codes of the original file. Its values are `SUMIFS` formulas over Maestra: numerator x factor / denominator. A KPI with a rate reads *Cumple* or *No cumple*; K09 for a plant with no findings reads *Sin hallazgos (0 de 0)* and is not rated. If Maestra lacked the row, the cell would read *Por cargar*. Value and status turn green when the KPI meets its goal and red when it does not. Cell D4 gives the compliance status: the share of rated KPIs that meet the goal.
 - **Dashboard** has one column per contract: administrator, compliance status, frequency and severity rates, KPIs with data and a link to the sheet. Its *Cartera* column adds numerators and denominators from Maestra. Below, **RESUMEN GENERAL** shows the goal of each KPI and its value in every contract, with the same colors as the contract sheets.
 - **KPIs** lists formula, frequency, goal and the source of each goal, and says why K01 to K07 are left out. **Fuentes** gives the OSHA source, its licence and which plant feeds each contract, the sector totals behind the safety goals, and the NACWA award lists behind K08.
 
@@ -46,7 +46,7 @@ The workbook is recalculated when it opens. Its values were checked against the 
 
 ## Limits
 
-- K08, K10 and K11 are annual: NACWA and OSHA publish one figure per plant and year. K09 reads *Por cargar* until the OSHA inspections of each plant are loaded.
+- K08, K10 and K11 are annual: NACWA and OSHA publish one figure per plant and year. K09 covers the OSHA inspections from 2015 to 2019, because a plant is not inspected every year; A, F and G show *Sin hallazgos (0 de 0)* (no findings, 0 of 0).
 - Finance, maintenance and the normalisation plan (K01 to K07) are left out: no plant publishes them.
 - The original file's exact formatting, formulas and macro code were not kept, so they are not claimed here.
 - The macros were checked by tests on their source and on the project stored in the file, not by running them in Excel. LibreOffice opens the workbook and its values, but it does not run these macros.

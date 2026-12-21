@@ -1,8 +1,9 @@
 """Today's pipeline: validate the inputs, build one long table, compute the KPIs.
 
-One row per contract, KPI and period. A KPI without a published figure keeps its
-row with empty numerator, denominator and value, and ``source`` says why; the gap is
-explained, never filled. Portfolio figures add numerators and denominators across
+One row per contract, KPI and period. A K09 of 0 of 0 (OSHA left no finding to close)
+keeps its numerator and denominator and an empty value: there is no rate to compute.
+A KPI without a published figure would keep its row with everything empty and
+``source`` saying why; the gap is explained, never filled. Portfolio figures add numerators and denominators across
 contracts, and never average the contract ratios.
 """
 import csv
@@ -72,7 +73,8 @@ def build(plants: Sequence[Plant], entries: Optional[Sequence[agencies.Entry]] =
             kind = "annual"
             if e.has_figure:
                 num, den = e.numerator or 0, e.denominator or 0
-                rows.append(Row(letter, k.code, PERIOD, kind, num, den, _ratio(num, den, k.factor),
+                value = None if e.no_findings else _ratio(num, den, k.factor)
+                rows.append(Row(letter, k.code, PERIOD, kind, num, den, value,
                                 k.unit_en(), k.data_status, e.note_en, e.note_es))
             else:
                 rows.append(Row(letter, k.code, PERIOD, kind, None, None, None, k.unit_en(), NONE,

@@ -8,9 +8,11 @@ dashboard and the contract sheets (``KpiNav``) and load the month's data into th
 sheet (``KpiCarga``). Labels are in Spanish, as in the original. Administrators are
 anonymised. The case keeps the four KPIs that each plant's public records can feed, with
 the codes they had in the original file: the NACWA awards (K08), OSHA inspections of the
-plant (K09) and OSHA Form 300A (K10, K11). A KPI whose figure is not loaded yet says
-*Por cargar*, and its *Fuente o motivo* cell says why. Every formula carries its computed
-value, and Excel recalculates on opening.
+plant (K09) and OSHA Form 300A (K10, K11). A plant that OSHA left no finding to close
+shows *Sin hallazgos (0 de 0)* in K09: it has a figure but no rate, so it is not rated
+against the goal. A KPI whose figure is not loaded yet would say *Por cargar*, and its
+*Fuente o motivo* cell would say why. Every formula carries its computed value, and Excel
+recalculates on opening.
 """
 import datetime
 import tempfile
@@ -45,6 +47,8 @@ BUTTONS = {  # sheet -> (cell, caption, macro)
 SHEETS = [DASHBOARD] + [f"Contrato {x}" for x in CONTRACTS] + [MASTER, "KPIs", "Fuentes"]
 NO_FIGURE = "Por cargar"
 NO_GOAL = "Sin meta"
+NO_FINDINGS = agencies.NO_FINDINGS[0]   # value of a K09 of 0 of 0
+NO_FINDINGS_STATE = "Sin hallazgos"     # its status: not rated against the goal
 
 
 def sheet_name(letter: str) -> str:
@@ -86,7 +90,7 @@ class _Book:
         self.why = wb.add_format({"bottom": 1, "bottom_color": "#BFBFBF", "valign": "vcenter",
                                   "text_wrap": True, "font_size": 9, "font_color": "#404040"})
         self.num = wb.add_format({"bottom": 1, "bottom_color": "#BFBFBF", "num_format": "0.0",
-                                  "align": "center", "valign": "vcenter"})
+                                  "align": "center", "valign": "vcenter", "text_wrap": True})
         self.factor = wb.add_format({"bottom": 1, "bottom_color": "#BFBFBF", "num_format": "#,##0",
                                      "valign": "vcenter"})
         self.center = wb.add_format({"bottom": 1, "bottom_color": "#BFBFBF", "align": "center",
@@ -106,12 +110,13 @@ class _Book:
         self.head_vertical = wb.add_format({**blue, "align": "center", "rotation": 90})
         self.goal = wb.add_format({"italic": True, "font_color": "#404040", "align": "center",
                                    "bottom": 1, "bottom_color": "#BFBFBF", "font_size": 9})
-        self.cell = wb.add_format({"num_format": "0.0", "align": "center", "border": 1,
-                                   "border_color": "#D9D9D9", "font_color": "#595959"})
+        self.cell = wb.add_format({"num_format": "0.0", "align": "center", "valign": "vcenter",
+                                   "border": 1, "border_color": "#D9D9D9", "font_color": "#595959",
+                                   "text_wrap": True})
         self.pct = wb.add_format({"bottom": 1, "bottom_color": "#BFBFBF", "num_format": "0%",
                                   "align": "center"})
         self.pct_big = wb.add_format({"bold": True, "font_size": 14, "num_format": "0%"})
-        self.link_bold = wb.add_format({"font_color": "#1757AC", "underline": 1, "bold": True,
+        self.link_bold = wb.add_format({"font_color": "#1757AC", "underline": 1, "bold": True, "valign": "vcenter",
                                         "align": "center"})
         self.good = wb.add_format(GOOD)
         self.bad = wb.add_format(BAD)
@@ -166,8 +171,10 @@ GOOD = {"bg_color": "#C6EFCE", "font_color": "#006100"}
 BAD = {"bg_color": "#FFC7CE", "font_color": "#9C0006"}
 
 
-def _state(code: str, value: Optional[float]) -> str:
-    k = BY_CODE[code]
+def _state(letter: str, code: str, figures: Figures) -> str:
+    k, value = BY_CODE[code], _value(letter, code, figures)
+    if figures[letter][code].no_findings:
+        return NO_FINDINGS_STATE
     if value is None:
         return NO_FIGURE
     if k.threshold is None:
@@ -186,13 +193,23 @@ def goal_label(code: str) -> str:
 
 def compliance(letter: str, figures: Figures) -> Tuple[int, int]:
     """KPIs that meet their goal, and KPIs with a figure and a goal."""
-    states = [_state(k.code, _value(letter, k.code, figures)) for k in KPIS]
+    states = [_state(letter, k.code, figures) for k in KPIS]
     return states.count("Cumple"), states.count("Cumple") + states.count("No cumple")
 
 
 def _value(letter: str, code: str, figures: Figures) -> Optional[float]:
     e = figures[letter][code]
-    return _rate(e.numerator or 0, e.denominator or 0, BY_CODE[code].factor) if e.has_figure else None
+    if not e.has_figure or e.no_findings:
+        return None
+    return _rate(e.numerator or 0, e.denominator or 0, BY_CODE[code].factor)
+
+
+def _shown(letter: str, code: str, figures: Figures) -> object:
+    """What a value cell shows: the rate, or the text that stands in for it."""
+    value = _value(letter, code, figures)
+    if figures[letter][code].no_findings:
+        return NO_FINDINGS
+    return NO_FIGURE if value is None else value
 
 
 def _portfolio_value(code: str, figures: Figures) -> float:
@@ -225,8 +242,8 @@ def _contract(b: _Book, ws: Worksheet, letter: str, last: int, figures: Figures)
     ws.write("C4", "Estado de cumplimiento", b.bold)
     ws.write_formula("D4", f'=IF({yes}+{no}=0,"{NO_FIGURE}",{yes}/({yes}+{no}))', b.pct_big,
                      met / rated if rated else NO_FIGURE)
-    ws.write_formula("E4", f'={yes}&" de "&({yes}+{no})&" KPIs con dato y meta cumplen la meta"',
-                     b.note, f"{met} de {rated} KPIs con dato y meta cumplen la meta")
+    ws.write_formula("E4", f'={yes}&" de "&({yes}+{no})&" KPIs evaluados cumplen la meta"',
+                     b.note, f"{met} de {rated} KPIs evaluados cumplen la meta")
     b.header(ws, FIRST_KPI_ROW - 1, ["Código", "KPI", "Eje", "Frecuencia", "Meta", "Factor",
                                      "Valor", "Estado", "Umbral", "Fuente o motivo"], b.head_big)
     ws.set_row(FIRST_KPI_ROW - 2, 20)
@@ -238,14 +255,15 @@ def _contract(b: _Book, ws: Worksheet, letter: str, last: int, figures: Figures)
         ws.write_number(x, 5, k.factor, b.factor)
         if k.threshold is not None:
             ws.write_number(x, 8, k.threshold, b.row)
-        value = _value(letter, k.code, figures)
         match = f'{r["A"]},$B$3,{r["B"]},$A{row}'
         ws.write_formula(x, 6, (f'=IF(COUNTIFS({match},{r["D"]},"<>")=0,"{NO_FIGURE}",'
-                                f'ROUND(SUMIFS({r["D"]},{match})*$F{row}/SUMIFS({r["E"]},{match}),1))'),
-                         b.num, NO_FIGURE if value is None else value)
-        ws.write_formula(x, 7, (f'=IF(NOT(ISNUMBER(G{row})),"{NO_FIGURE}",IF(I{row}="","{NO_GOAL}",'
-                                f'IF(G{row}{k.op}I{row},"Cumple","No cumple")))'),
-                         b.center, _state(k.code, value))
+                                f'IF(SUMIFS({r["E"]},{match})=0,"{NO_FINDINGS}",'
+                                f'ROUND(SUMIFS({r["D"]},{match})*$F{row}/SUMIFS({r["E"]},{match}),1)))'),
+                         b.num, _shown(letter, k.code, figures))
+        ws.write_formula(x, 7, (f'=IF(G{row}="{NO_FINDINGS}","{NO_FINDINGS_STATE}",'
+                                f'IF(NOT(ISNUMBER(G{row})),"{NO_FIGURE}",IF(I{row}="","{NO_GOAL}",'
+                                f'IF(G{row}{k.op}I{row},"Cumple","No cumple"))))'),
+                         b.center, _state(letter, k.code, figures))
         note = figures[letter][k.code].note_es
         ws.write_formula(x, 9, f'=LOOKUP(2,1/(({r["A"]}=$B$3)*({r["B"]}=$A{row})),{r["F"]})&""',
                          b.why, note)
@@ -254,7 +272,7 @@ def _contract(b: _Book, ws: Worksheet, letter: str, last: int, figures: Figures)
     for word, fmt in (("Cumple", b.good), ("No cumple", b.bad)):
         ws.conditional_format(cells, {"type": "formula", "criteria": f'=$H{FIRST_KPI_ROW}="{word}"',
                                       "format": fmt})
-    for col, width in enumerate([24.3, 38, 26, 34, 50, 10, 12, 17, 8, WHY_WIDTH, 3]):
+    for col, width in enumerate([24.3, 38, 26, 34, 50, 10, 14, 17, 8, WHY_WIDTH, 3]):
         ws.set_column(col, col, width, None, {"hidden": col == 8})
     _buttons(ws, "contract")
 
@@ -298,7 +316,7 @@ def _dashboard(b: _Book, ws: Worksheet, last: int, figures: Figures) -> None:
         for x, code in ((10, "K10"), (11, "K11")):
             ws.write_formula(x, c, f"={value_cell(letter, code)}", b.num, _value(letter, code, figures))
         span = f"'{sheet_name(letter)}'!$G${FIRST_KPI_ROW}:$G${FIRST_KPI_ROW + len(KPIS) - 1}"
-        ws.write_formula(12, c, f"=COUNT({span})", b.center,
+        ws.write_formula(12, c, f'=COUNT({span})+COUNTIF({span},"{NO_FINDINGS}")', b.center,
                          sum(e.has_figure for e in figures[letter].values()))
         ws.write_url(13, c, f"internal:'{sheet_name(letter)}'!A1", b.link_center, string=f"Ver {sheet_name(letter)}")
     cart = 2 + len(letters)
@@ -311,7 +329,9 @@ def _dashboard(b: _Book, ws: Worksheet, last: int, figures: Figures) -> None:
     ws.write_formula(9, cart, f"=({yes})/({yes}+{no})", b.pct, met / rated)
     for x, code in ((10, "K10"), (11, "K11")):
         ws.write_formula(x, cart, _portfolio(r, code), b.total, _portfolio_value(code, figures))
-    count = "+".join(f"COUNT('{s}'!$G${FIRST_KPI_ROW}:$G${FIRST_KPI_ROW + len(KPIS) - 1})" for s in sheets)
+    count = "+".join(f"COUNT('{s}'!$G${FIRST_KPI_ROW}:$G${FIRST_KPI_ROW + len(KPIS) - 1})"
+                     f"+COUNTIF('{s}'!$G${FIRST_KPI_ROW}:$G${FIRST_KPI_ROW + len(KPIS) - 1},\"{NO_FINDINGS}\")"
+                     for s in sheets)
     ws.write_formula(12, cart, f'=({count})&" de {len(KPIS) * len(letters)}"', b.center,
                      f"{sum(e.has_figure for f in figures.values() for e in f.values())} de "
                      f"{len(KPIS) * len(letters)}")
@@ -341,12 +361,11 @@ def _dashboard(b: _Book, ws: Worksheet, last: int, figures: Figures) -> None:
     ws.merge_range(first, 0, first + len(letters) - 1, 0, "Contrato", b.head_vertical)
     for j, letter in enumerate(letters):
         x = first + j
-        ws.set_row(x, 16)
+        ws.set_row(x, 30 if any(e.no_findings for e in figures[letter].values()) else 16)
         ws.write_url(x, 1, f"internal:'{sheet_name(letter)}'!A1", b.link_bold, string=letter)
         for i, k in enumerate(KPIS):
-            value = _value(letter, k.code, figures)
             ws.write_formula(x, 2 + i, f"={value_cell(letter, k.code)}", b.cell,
-                             NO_FIGURE if value is None else value)
+                             _shown(letter, k.code, figures))
             status = f"'{sheet_name(letter)}'!$H${FIRST_KPI_ROW + i}"
             for word, fmt in good_bad:
                 ws.conditional_format(x, 2 + i, x, 2 + i, {"type": "formula",
@@ -361,9 +380,9 @@ def _dashboard(b: _Book, ws: Worksheet, last: int, figures: Figures) -> None:
             ws.write_string(x, 2 + i, portfolio_text(k.code), b.cell)
     ws.write(x + 2, 1, "Verde: cumple la meta. Rojo: no la cumple. K08 y K09 van en %; K10 y K11, por "
                        "millón de horas trabajadas.", b.note)
-    ws.write(x + 3, 1, f"{NO_FIGURE}: la cifra viene de una fuente pública que aún no está en la hoja "
-                       "maestra; la columna Fuente o motivo de cada contrato dice cuál.", b.note)
-    for col, width in enumerate([3, 22, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 3]):
+    ws.write(x + 3, 1, f"{NO_FINDINGS}: OSHA no dejó hallazgos en la planta entre 2015 y 2019, así que "
+                       "no hay nada que cerrar; no entra en el estado de cumplimiento.", b.note)
+    for col, width in enumerate([3, 22, 14, 14, 14, 14, 14, 14, 14, 14, 12, 12, 12, 3]):
         ws.set_column(col, col, width)
     _buttons(ws, DASHBOARD)
     ws.activate()
@@ -414,9 +433,10 @@ def _sources(b: _Book, ws: Worksheet, plants: Sequence[Plant], sector: Sector) -
     for i, (label, url) in enumerate(zip(("Lista de plantas con premio Oro 2020",
                                           "Lista de plantas con premio Platino 2020"), agencies.NACWA)):
         ws.write_url(z + 1 + i, 1, url, b.link, string=label)
-    ws.write(z + 4, 0, "Cierre de hallazgos (K09): inspecciones de OSHA a cada planta entre 2015 y 2019, "
-                       "de la búsqueda de establecimientos de OSHA. Detalle por inspección: columna Fuente "
-                       "de la hoja Maestra.", b.note)
+    ws.write(z + 4, 0, "Cierre de hallazgos (K09): inspecciones de OSHA abiertas en cada planta entre 2015 "
+                       "y 2019, de la búsqueda de establecimientos de OSHA (osha.gov, Establishment Search). "
+                       "Cuenta las citaciones vigentes de casos cerrados sobre las citaciones vigentes "
+                       "emitidas. Detalle por inspección: columna Fuente de la hoja Maestra.")
     for col, width in enumerate([10, 20, 40, 16, 8, 16, 22, 14]):
         ws.set_column(col, col, width)
 

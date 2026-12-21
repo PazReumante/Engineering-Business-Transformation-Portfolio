@@ -9,10 +9,10 @@ are left out rather than shown empty.
 Each KPI is a ratio: numerator / denominator x factor. ``data_status`` says
 where this case takes its figures from:
 
-- ``public_data``: public data about each plant (K08: NACWA awards; K10 and K11:
-  OSHA Form 300A).
+- ``public_data``: public data about each plant (K08: NACWA awards; K09: OSHA
+  inspections; K10 and K11: OSHA Form 300A).
 - ``public_data_pending``: public data about each plant, not loaded yet; each row says
-  which source it waits for.
+  which source it waits for. No KPI of this case uses it today.
 
 ``op`` and ``threshold`` turn the goal into a test: the KPI meets its goal when
 ``value op threshold``. ``source_es`` and ``source_en`` say where the goal comes from.
@@ -59,8 +59,6 @@ class Kpi:
 OPS = (">", ">=", "<", "<=")
 SECTOR_K10 = 8.6     # 281 cases x 1,000,000 / 32,732,273 hours, 101 establishments
 SECTOR_K11 = 438.9   # 14,365 days x 1,000,000 / 32,732,273 hours
-TRAINING_ES = "Material de formación de la empresa para administradores de contrato"
-TRAINING_EN = "The company's training material for contract administrators"
 OSHA_ES = ("OSHA Form 300A 2019: índice de los 101 establecimientos de aguas servidas "
            "(NAICS 221320) con 100.000 horas o más")
 OSHA_EN = ("OSHA Form 300A 2019: rate of the 101 wastewater establishments (NAICS 221320) "
@@ -75,17 +73,13 @@ KPIS = (
         "40 CFR 122.41(a): el permiso de descarga obliga a cumplir todas sus condiciones",
         "40 CFR 122.41(a): the discharge permit requires compliance with all its conditions"),
     Kpi("K09", "Sistema de gestión integrado", "Cierre de hallazgos", "Findings closure",
-        "Hallazgos cerrados / hallazgos abiertos x 100; aparte, acciones abiertas por "
-        "más de 60 días",
-        "Findings closed / findings opened x 100; separately, actions open for more "
-        "than 60 days",
-        "Mensual", "Monthly",
-        "100 % o más, sin acciones abiertas por más de 60 días",
-        "100 % or more, with no action open for more than 60 days",
-        100.0, "%", 100.0, NONE, ">=",
-        "60 días: " + TRAINING_ES.lower() + "; 100 %: cerrar al menos lo que se abre",
-        "60 days: " + TRAINING_EN[0].lower() + TRAINING_EN[1:] + "; 100 %: close at least "
-        "what is opened"),
+        "Citaciones cerradas / citaciones emitidas x 100",
+        "Citation items closed / citation items issued x 100",
+        "Por inspección", "Per inspection",
+        "100 %", "100 %",
+        100.0, "%", 100.0, PUBLIC, ">=",
+        "100 %: cerrar todo hallazgo que se emite",
+        "100 %: close every finding issued"),
     Kpi("K10", "Seguridad", "Índice de frecuencia", "Frequency rate",
         "Casos con días perdidos x 1.000.000 / horas trabajadas",
         "Cases with days away x 1,000,000 / hours worked",

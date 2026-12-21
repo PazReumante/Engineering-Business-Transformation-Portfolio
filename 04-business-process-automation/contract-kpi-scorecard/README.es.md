@@ -40,7 +40,7 @@ Este caso publica solo los KPIs que se pueden alimentar con registros públicos 
 | Código | KPI | Fórmula | Meta | Datos |
 |---|---|---|---|---|
 | K08 | Muestras dentro de norma | Muestras dentro del límite / muestras analizadas x 100 | 100 % | Premios NACWA 2020, que cubren 2019 |
-| K09 | Cierre de hallazgos | Hallazgos cerrados / abiertos x 100, y acciones abiertas por más de 60 días | 100 % o más, sin acciones abiertas por más de 60 días | Inspecciones de OSHA a cada planta, 2015 a 2019 (por cargar) |
+| K09 | Cierre de hallazgos | Citaciones cerradas / citaciones emitidas x 100 | 100 % | Inspecciones de OSHA a cada planta, 2015 a 2019 |
 | K10 | Índice de frecuencia | Casos con días perdidos x 1.000.000 / horas trabajadas | 8,6 o menos | OSHA Form 300A 2019 |
 | K11 | Índice de gravedad | Días perdidos x 1.000.000 / horas trabajadas | 438,9 o menos | OSHA Form 300A 2019 |
 
@@ -49,7 +49,7 @@ Finanzas (K01 a K03), mantenimiento (K04 a K06) y Plan de Normalización (K07) q
 De dónde sale cada meta:
 
 - **K08:** [40 CFR 122.41(a)](https://www.law.cornell.edu/cfr/text/40/122.41): el permiso de descarga obliga a cumplir todas sus condiciones.
-- **K09:** el material de formación de la empresa para administradores de contrato, que revisé, fija los 60 días; solo se publica este resumen (**artefacto inspeccionado**). El 100 % significa cerrar al menos tantos hallazgos como se abren.
+- **K09:** el 100 % significa que todo hallazgo emitido queda cerrado. En el diseño original, el material de formación de la empresa para administradores de contrato, que revisé, fija además 60 días como plazo máximo de una acción abierta; solo se publica este resumen (**artefacto inspeccionado**). Las inspecciones de OSHA no registran ese plazo, así que el caso no lo mide.
 - **K10, K11:** el índice 2019 de los 101 establecimientos de aguas servidas (NAICS 221320) con 100.000 horas o más del mismo archivo de OSHA (281 casos y 14.365 días en 32.732.273 horas), el grupo del que salieron las siete plantas.
 
 ## Datos
@@ -57,7 +57,7 @@ De dónde sale cada meta:
 Los siete contratos, A a G, son siete plantas de tratamiento de aguas servidas de EE. UU., una por contrato. Las fuentes, columnas y licencias están en [`data/README.md`](data/README.md).
 
 - **K08:** las siete plantas recibieron el premio Oro o Platino de NACWA en 2020 por su cumplimiento del permiso en 2019. Oro significa ninguna infracción en el año; Platino, 100 % de cumplimiento cinco años seguidos o más. Cada premio se registra como 12 de 12 meses en norma, así que las siete cumplen la meta.
-- **K09:** espera las inspecciones de OSHA de cada planta entre 2015 y 2019. Hasta cargarlas, el libro y la tabla dicen *Por cargar*.
+- **K09:** las inspecciones de OSHA abiertas en cada planta entre 2015 y 2019, de la búsqueda de establecimientos de OSHA. B, C, D y E tuvieron 1, 2, 3 y 2 citaciones, y sus casos están cerrados: 100 %. A tuvo una inspección sin infracciones, y F y G no tienen inspecciones en la búsqueda de OSHA: no hubo nada que cerrar, así que muestran *Sin hallazgos (0 de 0)* y no entran en el estado de cumplimiento. La cartera suma 8 de 8 citaciones cerradas.
 - **K10, K11:** los registros que cada planta presentó a OSHA para 2019 (formulario 300A).
 
 | Contrato | Índice de frecuencia | Índice de gravedad |

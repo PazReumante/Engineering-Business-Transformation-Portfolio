@@ -40,7 +40,7 @@ This case publishes only the KPIs that each plant's public records can feed, and
 | Code | KPI | Formula | Goal | Data |
 |---|---|---|---|---|
 | K08 | Samples within limits | Samples within the limit / samples analysed x 100 | 100 % | NACWA awards 2020, which cover 2019 |
-| K09 | Findings closure | Findings closed / opened x 100, and actions open for more than 60 days | 100 % or more, with no action open for more than 60 days | OSHA inspections of each plant, 2015 to 2019 (not loaded yet) |
+| K09 | Findings closure | Citation items closed / citation items issued x 100 | 100 % | OSHA inspections of each plant, 2015 to 2019 |
 | K10 | Frequency rate | Cases with days away x 1,000,000 / hours worked | 8.6 or less | OSHA Form 300A 2019 |
 | K11 | Severity rate | Days away x 1,000,000 / hours worked | 438.9 or less | OSHA Form 300A 2019 |
 
@@ -49,7 +49,7 @@ Finance (K01 to K03), maintenance (K04 to K06) and the normalisation plan (K07) 
 Where each goal comes from:
 
 - **K08:** [40 CFR 122.41(a)](https://www.law.cornell.edu/cfr/text/40/122.41): the discharge permit requires compliance with all its conditions.
-- **K09:** the company's training material for contract administrators, which I reviewed, sets the 60 days; only this summary is published (**inspected artefact**). The 100 % means closing at least as many findings as are opened.
+- **K09:** the 100 % means that every finding issued is closed. In the original design, the company's training material for contract administrators, which I reviewed, also sets 60 days as the longest an action may stay open; only this summary is published (**inspected artefact**). OSHA inspections do not record that deadline, so the case does not measure it.
 - **K10, K11:** the 2019 rate of the 101 wastewater establishments (NAICS 221320) with 100,000 hours or more in the same OSHA file (281 cases and 14,365 days in 32,732,273 hours), the group the seven plants were chosen from.
 
 ## Data
@@ -57,7 +57,7 @@ Where each goal comes from:
 The seven contracts, A to G, are seven US wastewater treatment plants, one per contract. Sources, columns and licences are in [`data/README.md`](data/README.md).
 
 - **K08:** all seven plants received a NACWA Gold or Platinum award in 2020 for their permit compliance in 2019. Gold means no violation in the year; Platinum, 100 % compliance for five years in a row or more. Each award is recorded as 12 of 12 months within limits, so all seven meet the goal.
-- **K09:** waits for OSHA's inspections of each plant between 2015 and 2019. Until they are loaded, the workbook and the table say *Por cargar* (not loaded yet).
+- **K09:** the OSHA inspections opened at each plant from 2015 to 2019, from OSHA's establishment search. B, C, D and E had 1, 2, 3 and 2 citation items, and their cases are closed: 100 %. A had one inspection with no violations, and F and G have no inspections in OSHA's search: there was nothing to close, so they show *Sin hallazgos (0 de 0)* (no findings, 0 of 0) and are not rated. The portfolio adds up to 8 of 8 citation items closed.
 - **K10, K11:** the records each plant filed with OSHA for 2019 (Form 300A).
 
 | Contract | Frequency rate | Severity rate |

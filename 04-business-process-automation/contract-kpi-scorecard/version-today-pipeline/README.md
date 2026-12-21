@@ -25,7 +25,7 @@ Today I would keep the data in one long table, validate it before computing anyt
 
 ## Data status
 
-Each row says where its figure stands: `public_data` (K08 from NACWA; K10 and K11 from OSHA Form 300A) or `public_data_pending` (K09, until the OSHA inspections of each plant are loaded).
+Each row says where its figure stands: today every row is `public_data` (K08 from NACWA; K09 from OSHA inspections; K10 and K11 from OSHA Form 300A). K09 for A, F and G has numerator 0, denominator 0 and an empty value: there was no finding to close, so there is no rate to compute, and the source column says so.
 
 ## Code and tests
 

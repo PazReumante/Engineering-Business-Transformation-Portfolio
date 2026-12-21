@@ -25,7 +25,7 @@ Hoy guardaría los datos en una sola tabla larga, los validaría antes de calcul
 
 ## Estado del dato
 
-Cada fila indica en qué estado está su cifra: `public_data` (K08 de NACWA; K10 y K11 de OSHA Form 300A) o `public_data_pending` (K09, hasta cargar las inspecciones de OSHA de cada planta).
+Cada fila indica en qué estado está su cifra: hoy todas son `public_data` (K08 de NACWA; K09 de las inspecciones de OSHA; K10 y K11 de OSHA Form 300A). K09 de A, F y G tiene numerador 0, denominador 0 y valor vacío: no hubo hallazgos que cerrar, así que no hay índice que calcular, y la columna de fuente lo dice.
 
 ## Código y pruebas
 

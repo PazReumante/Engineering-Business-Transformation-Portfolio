@@ -19,7 +19,7 @@ GitHub no muestra archivos Excel, así que la imagen enseña la hoja Dashboard. 
 ## Cómo funciona el libro
 
 - **Maestra** tiene una fila por contrato y KPI (28 filas): contrato, código del KPI, período, numerador, denominador y fuente.
-- Cada hoja **Contrato** muestra al administrador (ADC A a ADC G) y los cuatro KPIs del caso, K08 a K11, con los códigos del archivo original. Sus valores son fórmulas `SUMIFS` sobre Maestra: numerador x factor / denominador. Un KPI cuya cifra aún no está cargada dice *Por cargar*; uno con cifra dice *Cumple* o *No cumple*. Valor y estado se ven en verde cuando el KPI cumple la meta y en rojo cuando no. La celda D4 da el estado de cumplimiento: el porcentaje de KPIs con dato y meta que la cumplen.
+- Cada hoja **Contrato** muestra al administrador (ADC A a ADC G) y los cuatro KPIs del caso, K08 a K11, con los códigos del archivo original. Sus valores son fórmulas `SUMIFS` sobre Maestra: numerador x factor / denominador. Un KPI con índice dice *Cumple* o *No cumple*; K09 de una planta sin hallazgos dice *Sin hallazgos (0 de 0)* y no se evalúa. Si Maestra no tuviera la fila, la celda diría *Por cargar*. Valor y estado se ven en verde cuando el KPI cumple la meta y en rojo cuando no. La celda D4 da el estado de cumplimiento: el porcentaje de KPIs evaluados que cumplen la meta.
 - **Dashboard** tiene una columna por contrato: administrador, estado de cumplimiento, índices de frecuencia y de gravedad, KPIs con dato y enlace a la hoja. Su columna *Cartera* suma numeradores y denominadores desde Maestra. Debajo, **RESUMEN GENERAL** muestra la meta de cada KPI y su valor en cada contrato, con los mismos colores de las hojas de contrato.
 - **KPIs** lista la fórmula, la frecuencia, la meta y la fuente de cada meta, y explica por qué K01 a K07 quedan fuera. **Fuentes** da la fuente de OSHA, su licencia y qué planta alimenta cada contrato, los totales del sector en que se basan las metas de seguridad y las listas de premios NACWA de K08.
 
@@ -46,7 +46,7 @@ El libro se recalcula al abrirse. Sus valores se comprobaron contra el código P
 
 ## Límites
 
-- K08, K10 y K11 son anuales: NACWA y OSHA publican una cifra por planta y año. K09 dice *Por cargar* hasta cargar las inspecciones de OSHA de cada planta.
+- K08, K10 y K11 son anuales: NACWA y OSHA publican una cifra por planta y año. K09 cubre las inspecciones de OSHA de 2015 a 2019, porque una planta no tiene inspecciones todos los años; A, F y G muestran *Sin hallazgos (0 de 0)*.
 - Finanzas, mantenimiento y Plan de Normalización (K01 a K07) quedan fuera: ninguna planta los publica.
 - No se conservaron el formato, las fórmulas ni el código de macros exactos del archivo original, así que aquí no se afirman.
 - Las macros se comprobaron con pruebas sobre su código y sobre el proyecto guardado en el archivo, no ejecutándolas en Excel. LibreOffice abre el libro y sus valores, pero no ejecuta estas macros.

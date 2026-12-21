@@ -8,6 +8,7 @@ from html import escape
 from pathlib import Path
 from typing import Dict, List, Sequence
 
+from .agencies import NO_FINDINGS
 from .catalogue import KPIS
 from .pipeline import PORTFOLIO, Row
 
@@ -56,13 +57,19 @@ def bar_svg(title: str, values: Dict[str, float], portfolio: float) -> str:
     return "".join(parts)
 
 
+def _no_findings(r: Row) -> bool:
+    """0 of 0: OSHA left nothing to close, so there is no rate."""
+    return r.numerator == 0 and r.denominator == 0
+
+
 def _status(rows: Sequence[Row], letter: str, code: str) -> str:
-    """A table cell: the value, or "not loaded yet" with the source on hover."""
+    """A table cell: the value, "no findings (0 of 0)" or "not loaded yet", with the source on hover."""
     for r in rows:
         if r.contract == letter and r.kpi == code:
             if r.value is not None:
                 return f"<td title='{escape(r.source, quote=True)}'>{_fmt(r.value)}</td>"
-            return f"<td class='na' title='{escape(r.source, quote=True)}'>not loaded yet</td>"
+            text = NO_FINDINGS[1] if _no_findings(r) else "not loaded yet"
+            return f"<td class='na' title='{escape(r.source, quote=True)}'>{text}</td>"
     return "<td></td>"
 
 
@@ -112,7 +119,8 @@ td.na {{ color: var(--ink-2); }}
 <p>Seven wastewater treatment plants stand in for contracts A to G. The four KPIs keep the
 codes of the original eleven-KPI file; the other seven are internal records that no plant
 publishes. Discharge permit (K08): NACWA Peak Performance Awards 2020, which cover 2019.
-Findings closure (K09): OSHA inspections of the same establishment. Safety (K10, K11): OSHA
+Findings closure (K09): OSHA inspections of the same establishment, 2015 to 2019; a plant
+with no finding to close shows "no findings (0 of 0)" and is not rated. Safety (K10, K11): OSHA
 Injury Tracking Application, Form 300A, calendar year 2019. Hover a cell for its source. The
 portfolio adds numerators and denominators; it does not average the rates.</p>
 <div class="charts">{charts}</div>
@@ -169,6 +177,7 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
 
     letters = sorted({r.contract for r in rows})
     value = {(r.contract, r.kpi): r.value for r in rows}
+    empty = {(r.contract, r.kpi) for r in rows if _no_findings(r)}
     total = {r.kpi: r.value for r in totals if r.value is not None}
     by_code = {k.code: k for k in KPIS}
 
@@ -185,7 +194,7 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
         return f"{round(100 * states.count('good') / rated)} %" if rated else NO_FIGURE
 
     def count(*contracts: str) -> int:
-        return sum(value[(x, k.code)] is not None for x in contracts for k in KPIS)
+        return sum(value[(x, k.code)] is not None or (x, k.code) in empty for x in contracts for k in KPIS)
 
     fill = {"good": GOOD["bg_color"], "bad": BAD["bg_color"]}
     ink = {"good": GOOD["font_color"], "bad": BAD["font_color"]}
@@ -197,6 +206,8 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
 
     def f(letter: str, code: str) -> str:
         v = value[(letter, code)]
+        if (letter, code) in empty:
+            return NO_FINDINGS[0]
         return NO_FIGURE if v is None else _fmt_es(v)
 
     head = ["Contrato"] + letters + ["Cartera"]
@@ -244,8 +255,9 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
         t2[len(letters) + 2, j].get_text().set_fontweight("bold")
     t2[len(letters) + 2, 0].set_facecolor("white")
     t2[len(letters) + 2, 0].get_text().set_color(INK)
-    fig.text(0.02, 0.035, "Verde: cumple la meta. Rojo: no la cumple. Los códigos son los del archivo "
-             "original de 11 KPIs.", fontsize=8, color=INK_2)
+    fig.text(0.02, 0.035, f"Verde: cumple la meta. Rojo: no la cumple. {NO_FINDINGS[0]}: OSHA no dejó "
+             "nada que cerrar, así que no se evalúa. Los códigos son los del archivo original de 11 KPIs.",
+             fontsize=8, color=INK_2)
     fig.text(0.02, 0.012, "Permiso: premios NACWA 2020 (año 2019). Hallazgos: inspecciones OSHA. "
              "Seguridad: OSHA Form 300A 2019, con la meta del sector.", fontsize=8, color=INK_2)
     fig.savefig(path)
