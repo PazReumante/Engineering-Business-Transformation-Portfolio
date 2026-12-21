@@ -223,6 +223,7 @@ th{font-size:12.5px;letter-spacing:.02em}td.t{font-family:var(--sans)}td.t small
   <section class="panel sec" aria-labelledby="tCal">
    <h2 id="tCal">Calidad del dato por variable</h2>
    <p class="small">Una ventana con pocas lecturas, un sensor sin variación o valores fuera de rango pueden mover un indicador sin que la membrana cambie. Esta tabla muestra esos casos por variable, para revisarlos antes de interpretar un indicador.</p>
+   <p id="calFrase" class="lead" style="color:var(--ink)"></p>
    <div class="scroll"><table class="stack" id="tCalidad"></table></div>
   </section>
 
@@ -711,7 +712,9 @@ function franja() {
 
 function calidad() {
   if (!S.res) return;
-  const r = S.res, V = r.ventanas;
+  const r = S.res, V = r.ventanas, cov = config().coberturaMin;
+  const pc = (x, tot) => `${ni(x)} <small>(${nf(x / Math.max(1, tot) * 100, 2)} %)</small>`;
+  const revisar = []; let algo = 0;
   const filas = r.vars.map(k => {
     const tot = V.reduce((s, o) => s + o.var[k].n + o.var[k].nan, 0);
     const nan = V.reduce((s, o) => s + o.var[k].nan, 0);
@@ -720,10 +723,22 @@ function calidad() {
     const mn = Math.min(...V.map(o => o.var[k].mn)), mx = Math.max(...V.map(o => o.var[k].mx));
     const col = S.datos.cabeceras[S.datos.roles[k]] || '';
     const mal = nan / Math.max(1, tot) > 0.01 || fu / Math.max(1, tot) > 0.01 || pl >= 2;
-    return `<tr><td class="t">${NOMBRES[k]}<br><small>${esc(col)}</small></td><td>${nf(nan / Math.max(1, tot) * 100)} %</td><td>${nf(fu / Math.max(1, tot) * 100)} %</td><td>${ni(pl)}</td><td>${nf(mn, Math.abs(mx) >= 100 ? 0 : 2)} a ${nf(mx, Math.abs(mx) >= 100 ? 0 : 2)}</td><td class="${mal ? 'al est' : 'okc est'}">${mal ? '▲ Revisar' : '● Bien'}</td></tr>`;
+    if (mal) revisar.push(NOMBRES[k].toLowerCase());
+    algo += nan + fu + pl;
+    return `<tr><td class="t">${NOMBRES[k]}<br><small>${esc(col)}</small></td><td>${ni(tot)}</td><td>${pc(nan, tot)}</td><td>${pc(fu, tot)}</td><td>${ni(pl)}</td><td>${nf(mn, Math.abs(mx) >= 100 ? 0 : 2)} a ${nf(mx, Math.abs(mx) >= 100 ? 0 : 2)}</td><td class="${mal ? 'al est' : 'okc est'}">${mal ? '▲ Revisar' : '● Sin problemas'}</td></tr>`;
   });
-  const sinCob = V.filter(o => o.cobertura < config().coberturaMin).length;
-  $('tCalidad').innerHTML = `<thead><tr><th>Variable</th><th>Faltantes</th><th>Fuera de rango</th><th>Ventanas sin variación</th><th>Rango (unidades convertidas)</th><th>Estado</th></tr></thead><tbody>${filas.join('')}<tr><td class="t">Cobertura de las ventanas<br><small>lecturas recibidas vs esperadas</small></td><td colspan="4" style="text-align:left">${ni(sinCob)} de ${ni(V.length)} ventanas bajo ${config().coberturaMin} %; ${S.res.fechasMalas ? ni(S.res.fechasMalas) + ' filas sin fecha válida' : 'todas las filas con fecha válida'}</td><td class="${sinCob ? 'al' : ''}">${sinCob ? 'Revisar' : 'Bien'}</td></tr></tbody>`;
+  const sinCob = V.filter(o => o.cobertura < cov).length;
+  const n = r.vars.length;
+  const f1 = revisar.length
+    ? `${revisar.length} de ${n} variables necesitan revisión (${revisar.join(', ')}): tienen más de 1 % de lecturas faltantes o fuera de rango, o un sensor sin variación en dos ventanas o más.`
+    : algo === 0
+      ? `Las ${n} variables vienen completas: ninguna lectura falta, ninguna está fuera del rango físico y ningún sensor queda plano. Por eso esas columnas marcan 0.`
+      : `Ninguna de las ${n} variables necesita revisión: las lecturas faltantes o fuera de rango no superan el 1 % y ningún sensor queda plano en dos ventanas o más.`;
+  const f2 = sinCob
+    ? ` Donde sí hay algo que revisar es en la cobertura: ${ni(sinCob)} de ${ni(V.length)} ventanas reciben menos del ${cov} % de las lecturas esperadas y quedan fuera de los indicadores.${S.ejemplo && cov === 80 && config().minutos === 10 ? ' En este ejemplo todas caen donde un ensayo de NREL empieza, termina o se detiene: el registro reúne 30 ensayos, varios de pocos minutos.' : ''}`
+    : ` Todas las ventanas reciben al menos el ${cov} % de las lecturas esperadas.`;
+  $('calFrase').textContent = f1 + f2;
+  $('tCalidad').innerHTML = `<thead><tr><th>Variable</th><th>Lecturas</th><th>Faltantes</th><th>Fuera de rango</th><th>Ventanas sin variación</th><th>Rango (unidades convertidas)</th><th>Estado</th></tr></thead><tbody>${filas.join('')}<tr><td class="t">Cobertura de las ventanas<br><small>lecturas recibidas vs esperadas</small></td><td colspan="5" style="text-align:left">${ni(sinCob)} de ${ni(V.length)} ventanas bajo ${cov} %; ${S.res.fechasMalas ? ni(S.res.fechasMalas) + ' filas sin fecha válida' : 'todas las filas con fecha válida'}</td><td class="${sinCob ? 'al est' : 'okc est'}">${sinCob ? '▲ Revisar' : '● Sin problemas'}</td></tr></tbody>`;
 }
 
 const POR_PAG = 25;
@@ -972,12 +987,17 @@ function tablaExport() {
   const cab = ['Inicio', 'Etiqueta', 'Lecturas', 'Cobertura (%)', 'Calidad'];
   r.vars.forEach(k => cab.push(NOMBRES[k] + ' media', NOMBRES[k] + ' mín', NOMBRES[k] + ' máx'));
   cab.push('Lectura puntual caudal permeado (2018)', 'TCF', 'NDP (bar)', 'Caudal permeado normalizado', 'Cambio caudal vs base (%)', 'Paso de sales (%)', 'Paso de sales normalizado (%)', 'Cambio paso de sales vs base (%)', 'DP (bar)', 'DP normalizada (bar)', 'Cambio DP vs base (%)', 'Variabilidad presión alimentación (%)', 'Línea base', 'Alerta');
-  const rd = (x, d = 4) => Number.isFinite(x) ? +x.toFixed(d) : null;
+  // ninguna celda queda vacía: donde no hay cifra, la celda dice por qué
+  const rd = (x, d = 4, sin = 'sin lecturas en la ventana') => Number.isFinite(x) ? +x.toFixed(d) : sin;
   const filas = I.map((o, i) => {
     const v = V[i];
-    const f = [o.ini / 86400000 + 25569, v.etiqueta, v.lecturas, rd(v.cobertura, 1), o.calidad];
+    const exc = 'no aplica: ventana ' + o.calidad;
+    const dpNo = !r.tienePr ? 'sin presión de rechazo en el archivo' : 'no calculable: rechazo sobre alimentación';
+    const sv = (x, d) => o.ok ? rd(x, d) : exc;
+    const sdp = (x, d) => !o.dpOk ? dpNo : sv(x, d);
+    const f = [o.ini / 86400000 + 25569, v.etiqueta || 'sin etiqueta', v.lecturas, rd(v.cobertura, 1), o.calidad];
     r.vars.forEach(k => f.push(rd(v.m[k]), rd(v.var[k].mn === Infinity ? NaN : v.var[k].mn), rd(v.var[k].mx === -Infinity ? NaN : v.var[k].mx)));
-    f.push(rd(v.marca ?? NaN), rd(o.TCF), rd(o.NDP), o.ok ? rd(o.Qn) : null, o.ok ? rd(o.dQ, 2) : null, rd(o.SP), o.ok ? rd(o.SPn) : null, o.ok ? rd(o.dSP, 2) : null, o.dpOk ? rd(o.DP) : null, o.ok ? rd(o.DPn) : null, o.ok ? rd(o.dDP, 2) : null, rd(v.cvPf, 2), o.base ? 'sí' : '', o.alertas.map(a => ALERTA[a]).join(', '));
+    f.push(rd(v.marca ?? NaN, 4, 'sin lectura justo en la marca'), rd(o.TCF), rd(o.NDP), sv(o.Qn), sv(o.dQ, 2), rd(o.SP), sv(o.SPn), sv(o.dSP, 2), o.dpOk ? rd(o.DP) : dpNo, sdp(o.DPn), sdp(o.dDP, 2), rd(v.cvPf, 2), o.base ? 'sí' : 'no', o.alertas.length ? o.alertas.map(a => ALERTA[a]).join(', ') : 'sin alerta');
     return f;
   });
   return [cab, ...filas];
@@ -1025,7 +1045,7 @@ async function exportar() {
     const F = fuenteRegla();
     if (F) {
       const B = F.barrido || [];
-      const ws2 = X.utils.aoa_to_sheet([['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : null, b.anticipadas, b.conDatos]), [], [F.nota]]);
+      const ws2 = X.utils.aoa_to_sheet([['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : 'sin avisos', b.anticipadas, b.conDatos]), [], [F.nota]]);
       X.utils.book_append_sheet(wb, ws2, 'Regla de limpieza');
       if (F.spc) {
         const R = F.spc, cab = ['Método', 'Ajuste', 'Tramo', 'Días con aviso (%)', 'Precisión (%)', 'Precisión al azar (%)', 'Sensibilidad (%)', 'Falsas alarmas (%)', 'Limpiezas', 'Con aviso 7 días antes', 'Anticipación mediana (días)'];

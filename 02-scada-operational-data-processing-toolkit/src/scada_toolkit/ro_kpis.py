@@ -155,6 +155,8 @@ def write_workbook(path, v: pd.DataFrame, ind: pd.DataFrame, minutes: int, repor
     for r in rows:
         ws.append(list(r))
     ws.column_dimensions["A"].width = 40
+    ind = ind.assign(alert=ind["alert"].replace("", "none"),
+                     dp_note=ind["dp_note"].replace("", "DP computable"))
     for name, d in (("Windows", v), ("Indicators", ind)):
         w = wb.create_sheet(name)
         d = d.reset_index()
