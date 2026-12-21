@@ -42,13 +42,20 @@ class ForbiddenTests(unittest.TestCase):
 SCADA_XLSM = "02-scada-operational-data-processing-toolkit/version-2018-excel-filter/scada-reconstructed-workbook.xlsm"
 SCADA_OUTPUTS = {"02-scada-operational-data-processing-toolkit/version-2018-excel-filter/output-2018-exact-marks.xlsx",
                  "02-scada-operational-data-processing-toolkit/version-today-analyzer/output-today-ro-indicators.xlsx"}
-CONTROL_OUTPUTS = {"03-real-estate-operations-optimisation/version-2026-excel-control/operational-control-2026.xlsx",
-                   "03-real-estate-operations-optimisation/version-2026-excel-control/financial-control-2026.xlsx"}
+CONTROL_DIR = "03-real-estate-operations-optimisation/version-2026-excel-control/"
+CONTROL_OUTPUTS = {CONTROL_DIR + p for p in (
+    "Control_Operativo_Tasaciones_2026.xlsx",
+    "Control_Facturacion_Tasaciones_2026.xlsx",
+    "presentations/Control_Operativo_Tasaciones_2026.pptx",
+    "presentations/Control_Facturacion_Tasaciones_2026.pptx",
+    "manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf",
+    "report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx",
+)}
 ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
 
 
 class ExceptionTests(unittest.TestCase):
-    def test_exceptions_are_five_exact_paths(self):
+    def test_exceptions_are_nine_exact_paths(self):
         self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS, *CONTROL_OUTPUTS}))
 
     def test_control_workbooks_pass(self):
@@ -56,9 +63,11 @@ class ExceptionTests(unittest.TestCase):
         self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED), [])
 
     def test_other_workbook_in_control_folder_fails(self):
-        for other in ("03-real-estate-operations-optimisation/version-2026-excel-control/other.xlsx",
-                      "03-real-estate-operations-optimisation/operational-control-2026.xlsx",
-                      "03-real-estate-operations-optimisation/version-2026-excel-control/operational-control-2026.xlsm"):
+        for other in (CONTROL_DIR + "other.xlsx",
+                      CONTROL_DIR + "presentations/other.pptx",
+                      "03-real-estate-operations-optimisation/Control_Operativo_Tasaciones_2026.xlsx",
+                      CONTROL_DIR + "Control_Operativo_Tasaciones_2026.xlsm",
+                      CONTROL_DIR + "manual/Control_Operativo_Tasaciones_2026.docx"):
             d = make_repo({other: "x"})
             self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
 

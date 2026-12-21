@@ -1,74 +1,67 @@
-# 2026 version: operational control and financial control in Excel
+# 2026 version: my operational and financial control files
 
-The method as I designed it in 2026, rebuilt on the public fine-management log. Two workbooks, one purpose each, joined by a bridge key. Spanish version: [README.es.md](README.es.md).
+The six files I made in 2026, kept as I built them: same sheets, formulas, tables, validation lists, pivot tables, slicers, timelines and charts. Only three things changed for this portfolio: company, client, provider and person names are gone, the case data is replaced with real listings from a public dataset, and the colours follow my palette, without images. Spanish version: [README.es.md](README.es.md).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| [`operational-control-2026.xlsx`](operational-control-2026.xlsx) | Operational control: one row per case, state from a list, days, alert, suggested action, priority and bridge key; panel with filters. |
-| [`financial-control-2026.xlsx`](financial-control-2026.xlsx) | Financial control: one row per obligation, base amount, expenses, total, paid, balance and financial status; consolidation by month and category. |
-| [`views/`](views/) | PNG views of each sheet, because GitHub does not preview Excel files. |
-| [`BUILD.md`](BUILD.md) | How the two workbooks are generated and recalculated. |
+| [`Control_Operativo_Tasaciones_2026.xlsx`](Control_Operativo_Tasaciones_2026.xlsx) | Operational control: one row per case, from the first request to closure, with a dashboard. |
+| [`Control_Facturacion_Tasaciones_2026.xlsx`](Control_Facturacion_Tasaciones_2026.xlsx) | Financial control: provider invoices, own invoices, rebate and consolidations. |
+| [`presentations/Control_Operativo_Tasaciones_2026.pptx`](presentations/Control_Operativo_Tasaciones_2026.pptx) | The operational control explained in 12 slides: purpose, flow, states, rules and daily use. |
+| [`presentations/Control_Facturacion_Tasaciones_2026.pptx`](presentations/Control_Facturacion_Tasaciones_2026.pptx) | The financial control in 12 slides: provider invoice, approval, rebate, reconciliation and close. |
+| [`manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf`](manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf) | The model and usage procedure, two pages: what each control does, what it stops and how it fits the company systems. |
+| [`report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx`](report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx) | My diagnosis of the shared sheet the team used before. |
+
+GitHub previews the PDF; the other files open after download in Excel, PowerPoint or Word. The presentations have empty spaces where the original images were.
 
 ## Operational control
 
-![Operational control](views/operational-control.png)
+| Sheet | What it does |
+|---|---|
+| Control Operativo Tasaciones | 56 cases. Counters at the top (total, urgent, blocked, follow-up) and the daily rule: urgent and blocked first, then follow-up by age. |
+| ARRAS VENTA 01-07 | Cases with a signed sale deposit, days on the balance since signing, and duplicate entries marked. |
+| Hoja2 | The lists behind the drop-downs: states, providers and deposit status. |
+| Dashboard | Filters by month, provider and state, with two charts. |
 
-Parameters at the top replace `TODAY()`, so the file gives the same answer whenever it is opened: cut date, notification target (90 days from creation), payment deadline (60 days from notification, as the log shows) and warning margin (10 days). The state is chosen from a list, as the team did in 2026; here it is derived from the log at the cut date.
+The columns that carry the method:
 
 | Column | Rule |
 |---|---|
-| Days since creation / since notification | Cut date minus the date; blank while the step has not happened. |
-| Alert | **Blocked** if the case is in appeal or in collection; **OK** if it is paid or dismissed; **Urgent** if the days left to the step's deadline are at most the warning margin; otherwise **Follow-up**. |
-| Suggested action | Urgent: contact and prioritise. Blocked: review the issue and escalate. Follow-up: follow up. OK: close or file. |
+| Days since request / since order | `TODAY()` minus the date; blank while the step has not happened. |
+| Alert | **Blocked** if the state is an issue or works in progress; **OK** if the report is received or the case is complete; **Urgent** at 10 days or more since the request; otherwise **Follow-up**. |
+| Suggested action | Urgent: contact the provider and prioritise. Blocked: review the issue and escalate. Follow-up: follow up. OK: close or file. |
 | Priority | 1 for urgent or blocked, 2 for follow-up, 4 for OK. |
-| Bridge key | Case code and category, the same in both workbooks. |
-
-Quality rules from 2026 stay as conditional formatting: a repeated code turns red and a blank critical field turns amber.
-
-![Operational panel](views/operational-panel.png)
-
-The panel counts cases by alert and by state against alert, filtered by month of creation, category and state, with `COUNTIFS` over the control sheet.
 
 ## Financial control
 
-![Financial register](views/financial-register.png)
-
-| Column | Rule |
+| Sheet | What it does |
 |---|---|
-| Total | Base amount + expenses. In 2026 it was net amount + VAT. |
-| Paid to date | Sum of payments up to the cut date. |
-| Balance | Total minus paid. |
-| Financial status | Pending if nothing is paid; Partial if a balance remains; Paid at zero; Overpaid if the balance is negative. |
-| Operational state | The state in the operational control for the same key. |
+| TASACIONES_BUY | One row per provider invoice: net amount, VAT, total, business line, own invoice, status, rebate and its invoice, and whether the case is registered in the company systems. |
+| COD_SOCIEDAD | Case code against location, for lookups. |
+| CON_TAS | Pivot table of invoices by month and provider, with slicers and a timeline. |
+| PARTICULAR_SELL | Invoices to private clients, with collected, issued and pending totals. |
+| CON_RAPPEL | Pivot table of the rebate by month and provider, with slicers and a timeline. |
+| % RAPPEL TS | Manual calculator to work out or check a rebate from an invoice's net amount: cost, rebate and margin per provider. |
+| Lista validación datos | The lists behind the drop-downs: providers, invoice states and registration states. |
 
-![Financial consolidation](views/financial-consolidation.png)
-
-The consolidation adds obligations, total, paid and balance by month of issue and category, and by financial status. In 2026 it was a pivot table with slicers; here it uses `COUNTIFS` and `SUMIFS`, because the workbook is generated by code and pivot tables cannot be written that way.
-
-## Usage procedure (2026)
+## Usage procedure
 
 1. Update the operational control first: new cases, state changes, dates and issues of the day.
 2. Advance a case only when its critical data is complete.
-3. Work the panel from priority 1 down; every blocked case gets an owner and a next step.
+3. Work from priority 1 down; every blocked case gets an owner and a next step.
 4. Register every invoice received against its case: every case taken on must have one.
-5. Check amounts, tax, allocation and, where an agreement sets it, the provider's rebate.
+5. Check amounts, VAT, allocation and, where an agreement sets it, the provider's rebate.
 6. Pass data to the company systems only once it is verified, and close a case financially only when its invoice is approved.
+
+## Data in the files
+
+- Case codes, locations and reference prices come from real 2018 sale listings in Madrid, Barcelona and Valencia, from the idealista18 dataset (ODbL 1.0). Source and fields: [data/idealista18](../data/idealista18/README.md).
+- Fees, rebate brackets, costs and margins are my own figures from 2026, without the names of the companies they belong to.
+- Providers, group companies and private clients appear as TASADORA A to N, SOCIEDAD 1 and 2 and CLIENTE PARTICULAR 1 to 3. Identity numbers read "anonimizado" and invoice numbers are neutral sequences.
 
 ## Limits
 
-- Cohort: the 5,906 fines created between 1 July and 31 December 2011, at a cut date of 31 March 2012; 4,197 of them were mailed by then and appear in the financial register. The other 1,709 had not been mailed by that date (1,694 were already paid), so they have no financial row.
-- The 90-day notification target is a parameter chosen for this case, not a rule read from the log; the 60-day payment deadline is what the log shows between notification and penalty.
-- The rebate calculator of 2026 is not rebuilt, because its rates are confidential.
-
-## Results on public data
-
-| Alert | Cases | Share |
-|---|---|---|
-| Urgent | 3,624 | 61.4 % |
-| OK | 1,804 | 30.5 % |
-| Follow-up | 289 | 4.9 % |
-| Blocked | 189 | 3.2 % |
-
-2,523 of the urgent cases already carry the penalty: the deadline had passed. A per-row alert puts them next to cases that still have days left, and that is one of the reasons for [today's version](../version-today-control-checks/README.md).
+- The day counts use `TODAY()`, so they grow every time the workbook is opened; the alerts change with them.
+- Blank cells in the registers are left as they were in my working file; most are rebate fields of invoices that carry no rebate, or steps that had not happened yet.
+- Alert colours (red, amber, green and colour scales) are kept as I set them, because they carry meaning.

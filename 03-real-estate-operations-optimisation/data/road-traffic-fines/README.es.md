@@ -1,6 +1,6 @@
 # Datos: Road Traffic Fine Management Process
 
-Las dos versiones del caso usan un único registro de eventos público: el registro real de un sistema de información que gestionaba multas de tráfico. Nada viene de una fuente privada, y ningún valor se inventó, filtró ni suavizó.
+La versión de hoy del caso, y la regla de alerta de 2026 adaptada en código, usan un único registro de eventos público: el registro real de un sistema de información que gestionaba multas de tráfico. Nada viene de una fuente privada, y ningún valor se inventó, filtró ni suavizó.
 
 | Archivo | Qué es |
 |---|---|

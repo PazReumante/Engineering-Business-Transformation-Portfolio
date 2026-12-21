@@ -1,74 +1,67 @@
-# Versión 2026: control operativo y control financiero en Excel
+# Versión 2026: mis archivos de control operativo y financiero
 
-El método tal como lo diseñé en 2026, reconstruido sobre el registro público de gestión de multas. Dos libros, un propósito cada uno, unidos por una clave puente. Versión en inglés: [README.md](README.md).
+Los seis archivos que hice en 2026, tal como los construí: mismas hojas, fórmulas, tablas, listas de validación, tablas dinámicas, segmentaciones, escalas de tiempo y gráficos. Para este portafolio solo cambiaron tres cosas: no aparece ningún nombre de empresa, cliente, proveedor ni persona; los datos de los casos se reemplazaron por anuncios reales de un dataset público, y los colores siguen mi paleta, sin imágenes. Versión en inglés: [README.md](README.md).
 
 ## Archivos
 
 | Archivo | Qué es |
 |---|---|
-| [`operational-control-2026.xlsx`](operational-control-2026.xlsx) | Control operativo: una fila por caso, estado desde una lista, días, alerta, acción sugerida, prioridad y clave puente; panel con filtros. |
-| [`financial-control-2026.xlsx`](financial-control-2026.xlsx) | Control financiero: una fila por obligación, importe base, gastos, total, pagado, saldo y estado financiero; consolidado por mes y categoría. |
-| [`views/`](views/) | Vistas PNG de cada hoja, porque GitHub no muestra archivos Excel. |
-| [`BUILD.md`](BUILD.md) | Cómo se generan y recalculan los dos libros. |
+| [`Control_Operativo_Tasaciones_2026.xlsx`](Control_Operativo_Tasaciones_2026.xlsx) | Control operativo: una fila por caso, desde la primera consulta hasta el cierre, con un panel. |
+| [`Control_Facturacion_Tasaciones_2026.xlsx`](Control_Facturacion_Tasaciones_2026.xlsx) | Control financiero: facturas de proveedores, facturas propias, rappel y consolidados. |
+| [`presentations/Control_Operativo_Tasaciones_2026.pptx`](presentations/Control_Operativo_Tasaciones_2026.pptx) | El control operativo explicado en 12 diapositivas: propósito, flujo, estados, reglas y uso diario. |
+| [`presentations/Control_Facturacion_Tasaciones_2026.pptx`](presentations/Control_Facturacion_Tasaciones_2026.pptx) | El control financiero en 12 diapositivas: factura del proveedor, aprobación, rappel, conciliación y cierre. |
+| [`manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf`](manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf) | El modelo y procedimiento de uso, dos páginas: qué hace cada control, qué detiene y cómo encaja con los sistemas de la empresa. |
+| [`report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx`](report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx) | Mi diagnóstico de la hoja compartida que usaba el equipo antes. |
+
+GitHub muestra el PDF; los demás archivos se abren tras descargarlos en Excel, PowerPoint o Word. Las presentaciones tienen espacios vacíos donde estaban las imágenes originales.
 
 ## Control operativo
 
-![Control operativo](views/operational-control.png)
+| Hoja | Qué hace |
+|---|---|
+| Control Operativo Tasaciones | 56 casos. Contadores en la cabecera (total, urgentes, bloqueados, seguimiento) y la regla diaria: primero urgentes y bloqueados, luego seguimiento por antigüedad. |
+| ARRAS VENTA 01-07 | Casos con arras de venta firmadas, días en balance desde la firma y entradas duplicadas marcadas. |
+| Hoja2 | Las listas de los desplegables: estados, proveedores y estado de las arras. |
+| Dashboard | Filtros por mes, proveedor y estado, con dos gráficos. |
 
-Los parámetros de la cabecera sustituyen a `HOY()`, de modo que el archivo da la misma respuesta cada vez que se abre: fecha de corte, plazo de notificación (90 días desde la creación), plazo de pago (60 días desde la notificación, como muestra el registro) y margen de aviso (10 días). El estado se elige de una lista, como hacía el equipo en 2026; aquí se obtiene del registro a la fecha de corte.
+Las columnas que llevan el método:
 
 | Columna | Regla |
 |---|---|
-| Días desde alta / desde notificación | Fecha de corte menos la fecha; en blanco mientras el paso no ha ocurrido. |
-| Alerta | **Bloqueado** si el caso está en recurso o en cobranza; **OK** si está pagado o anulado; **Urgente** si los días que faltan para el plazo del paso son iguales o menores que el margen de aviso; en otro caso, **Seguimiento**. |
-| Acción sugerida | Urgente: contactar y priorizar la gestión. Bloqueado: revisar la incidencia y escalar. Seguimiento: hacer seguimiento. OK: cerrar o archivar. |
+| Días desde consulta / desde alta | `HOY()` menos la fecha; en blanco mientras el paso no ha ocurrido. |
+| Alerta | **Bloqueado** si el estado es una incidencia u obra en curso; **OK** si el informe está recibido o el caso completado; **Urgente** a partir de 10 días desde la consulta; en otro caso, **Seguimiento**. |
+| Acción sugerida | Urgente: contactar al proveedor y priorizar la gestión. Bloqueado: revisar la incidencia y escalar. Seguimiento: hacer seguimiento. OK: cerrar o archivar. |
 | Prioridad | 1 para urgente o bloqueado, 2 para seguimiento, 4 para OK. |
-| Clave puente | Código del caso y categoría, igual en ambos libros. |
-
-Las reglas de calidad de 2026 se mantienen como formato condicional: un código repetido se marca en rojo y un campo crítico vacío, en ámbar.
-
-![Panel operativo](views/operational-panel.png)
-
-El panel cuenta los casos por alerta y por estado frente a alerta, filtrados por mes de alta, categoría y estado, con `CONTAR.SI.CONJUNTO` sobre la hoja de control.
 
 ## Control financiero
 
-![Registro financiero](views/financial-register.png)
-
-| Columna | Regla |
+| Hoja | Qué hace |
 |---|---|
-| Total | Importe base + gastos. En 2026 era importe neto + IVA. |
-| Pagado a la fecha | Suma de los pagos hasta la fecha de corte. |
-| Saldo | Total menos pagado. |
-| Estado financiero | Pendiente si no hay pagos; Parcial si queda saldo; Pagada con saldo cero; Sobrepago si el saldo es negativo. |
-| Estado operativo | El estado del control operativo para la misma clave. |
+| TASACIONES_BUY | Una fila por factura de proveedor: valor neto, IVA, total, línea de negocio, factura propia, estado, rappel y su factura, y si el caso está registrado en los sistemas de la empresa. |
+| COD_SOCIEDAD | Código del caso frente a su ubicación, para las búsquedas. |
+| CON_TAS | Tabla dinámica de facturas por mes y proveedor, con segmentaciones y escala de tiempo. |
+| PARTICULAR_SELL | Facturas a clientes particulares, con totales cobrado, emitido y pendiente. |
+| CON_RAPPEL | Tabla dinámica del rappel por mes y proveedor, con segmentaciones y escala de tiempo. |
+| % RAPPEL TS | Calculadora manual para calcular o verificar un rappel desde el valor neto de una factura: coste, rappel y margen por proveedor. |
+| Lista validación datos | Las listas de los desplegables: proveedores, estados de factura y estados de registro. |
 
-![Consolidado financiero](views/financial-consolidation.png)
-
-El consolidado suma obligaciones, total, pagado y saldo por mes de emisión y categoría, y por estado financiero. En 2026 era una tabla dinámica con segmentaciones; aquí usa `CONTAR.SI.CONJUNTO` y `SUMAR.SI.CONJUNTO`, porque el libro se genera con código y por esa vía no se pueden escribir tablas dinámicas.
-
-## Procedimiento de uso (2026)
+## Procedimiento de uso
 
 1. Actualizar primero el control operativo: casos nuevos, cambios de estado, fechas e incidencias del día.
 2. Avanzar un caso solo cuando su información crítica esté completa.
-3. Trabajar el panel desde la prioridad 1; cada caso bloqueado tiene responsable y siguiente paso.
+3. Trabajar desde la prioridad 1; cada caso bloqueado tiene responsable y siguiente paso.
 4. Registrar cada factura recibida contra su caso: todo caso dado de alta debe tener factura.
-5. Revisar importes, impuestos, imputación y, cuando un convenio lo fija, el rappel del proveedor.
+5. Revisar importes, IVA, imputación y, cuando un convenio lo fija, el rappel del proveedor.
 6. Pasar los datos a los sistemas de la empresa solo una vez verificados, y cerrar un caso en lo financiero solo cuando su factura esté aprobada.
+
+## Datos de los archivos
+
+- Los códigos de caso, las ubicaciones y los precios de referencia provienen de anuncios reales de venta de 2018 en Madrid, Barcelona y Valencia, del dataset idealista18 (ODbL 1.0). Fuente y campos: [data/idealista18](../data/idealista18/README.es.md).
+- Los honorarios, los tramos de rappel, los costes y los márgenes son mis propias cifras de 2026, sin los nombres de las empresas a las que corresponden.
+- Proveedores, sociedades del grupo y clientes particulares aparecen como TASADORA A a N, SOCIEDAD 1 y 2 y CLIENTE PARTICULAR 1 a 3. Los números de identidad dicen «anonimizado» y los números de factura son correlativos neutros.
 
 ## Límites
 
-- Cohorte: las 5.906 multas creadas entre el 1 de julio y el 31 de diciembre de 2011, con fecha de corte 31 de marzo de 2012; 4.197 de ellas ya se habían enviado y aparecen en el registro financiero. Las 1.709 restantes no se habían enviado a esa fecha (1.694 ya estaban pagadas) y por eso no tienen fila financiera.
-- El plazo de notificación de 90 días es un parámetro elegido para este caso, no una regla leída del registro; el plazo de pago de 60 días es el que muestra el registro entre notificación y recargo.
-- La calculadora de rappel de 2026 no se reconstruye, porque sus tarifas son confidenciales.
-
-## Resultados con datos públicos
-
-| Alerta | Casos | Proporción |
-|---|---|---|
-| Urgente | 3.624 | 61,4 % |
-| OK | 1.804 | 30,5 % |
-| Seguimiento | 289 | 4,9 % |
-| Bloqueado | 189 | 3,2 % |
-
-2.523 de los casos urgentes ya tienen el recargo: el plazo había vencido. Una alerta por fila los pone junto a casos a los que aún les quedan días, y esa es una de las razones de la [versión de hoy](../version-today-control-checks/README.es.md).
+- Los días se calculan con `HOY()`, así que crecen cada vez que se abre el libro y las alertas cambian con ellos.
+- Las celdas en blanco de los registros quedan como estaban en mi archivo de trabajo; la mayoría son campos de rappel de facturas que no llevan rappel, o pasos que aún no habían ocurrido.
+- Los colores de alerta (rojo, ámbar, verde y escalas de color) se mantienen como los definí, porque tienen significado.

@@ -1,6 +1,6 @@
 # Data: Road Traffic Fine Management Process
 
-Both versions of the case run on one public event log: the real record of an information system that managed road traffic fines. Nothing in it comes from a private source, and no value was invented, filtered or smoothed.
+Today's version of the case, and the 2026 alert rule adapted in code, run on one public event log: the real record of an information system that managed road traffic fines. Nothing in it comes from a private source, and no value was invented, filtered or smoothed.
 
 | File | What it is |
 |---|---|
