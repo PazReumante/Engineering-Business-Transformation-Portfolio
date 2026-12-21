@@ -42,12 +42,25 @@ class ForbiddenTests(unittest.TestCase):
 SCADA_XLSM = "02-scada-operational-data-processing-toolkit/version-2018-excel-filter/scada-reconstructed-workbook.xlsm"
 SCADA_OUTPUTS = {"02-scada-operational-data-processing-toolkit/version-2018-excel-filter/output-2018-exact-marks.xlsx",
                  "02-scada-operational-data-processing-toolkit/version-today-analyzer/output-today-ro-indicators.xlsx"}
+CONTROL_OUTPUTS = {"03-real-estate-operations-optimisation/version-2026-excel-control/operational-control-2026.xlsx",
+                   "03-real-estate-operations-optimisation/version-2026-excel-control/financial-control-2026.xlsx"}
 ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
 
 
 class ExceptionTests(unittest.TestCase):
-    def test_exceptions_are_three_exact_paths(self):
-        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS}))
+    def test_exceptions_are_five_exact_paths(self):
+        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS, *CONTROL_OUTPUTS}))
+
+    def test_control_workbooks_pass(self):
+        d = make_repo({path: "x" for path in CONTROL_OUTPUTS})
+        self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED), [])
+
+    def test_other_workbook_in_control_folder_fails(self):
+        for other in ("03-real-estate-operations-optimisation/version-2026-excel-control/other.xlsx",
+                      "03-real-estate-operations-optimisation/operational-control-2026.xlsx",
+                      "03-real-estate-operations-optimisation/version-2026-excel-control/operational-control-2026.xlsm"):
+            d = make_repo({other: "x"})
+            self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
 
     def test_output_workbooks_pass(self):
         d = make_repo({path: "x" for path in SCADA_OUTPUTS})

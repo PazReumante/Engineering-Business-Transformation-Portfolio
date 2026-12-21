@@ -6,3 +6,7 @@
 02-scada-operational-data-processing-toolkit/version-2018-excel-filter/scada-reconstructed-workbook.xlsm
 02-scada-operational-data-processing-toolkit/version-2018-excel-filter/output-2018-exact-marks.xlsx
 02-scada-operational-data-processing-toolkit/version-today-analyzer/output-today-ro-indicators.xlsx
+# 2026-12-21: the two control workbooks of project 03, generated from the public road
+# traffic fines log (ADR-004). Pending Paz's approval.
+03-real-estate-operations-optimisation/version-2026-excel-control/operational-control-2026.xlsx
+03-real-estate-operations-optimisation/version-2026-excel-control/financial-control-2026.xlsx

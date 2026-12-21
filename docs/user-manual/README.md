@@ -20,7 +20,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 
 - Each project folder has a `README.md` with its case summary and links to its documents.
 - Every claim is labelled as **historical (declared)**, **inspected artefact**, **reconstruction**, **simulation** or **prototype**. A simulation or prototype makes no claim about a real system.
-- All data in the repository is synthetic, generated from scratch, and labelled as such. Private originals are never published.
+- All data in the repository is either synthetic, generated from scratch, or public with its source cited, and is labelled as such. Private originals are never published.
 - A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a synthetic sample.
 
 ## DEG: Engineering Degree Project
@@ -40,7 +40,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## RE: Real Estate Operations Optimisation
 
 - **Status:** project in progress. Demo not started. Case not published.
-- **What exists today:** an AS-IS / TO-BE analysis of a simulated property-appraisal request process and an executable state machine with tests on synthetic fixtures. The AS-IS part is an anonymised summary of an inspected internal procedure; the TO-BE part and the code are a prototype. No results are claimed. See [the project README](../../03-real-estate-operations-optimisation/README.md).
+- **What exists today:** the 2026 operational and financial control workbooks, rebuilt with live formulas on a public event log of road traffic fines, and ten automatic checks that produce a findings file. The workbooks open in Excel or LibreOffice and have image views; the checks run from the command line. See [the project README](../../03-real-estate-operations-optimisation/README.md).
 - **What you will be able to do once the demo exists:** not yet defined. No demo is live.
 - **Usage instructions:** to be written when a demo exists.
 

@@ -20,7 +20,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 
 - Cada carpeta de proyecto tiene un `README.md` con el resumen del caso y enlaces a sus documentos.
 - Cada afirmación está etiquetada como **histórica (declarada)**, **artefacto inspeccionado**, **reconstrucción**, **simulación** o **prototipo**. Una simulación o un prototipo no afirma nada sobre un sistema real.
-- Todos los datos del repositorio son sintéticos, generados desde cero y etiquetados como tales. Los originales privados nunca se publican.
+- Todos los datos del repositorio son sintéticos, generados desde cero, o públicos con su fuente citada, y están etiquetados como tales. Los originales privados nunca se publican.
 - Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra sintética.
 
 ## DEG: Proyecto de Titulación de Ingeniería
@@ -40,7 +40,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## RE: Optimización de Operaciones Inmobiliarias
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un análisis AS-IS / TO-BE de un proceso simulado de solicitudes de tasación y una máquina de estados ejecutable con tests sobre datos sintéticos. La parte AS-IS es un resumen anonimizado de un procedimiento interno inspeccionado; la parte TO-BE y el código son un prototipo. No se afirma ningún resultado. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
+- **Qué existe hoy:** los libros de control operativo y financiero de 2026, reconstruidos con fórmulas vivas sobre un registro público de multas de tráfico, y diez controles automáticos que generan un archivo de hallazgos. Los libros se abren en Excel o LibreOffice y tienen vistas en imagen; los controles se ejecutan desde la línea de comandos. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. No hay ninguna demo activa.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 

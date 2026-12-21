@@ -1,0 +1,11 @@
+check_id,check,question,owner,findings,on_cases_marked_ok_in_2026
+C01,Importe base ausente o cero,¿Falta registrar el importe de la obligación?,operaciones,36,14
+C02,Evento repetido,¿Se registró dos veces el mismo paso con la misma fecha e importes?,operaciones,0,0
+C03,Recargo fuera de plazo,¿El recargo se aplicó sin notificación o fuera del plazo de pago?,operaciones,0,0
+C04,Cobro con deuda saldada,¿Se envió a cobro una obligación ya pagada?,finanzas,3,0
+C05,Cobro tras pago parcial,¿El importe enviado a cobro descuenta lo ya pagado?,finanzas,2124,0
+C06,Sobrepago,¿Corresponde devolver o compensar lo pagado de más?,finanzas,1186,1152
+C07,Pago parcial sin cierre,¿Qué paso sigue para el saldo que quedó abierto?,finanzas,7300,0
+C08,Pagos distintos del total registrado,¿Cuál de los dos registros de pago es el correcto?,finanzas,50,18
+C09,Anulada con pago o cobro,¿Se devolvió el pago o se retiró el cobro de una obligación anulada?,finanzas,17,4
+C10,Cobro durante un recurso,¿Se envió a cobro antes de resolver el recurso?,operaciones,130,0
