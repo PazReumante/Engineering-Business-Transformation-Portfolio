@@ -40,7 +40,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## RE: Optimización de Operaciones Inmobiliarias
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** los libros de control operativo y financiero de 2026, reconstruidos con fórmulas vivas sobre un registro público de multas de tráfico, y diez controles automáticos que generan un archivo de hallazgos. Los libros se abren en Excel o LibreOffice y tienen vistas en imagen; los controles se ejecutan desde la línea de comandos. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
+- **Qué existe hoy:** mis archivos de control operativo y financiero de 2026 sin nombres de empresa (dos libros, dos presentaciones, el manual y un informe), y diez controles automáticos sobre un registro público de multas de tráfico que generan un archivo de hallazgos. Los archivos se abren en Excel, PowerPoint o Word, y GitHub muestra el manual; los controles se ejecutan desde la línea de comandos. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. No hay ninguna demo activa.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 
