@@ -972,12 +972,17 @@ function tablaExport() {
   const cab = ['Inicio', 'Etiqueta', 'Lecturas', 'Cobertura (%)', 'Calidad'];
   r.vars.forEach(k => cab.push(NOMBRES[k] + ' media', NOMBRES[k] + ' mín', NOMBRES[k] + ' máx'));
   cab.push('Lectura puntual caudal permeado (2018)', 'TCF', 'NDP (bar)', 'Caudal permeado normalizado', 'Cambio caudal vs base (%)', 'Paso de sales (%)', 'Paso de sales normalizado (%)', 'Cambio paso de sales vs base (%)', 'DP (bar)', 'DP normalizada (bar)', 'Cambio DP vs base (%)', 'Variabilidad presión alimentación (%)', 'Línea base', 'Alerta');
-  const rd = (x, d = 4) => Number.isFinite(x) ? +x.toFixed(d) : null;
+  // ninguna celda queda vacía: donde no hay cifra, la celda dice por qué
+  const rd = (x, d = 4, sin = 'sin lecturas en la ventana') => Number.isFinite(x) ? +x.toFixed(d) : sin;
   const filas = I.map((o, i) => {
     const v = V[i];
-    const f = [o.ini / 86400000 + 25569, v.etiqueta, v.lecturas, rd(v.cobertura, 1), o.calidad];
+    const exc = 'no aplica: ventana ' + o.calidad;
+    const dpNo = !r.tienePr ? 'sin presión de rechazo en el archivo' : 'no calculable: rechazo sobre alimentación';
+    const sv = (x, d) => o.ok ? rd(x, d) : exc;
+    const sdp = (x, d) => !o.dpOk ? dpNo : sv(x, d);
+    const f = [o.ini / 86400000 + 25569, v.etiqueta || 'sin etiqueta', v.lecturas, rd(v.cobertura, 1), o.calidad];
     r.vars.forEach(k => f.push(rd(v.m[k]), rd(v.var[k].mn === Infinity ? NaN : v.var[k].mn), rd(v.var[k].mx === -Infinity ? NaN : v.var[k].mx)));
-    f.push(rd(v.marca ?? NaN), rd(o.TCF), rd(o.NDP), o.ok ? rd(o.Qn) : null, o.ok ? rd(o.dQ, 2) : null, rd(o.SP), o.ok ? rd(o.SPn) : null, o.ok ? rd(o.dSP, 2) : null, o.dpOk ? rd(o.DP) : null, o.ok ? rd(o.DPn) : null, o.ok ? rd(o.dDP, 2) : null, rd(v.cvPf, 2), o.base ? 'sí' : '', o.alertas.map(a => ALERTA[a]).join(', '));
+    f.push(rd(v.marca ?? NaN, 4, 'sin lectura justo en la marca'), rd(o.TCF), rd(o.NDP), sv(o.Qn), sv(o.dQ, 2), rd(o.SP), sv(o.SPn), sv(o.dSP, 2), o.dpOk ? rd(o.DP) : dpNo, sdp(o.DPn), sdp(o.dDP, 2), rd(v.cvPf, 2), o.base ? 'sí' : 'no', o.alertas.length ? o.alertas.map(a => ALERTA[a]).join(', ') : 'sin alerta');
     return f;
   });
   return [cab, ...filas];
@@ -1025,7 +1030,7 @@ async function exportar() {
     const F = fuenteRegla();
     if (F) {
       const B = F.barrido || [];
-      const ws2 = X.utils.aoa_to_sheet([['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : null, b.anticipadas, b.conDatos]), [], [F.nota]]);
+      const ws2 = X.utils.aoa_to_sheet([['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : 'sin avisos', b.anticipadas, b.conDatos]), [], [F.nota]]);
       X.utils.book_append_sheet(wb, ws2, 'Regla de limpieza');
       if (F.spc) {
         const R = F.spc, cab = ['Método', 'Ajuste', 'Tramo', 'Días con aviso (%)', 'Precisión (%)', 'Precisión al azar (%)', 'Sensibilidad (%)', 'Falsas alarmas (%)', 'Limpiezas', 'Con aviso 7 días antes', 'Anticipación mediana (días)'];

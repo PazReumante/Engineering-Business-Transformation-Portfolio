@@ -9,7 +9,7 @@ En 2018 construí un filtro en Excel para los datos del SCADA de una planta de �
 | Archivo | Contenido |
 |---|---|
 | [`scada-reconstructed-workbook.xlsm`](scada-reconstructed-workbook.xlsm) | El cuadro de macro: **Load file**, listas de horas y minutos, una ventana de tiempo opcional y **Accept**. No contiene datos. |
-| [`output-2018-exact-marks.xlsx`](output-2018-exact-marks.xlsx) | La salida del filtro sobre el export público de NREL: una hoja por intervalo (10 minutos y 1 hora), una fila por marca, con su gráfico. |
+| [`output-2018-exact-marks.xlsx`](output-2018-exact-marks.xlsx) | La salida del filtro sobre el export público de NREL: una hoja por intervalo (10 minutos y 1 hora), una fila por marca, con su gráfico. Ninguna celda queda vacía: si una marca no tiene lectura válida, la celda dice por qué. |
 | `panel-2018-recreation.png` | Vista del cuadro de macro, dibujada a partir de las celdas del propio libro. |
 | `output-2018-exact-marks.png` | Vista de las primeras marcas de la hoja de 10 minutos y de su gráfico. |
 | [`vba/`](vba/) | Los siete módulos VBA con los que se construye el libro. |

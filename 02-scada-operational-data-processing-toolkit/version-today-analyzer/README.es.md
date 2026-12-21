@@ -32,7 +32,7 @@ Luego abre <http://localhost:8000/version-today-analyzer/>.
 
 1. La página carga como ejemplo el export público de NREL de [`../data/nrel_export.csv.gz`](../data/).
 2. Para analizar otra planta, carga su export en CSV o Excel. Si no reconoce el nombre de una columna, se asigna en **Columnas y unidades**; la asignación queda guardada en el navegador para el siguiente archivo con las mismas columnas.
-3. Mueve los umbrales para ver su efecto y usa **Exportar a Excel** para los resultados. Las tipografías y la librería de Excel se cargan desde internet.
+3. Mueve los umbrales para ver su efecto y usa **Exportar a Excel** para los resultados. En el Excel ninguna celda queda vacía: donde no hay cifra, la celda dice por qué, por ejemplo «no aplica: ventana cobertura baja». Las tipografías y la librería de Excel se cargan desde internet.
 
 ## Resultados con datos públicos
 

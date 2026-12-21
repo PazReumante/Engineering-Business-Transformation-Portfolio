@@ -42,3 +42,18 @@ def test_workbook_without_chart_columns(tmp_path):
 def test_main(tmp_path, capsys):
     assert X.main([str(SAMPLE), str(tmp_path / "o.xlsx"), "--minutes", "30"]) == 0
     assert "'marks': 4" in capsys.readouterr().out
+
+
+def test_no_empty_cells(tmp_path):
+    """Every cell holds a value; where a mark has no reading, the cell says so."""
+    src = tmp_path / "gap.csv"
+    src.write_text("timestamp,level,flow\n2026-01-01 00:00:00,1,\n2026-01-01 00:10:00,2,3\n")
+    sheets, info = X.filter_export(src, (10,))
+    X.write_workbook(tmp_path / "g.xlsx", sheets, info)
+    from openpyxl import load_workbook
+    wb = load_workbook(tmp_path / "g.xlsx")
+    for ws in wb:
+        assert all(c.value is not None for row in ws.iter_rows() for c in row), ws.title
+    rows = list(wb["Every 10 min"].iter_rows(values_only=True))
+    assert rows[1][2:] == ("flow", 1, "no value (invalid_value)")
+    assert rows[2][2] == "none"
