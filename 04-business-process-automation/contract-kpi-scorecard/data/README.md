@@ -1,0 +1,43 @@
+# Data: OSHA Form 300A, 2019
+
+`osha_300a_2019_selected.csv` holds seven rows, one per contract, taken unchanged from OSHA's public file of work injury and illness summaries for calendar year 2019.
+
+## Source and licence
+
+- Publisher: U.S. Department of Labor, Occupational Safety and Health Administration (OSHA).
+- Dataset: Injury Tracking Application (ITA), Form 300A summary data, calendar year 2019, file `ITA Data CY 2019.csv` (84,468,579 bytes, SHA-256 `2c6c51b520cdd40a2aa5b01381528b7baa5c8780f02c0ca1fd2dc37751f196ec`).
+- Licence: a work of the US federal government, with no US copyright (17 U.S.C. § 105).
+
+## Selection rule
+
+1. Keep the establishments with NAICS code 221320 (sewage treatment facilities): 366 in the file.
+2. Keep those with at least 100,000 hours worked in the year: 101.
+3. Choose seven by hand, one per contract: each record names one treatment plant run by a public agency, and has at least one case with days away from work.
+
+`PYTHONPATH=src python -m contract_kpis --select "ITA Data CY 2019.csv"` repeats the extraction. It fails if a chosen plant is missing or appears twice, or if a count is not a whole number.
+
+| Contract | OSHA establishment | Plant | State |
+|---|---|---|---|
+| A | 300468 | Stickney Water Reclamation Plant | IL |
+| B | 311380 | OCSD Plant 1 | CA |
+| C | 307628 | Joint Water Pollution Control Plant | CA |
+| D | 568070 | LASAN-Hyperion Water Reclamation Plant | CA |
+| E | 300454 | Calumet Water Reclamation Plant | IL |
+| F | 426573 | Metro Plant | MN |
+| G | 558567 | Upper Occoquan Service Authority | VA |
+
+## Columns
+
+The fifteen columns keep OSHA's names. Counts are written as whole numbers; OSHA writes them with two decimals.
+
+| Column | Meaning | Used for |
+|---|---|---|
+| `establishment_id` | OSHA's establishment identifier | Link to the contract |
+| `establishment_name`, `company_name`, `city`, `state`, `zip_code` | Who filed the record and where | Reference |
+| `naics_code`, `year_filing_for` | Industry code and year | Selection |
+| `annual_average_employees` | Average number of employees in the year | Reference |
+| `total_hours_worked` | Hours worked by all employees in the year | Denominator of K10 and K11 |
+| `total_deaths` | Deaths | Reference |
+| `total_dafw_cases` | Cases with days away from work | Numerator of K10 |
+| `total_djtr_cases`, `total_other_cases` | Cases with job transfer or restriction, and other recordable cases | Reference |
+| `total_dafw_days` | Days away from work, at most 180 per case | Numerator of K11 |

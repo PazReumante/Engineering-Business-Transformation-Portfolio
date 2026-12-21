@@ -1,0 +1,8 @@
+establishment_id,establishment_name,company_name,city,state,zip_code,naics_code,year_filing_for,annual_average_employees,total_hours_worked,total_deaths,total_dafw_cases,total_djtr_cases,total_other_cases,total_dafw_days
+300468,Stickney Water Reclamation Plant,Metropolitan Water Reclamation District of Greater Chicago,Cicero,IL,60804,221320,2019,663,1130150,0,17,11,10,587
+311380,OCSD Plant 1,Orange County Sanitation District,Fountain Valley,CA,92708,221320,2019,523,864454,0,2,2,8,211
+307628,Joint Water Pollution Control Plant,Sanitation Districts of Los Angeles County,Carson,CA,90745,221320,2019,326,582689,0,5,0,6,47
+568070,LASAN-Hyperion Water Reclamation Plant,City of Los Angeles,Playa Del Rey,CA,90293,221320,2019,545,495438,0,11,8,0,612
+300454,Calumet Water Reclamation Plant,Metropolitan Water Reclamation District of Greater Chicago,Chicago,IL,60628,221320,2019,267,443515,0,5,7,2,456
+426573,Metro Plant,Metropolitan Council,St. Paul,MN,55106,221320,2019,278,499509,0,4,1,4,188
+558567,Upper Occoquan Service Authority,Upper Occoquan Service Authority,Centreville,VA,20121,221320,2019,177,321027,0,1,1,0,24

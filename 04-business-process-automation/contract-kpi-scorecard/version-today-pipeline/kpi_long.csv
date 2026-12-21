@@ -1,0 +1,80 @@
+contract,kpi,period,period_type,numerator,denominator,value,unit,data_status,source
+A,K01,2019,monthly,,,,%,no_public_data,
+A,K02,2019,monthly,,,,%,no_public_data,
+A,K03,2019,monthly,,,,%,no_public_data,
+A,K04,2019,monthly,,,,%,no_public_data,
+A,K05,2019,monthly,,,,%,no_public_data,
+A,K06,2019,monthly,,,,%,no_public_data,
+A,K07,2019,monthly,,,,%,no_public_data,
+A,K08,2019,monthly,,,,%,public_source_pending,
+A,K09,2019,monthly,,,,%,no_public_data,
+A,K10,2019,annual,17,1130150,15.0,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 300468"
+A,K11,2019,annual,587,1130150,519.4,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 300468"
+B,K01,2019,monthly,,,,%,no_public_data,
+B,K02,2019,monthly,,,,%,no_public_data,
+B,K03,2019,monthly,,,,%,no_public_data,
+B,K04,2019,monthly,,,,%,no_public_data,
+B,K05,2019,monthly,,,,%,no_public_data,
+B,K06,2019,monthly,,,,%,no_public_data,
+B,K07,2019,monthly,,,,%,no_public_data,
+B,K08,2019,monthly,,,,%,public_source_pending,
+B,K09,2019,monthly,,,,%,no_public_data,
+B,K10,2019,annual,2,864454,2.3,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 311380"
+B,K11,2019,annual,211,864454,244.1,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 311380"
+C,K01,2019,monthly,,,,%,no_public_data,
+C,K02,2019,monthly,,,,%,no_public_data,
+C,K03,2019,monthly,,,,%,no_public_data,
+C,K04,2019,monthly,,,,%,no_public_data,
+C,K05,2019,monthly,,,,%,no_public_data,
+C,K06,2019,monthly,,,,%,no_public_data,
+C,K07,2019,monthly,,,,%,no_public_data,
+C,K08,2019,monthly,,,,%,public_source_pending,
+C,K09,2019,monthly,,,,%,no_public_data,
+C,K10,2019,annual,5,582689,8.6,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 307628"
+C,K11,2019,annual,47,582689,80.7,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 307628"
+D,K01,2019,monthly,,,,%,no_public_data,
+D,K02,2019,monthly,,,,%,no_public_data,
+D,K03,2019,monthly,,,,%,no_public_data,
+D,K04,2019,monthly,,,,%,no_public_data,
+D,K05,2019,monthly,,,,%,no_public_data,
+D,K06,2019,monthly,,,,%,no_public_data,
+D,K07,2019,monthly,,,,%,no_public_data,
+D,K08,2019,monthly,,,,%,public_source_pending,
+D,K09,2019,monthly,,,,%,no_public_data,
+D,K10,2019,annual,11,495438,22.2,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 568070"
+D,K11,2019,annual,612,495438,1235.3,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 568070"
+E,K01,2019,monthly,,,,%,no_public_data,
+E,K02,2019,monthly,,,,%,no_public_data,
+E,K03,2019,monthly,,,,%,no_public_data,
+E,K04,2019,monthly,,,,%,no_public_data,
+E,K05,2019,monthly,,,,%,no_public_data,
+E,K06,2019,monthly,,,,%,no_public_data,
+E,K07,2019,monthly,,,,%,no_public_data,
+E,K08,2019,monthly,,,,%,public_source_pending,
+E,K09,2019,monthly,,,,%,no_public_data,
+E,K10,2019,annual,5,443515,11.3,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 300454"
+E,K11,2019,annual,456,443515,1028.2,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 300454"
+F,K01,2019,monthly,,,,%,no_public_data,
+F,K02,2019,monthly,,,,%,no_public_data,
+F,K03,2019,monthly,,,,%,no_public_data,
+F,K04,2019,monthly,,,,%,no_public_data,
+F,K05,2019,monthly,,,,%,no_public_data,
+F,K06,2019,monthly,,,,%,no_public_data,
+F,K07,2019,monthly,,,,%,no_public_data,
+F,K08,2019,monthly,,,,%,public_source_pending,
+F,K09,2019,monthly,,,,%,no_public_data,
+F,K10,2019,annual,4,499509,8.0,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 426573"
+F,K11,2019,annual,188,499509,376.4,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 426573"
+G,K01,2019,monthly,,,,%,no_public_data,
+G,K02,2019,monthly,,,,%,no_public_data,
+G,K03,2019,monthly,,,,%,no_public_data,
+G,K04,2019,monthly,,,,%,no_public_data,
+G,K05,2019,monthly,,,,%,no_public_data,
+G,K06,2019,monthly,,,,%,no_public_data,
+G,K07,2019,monthly,,,,%,no_public_data,
+G,K08,2019,monthly,,,,%,public_source_pending,
+G,K09,2019,monthly,,,,%,no_public_data,
+G,K10,2019,annual,1,321027,3.1,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 558567"
+G,K11,2019,annual,24,321027,74.8,per million hours,public_data,"OSHA ITA Form 300A, CY2019, establishment 558567"
+Portfolio,K10,2019,annual,45,4336782,10.4,per million hours,public_data,"sum of contracts A, B, C, D, E, F, G"
+Portfolio,K11,2019,annual,2125,4336782,490.0,per million hours,public_data,"sum of contracts A, B, C, D, E, F, G"

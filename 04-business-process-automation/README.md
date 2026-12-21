@@ -7,7 +7,7 @@ Operational reporting and billing for service contracts often depend on files th
 **Nature of the work:** synthesis of professional experience, with design data. See [Evidence labels](#evidence-labels).  
 **Project status:** in progress  
 **Demo:** not started. No demo is live.  
-**Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md)  
+**Main evidence:** [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) · [ETL, migration and KPI code with tests](docs/etl-migration.md) · [Contract KPI scorecard on public OSHA data](contract-kpi-scorecard/README.md)  
 **Spanish version:** [README.es.md](README.es.md)
 
 ## Problem and constraints
@@ -45,6 +45,7 @@ The KPI dictionary and the BPA-02 code run on synthetic data. Its 21 automated t
 1. [KPI dictionary for 7 fictitious contracts](docs/kpi-dictionary.md) (BPA-01)
 2. [ETL, migration and KPI calculation](docs/etl-migration.md) (BPA-02, [ES](docs/etl-migracion.es.md))
 3. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Simulation; not a proven incident.
+4. [Contract KPI scorecard, 2019 version and today's version](contract-kpi-scorecard/README.md) (BPA-04, [ES](contract-kpi-scorecard/README.es.md)). Reconstruction of a lost file of mine, on public OSHA data.
 
 The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not written yet.
 
@@ -54,10 +55,10 @@ Every claim in this case belongs to one of these categories. Each document says 
 
 - **Historical (declared):** what happened, as stated by the author. No original artefact is published.
 - **Inspected artefact:** an original artefact was reviewed; only an anonymised summary is published.
-- **Reconstruction:** a new rebuild of a private or lost artefact, using synthetic data.
+- **Reconstruction:** a new rebuild of a private or lost artefact, using synthetic or public data.
 - **Simulation:** synthetic data and process that model the situation. No claim about the real system.
 - **Prototype:** a new proposal that has not been used in operation.
 
 ## Confidentiality
 
-This case brings together my professional experience in operational reporting and billing. To respect the confidentiality of employers and clients, no company name, original file, figure or personal data is published. The datasets are design data generated with a fixed seed and include the faults typical of a real operation (mixed layouts, malformed dates and numbers, duplicates), so every result can be recomputed. They contain no client records.
+This case brings together my professional experience in operational reporting and billing. To respect the confidentiality of employers and clients, no company name, original file, figure or personal data is published. The datasets are design data generated with a fixed seed and include the faults typical of a real operation (mixed layouts, malformed dates and numbers, duplicates), so every result can be recomputed. They contain no client records. The contract KPI scorecard (BPA-04) is the exception: it uses public OSHA records of seven US wastewater plants, cited with their source and licence, and no data from my employer.
