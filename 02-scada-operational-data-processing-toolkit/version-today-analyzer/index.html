@@ -223,6 +223,7 @@ th{font-size:12.5px;letter-spacing:.02em}td.t{font-family:var(--sans)}td.t small
   <section class="panel sec" aria-labelledby="tCal">
    <h2 id="tCal">Calidad del dato por variable</h2>
    <p class="small">Una ventana con pocas lecturas, un sensor sin variación o valores fuera de rango pueden mover un indicador sin que la membrana cambie. Esta tabla muestra esos casos por variable, para revisarlos antes de interpretar un indicador.</p>
+   <p id="calFrase" class="lead" style="color:var(--ink)"></p>
    <div class="scroll"><table class="stack" id="tCalidad"></table></div>
   </section>
 
@@ -711,7 +712,9 @@ function franja() {
 
 function calidad() {
   if (!S.res) return;
-  const r = S.res, V = r.ventanas;
+  const r = S.res, V = r.ventanas, cov = config().coberturaMin;
+  const pc = (x, tot) => `${ni(x)} <small>(${nf(x / Math.max(1, tot) * 100, 2)} %)</small>`;
+  const revisar = []; let algo = 0;
   const filas = r.vars.map(k => {
     const tot = V.reduce((s, o) => s + o.var[k].n + o.var[k].nan, 0);
     const nan = V.reduce((s, o) => s + o.var[k].nan, 0);
@@ -720,10 +723,22 @@ function calidad() {
     const mn = Math.min(...V.map(o => o.var[k].mn)), mx = Math.max(...V.map(o => o.var[k].mx));
     const col = S.datos.cabeceras[S.datos.roles[k]] || '';
     const mal = nan / Math.max(1, tot) > 0.01 || fu / Math.max(1, tot) > 0.01 || pl >= 2;
-    return `<tr><td class="t">${NOMBRES[k]}<br><small>${esc(col)}</small></td><td>${nf(nan / Math.max(1, tot) * 100)} %</td><td>${nf(fu / Math.max(1, tot) * 100)} %</td><td>${ni(pl)}</td><td>${nf(mn, Math.abs(mx) >= 100 ? 0 : 2)} a ${nf(mx, Math.abs(mx) >= 100 ? 0 : 2)}</td><td class="${mal ? 'al est' : 'okc est'}">${mal ? '▲ Revisar' : '● Bien'}</td></tr>`;
+    if (mal) revisar.push(NOMBRES[k].toLowerCase());
+    algo += nan + fu + pl;
+    return `<tr><td class="t">${NOMBRES[k]}<br><small>${esc(col)}</small></td><td>${ni(tot)}</td><td>${pc(nan, tot)}</td><td>${pc(fu, tot)}</td><td>${ni(pl)}</td><td>${nf(mn, Math.abs(mx) >= 100 ? 0 : 2)} a ${nf(mx, Math.abs(mx) >= 100 ? 0 : 2)}</td><td class="${mal ? 'al est' : 'okc est'}">${mal ? '▲ Revisar' : '● Sin problemas'}</td></tr>`;
   });
-  const sinCob = V.filter(o => o.cobertura < config().coberturaMin).length;
-  $('tCalidad').innerHTML = `<thead><tr><th>Variable</th><th>Faltantes</th><th>Fuera de rango</th><th>Ventanas sin variación</th><th>Rango (unidades convertidas)</th><th>Estado</th></tr></thead><tbody>${filas.join('')}<tr><td class="t">Cobertura de las ventanas<br><small>lecturas recibidas vs esperadas</small></td><td colspan="4" style="text-align:left">${ni(sinCob)} de ${ni(V.length)} ventanas bajo ${config().coberturaMin} %; ${S.res.fechasMalas ? ni(S.res.fechasMalas) + ' filas sin fecha válida' : 'todas las filas con fecha válida'}</td><td class="${sinCob ? 'al' : ''}">${sinCob ? 'Revisar' : 'Bien'}</td></tr></tbody>`;
+  const sinCob = V.filter(o => o.cobertura < cov).length;
+  const n = r.vars.length;
+  const f1 = revisar.length
+    ? `${revisar.length} de ${n} variables necesitan revisión (${revisar.join(', ')}): tienen más de 1 % de lecturas faltantes o fuera de rango, o un sensor sin variación en dos ventanas o más.`
+    : algo === 0
+      ? `Las ${n} variables vienen completas: ninguna lectura falta, ninguna está fuera del rango físico y ningún sensor queda plano. Por eso esas columnas marcan 0.`
+      : `Ninguna de las ${n} variables necesita revisión: las lecturas faltantes o fuera de rango no superan el 1 % y ningún sensor queda plano en dos ventanas o más.`;
+  const f2 = sinCob
+    ? ` Donde sí hay algo que revisar es en la cobertura: ${ni(sinCob)} de ${ni(V.length)} ventanas reciben menos del ${cov} % de las lecturas esperadas y quedan fuera de los indicadores.${S.ejemplo && cov === 80 && config().minutos === 10 ? ' En este ejemplo todas caen donde un ensayo de NREL empieza, termina o se detiene: el registro reúne 30 ensayos, varios de pocos minutos.' : ''}`
+    : ` Todas las ventanas reciben al menos el ${cov} % de las lecturas esperadas.`;
+  $('calFrase').textContent = f1 + f2;
+  $('tCalidad').innerHTML = `<thead><tr><th>Variable</th><th>Lecturas</th><th>Faltantes</th><th>Fuera de rango</th><th>Ventanas sin variación</th><th>Rango (unidades convertidas)</th><th>Estado</th></tr></thead><tbody>${filas.join('')}<tr><td class="t">Cobertura de las ventanas<br><small>lecturas recibidas vs esperadas</small></td><td colspan="5" style="text-align:left">${ni(sinCob)} de ${ni(V.length)} ventanas bajo ${cov} %; ${S.res.fechasMalas ? ni(S.res.fechasMalas) + ' filas sin fecha válida' : 'todas las filas con fecha válida'}</td><td class="${sinCob ? 'al est' : 'okc est'}">${sinCob ? '▲ Revisar' : '● Sin problemas'}</td></tr></tbody>`;
 }
 
 const POR_PAG = 25;
