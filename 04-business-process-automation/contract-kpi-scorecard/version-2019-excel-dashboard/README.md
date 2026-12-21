@@ -14,14 +14,14 @@ The 2019 file was one workbook. A dashboard listed the seven contracts and led t
 
 GitHub does not preview Excel files, so the image shows the Dashboard sheet. It is made by `contract_kpis.dashboard`.
 
-![Dashboard sheet: for each of the seven contracts, its administrator, share of KPIs that meet their goal, frequency rate, severity rate, number of KPIs with data and a link to its sheet; below, the general summary with the goal and the value of the eleven KPIs per contract, green when it meets the goal and red when it does not](dashboard-2019.png)
+![Dashboard sheet: for each of the seven contracts, its administrator, share of KPIs that meet their goal, frequency rate, severity rate, number of KPIs with data and a link to its sheet; below, the general summary with the goal and the value of the four KPIs per contract, green when it meets the goal and red when it does not](dashboard-2019.png)
 
 ## How the workbook works
 
-- **Maestra** holds one row per contract and KPI (77 rows): contract, KPI code, period, numerator, denominator and source.
-- Each **Contrato** sheet shows the administrator (ADC A to ADC G) and the eleven KPIs. Its values are `SUMIFS` formulas over Maestra: numerator x factor / denominator. A KPI without data reads *Sin dato*; one with data and a goal reads *Cumple* or *No cumple*; one with data and no fixed goal reads *Sin meta*; that is K03, whose goal is each contract's own margin. Value and status turn green when the KPI meets its goal and red when it does not. Cell D4 gives the compliance status: the share of KPIs with data and a goal that meet it.
+- **Maestra** holds one row per contract and KPI (28 rows): contract, KPI code, period, numerator, denominator and source.
+- Each **Contrato** sheet shows the administrator (ADC A to ADC G) and the four KPIs of the case, K08 to K11, with the codes of the original file. Its values are `SUMIFS` formulas over Maestra: numerator x factor / denominator. A KPI whose figure is not loaded yet reads *Por cargar*; one with a figure reads *Cumple* or *No cumple*. Value and status turn green when the KPI meets its goal and red when it does not. Cell D4 gives the compliance status: the share of KPIs with data and a goal that meet it.
 - **Dashboard** has one column per contract: administrator, compliance status, frequency and severity rates, KPIs with data and a link to the sheet. Its *Cartera* column adds numerators and denominators from Maestra. Below, **RESUMEN GENERAL** shows the goal of each KPI and its value in every contract, with the same colors as the contract sheets.
-- **KPIs** lists formula, frequency, goal and the source of each goal. **Fuentes** gives the OSHA source, its licence and which plant feeds each contract, and the sector totals behind the safety goals.
+- **KPIs** lists formula, frequency, goal and the source of each goal, and says why K01 to K07 are left out. **Fuentes** gives the OSHA source, its licence and which plant feeds each contract, the sector totals behind the safety goals, and the NACWA award lists behind K08.
 
 ## Macros
 
@@ -46,6 +46,7 @@ The workbook is recalculated when it opens. Its values were checked against the 
 
 ## Limits
 
-- Only K10 and K11 have figures, and they are annual. The other nine KPIs have their formula and goal in place and read *Sin dato*: their finance, maintenance and compliance figures are not published per plant.
+- K08, K10 and K11 are annual: NACWA and OSHA publish one figure per plant and year. K09 reads *Por cargar* until the OSHA inspections of each plant are loaded.
+- Finance, maintenance and the normalisation plan (K01 to K07) are left out: no plant publishes them.
 - The original file's exact formatting, formulas and macro code were not kept, so they are not claimed here.
 - The macros were checked by tests on their source and on the project stored in the file, not by running them in Excel. LibreOffice opens the workbook and its values, but it does not run these macros.

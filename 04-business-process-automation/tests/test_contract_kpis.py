@@ -1,4 +1,4 @@
-"""BPA-04 tests: OSHA extract, agency figures, validation, long table, 2019 workbook and dashboard.
+"""BPA-04 tests: OSHA extract, NACWA figures, validation, long table, 2019 workbook and dashboard.
 
 The figures checked by hand come from the committed data files
 (contract-kpi-scorecard/data/osha_300a_2019_selected.csv and agencies_2019.csv).
@@ -38,37 +38,31 @@ def raw_row(establishment_id, **extra):
 
 
 class TestCatalogue(unittest.TestCase):
-    def test_eleven_kpis_with_unique_codes(self):
+    def test_four_kpis_with_the_original_codes(self):
         codes = [k.code for k in catalogue.KPIS]
-        self.assertEqual(len(codes), 11)
-        self.assertEqual(len(set(codes)), 11)
-        self.assertEqual(catalogue.BY_CODE["K07"].threshold, 90.0)
+        self.assertEqual(codes, ["K08", "K09", "K10", "K11"])
+        self.assertEqual(catalogue.BY_CODE["K09"].threshold, 100.0)
 
     def test_where_each_kpi_takes_its_figures_from(self):
         status = {k.code: k.data_status for k in catalogue.KPIS}
         self.assertEqual([c for c, s in status.items() if s == catalogue.PUBLIC], ["K08", "K10", "K11"])
-        self.assertEqual([c for c, s in status.items() if s == catalogue.AGENCY], ["K01", "K02", "K03"])
-        self.assertEqual([c for c, s in status.items() if s == catalogue.NONE],
-                         ["K04", "K05", "K06", "K07", "K09"])
+        self.assertEqual([c for c, s in status.items() if s == catalogue.NONE], ["K09"])
         self.assertEqual(catalogue.BY_CODE["K10"].unit_en(), "per million hours")
-        self.assertEqual(catalogue.BY_CODE["K01"].unit_en(), "%")
+        self.assertEqual(catalogue.BY_CODE["K08"].unit_en(), "%")
 
-    def test_every_goal_has_a_source_and_a_test_but_k03(self):
+    def test_every_goal_has_a_source_and_a_test(self):
         for k in catalogue.KPIS:
             self.assertTrue(k.source_es and k.source_en, k.code)
             self.assertIn(k.op, catalogue.OPS, k.code)
-            self.assertEqual(k.threshold is None, k.code == "K03", k.code)
+            self.assertIsNotNone(k.threshold, k.code)
         self.assertNotIn("definir", " ".join(k.goal_es for k in catalogue.KPIS))
 
     def test_meets(self):
-        k02, k10, k04 = (catalogue.BY_CODE[c] for c in ("K02", "K10", "K04"))
-        self.assertTrue(k02.meets(100.0))
-        self.assertFalse(k02.meets(100.1))
+        k08, k10 = (catalogue.BY_CODE[c] for c in ("K08", "K10"))
+        self.assertTrue(k08.meets(100.0))
+        self.assertFalse(k08.meets(99.9))
         self.assertTrue(k10.meets(8.6))
         self.assertFalse(k10.meets(8.7))
-        self.assertFalse(k04.meets(90.0))
-        with self.assertRaises(ValueError):
-            catalogue.BY_CODE["K03"].meets(10.0)
 
     def test_safety_goals_are_the_sector_rates(self):
         s = sources.read_sector(SECTOR)
@@ -147,25 +141,17 @@ class TestAgencies(unittest.TestCase):
     def setUp(self):
         self.entries = agencies.read()
 
-    def test_one_row_per_contract_and_kpi_k01_to_k09(self):
-        self.assertEqual(len(self.entries), 63)
+    def test_one_row_per_contract_for_k08_and_k09(self):
+        self.assertEqual(len(self.entries), 14)
         self.assertEqual(agencies.validate(self.entries), [])
-        self.assertEqual(agencies.CODES, ("K01", "K02", "K03", "K04", "K05", "K06", "K07", "K08", "K09"))
+        self.assertEqual(agencies.CODES, ("K08", "K09"))
 
     def test_every_row_has_a_source_or_a_reason(self):
         for e in self.entries:
             self.assertTrue(e.note_es and e.note_en, (e.contract, e.kpi))
-            self.assertEqual(e.has_figure, e.kpi in ("K01", "K02", "K03", "K08") and bool(e.source_es))
-        internal = {e.kpi for e in self.entries if e.reason == "operator_internal"}
-        self.assertEqual(internal, {"K04", "K05", "K06", "K07", "K09"})
-
-    def test_a_and_e_share_one_agency(self):
-        by = {(e.contract, e.kpi): e for e in self.entries}
-        for code in ("K01", "K02", "K03"):
-            a, e = by[("A", code)], by[("E", code)]
-            self.assertEqual((a.numerator, a.denominator, a.reason), (e.numerator, e.denominator, e.reason))
-        self.assertEqual(agencies.AGENCIES["A"], agencies.AGENCIES["E"])
-        self.assertEqual(set(agencies.AGENCIES), set(sources.CONTRACTS))
+            self.assertEqual(e.has_figure, e.kpi == "K08" and bool(e.source_es))
+        pending = {e.kpi for e in self.entries if e.reason == "osha_inspections_pending"}
+        self.assertEqual(pending, {"K09"})
 
     def test_every_plant_had_no_permit_violation_in_2019(self):
         k08 = [e for e in self.entries if e.kpi == "K08"]
@@ -176,25 +162,26 @@ class TestAgencies(unittest.TestCase):
     def test_validation_reports_every_problem(self):
         good = list(self.entries)
         first = good[0]
-        broken = [agencies.Entry("A", "K01", 5, None, "x", "x"),
-                  agencies.Entry("A", "K02", 5, 0, "x", "x"),
-                  agencies.Entry("A", "K03", 5, 5, "", "", "operator_internal"),
-                  agencies.Entry("A", "K04", None, None, "x", "x", "operator_internal"),
-                  agencies.Entry("A", "K05", None, None, "", "", "made_up"),
-                  agencies.Entry("Z", "K10", None, None, "", "", "operator_internal")] + good[5:]
+        pending = "osha_inspections_pending"
+        broken = [agencies.Entry("A", "K08", 5, None, "x", "x"),
+                  agencies.Entry("A", "K09", 5, 0, "x", "x"),
+                  agencies.Entry("B", "K08", 5, 5, "", "", pending),
+                  agencies.Entry("B", "K09", None, None, "x", "x", pending),
+                  agencies.Entry("C", "K09", None, None, "", "", "made_up"),
+                  agencies.Entry("Z", "K10", None, None, "", "", pending)] + good[4:5] + good[6:]
         issues = agencies.validate(broken)
-        self.assertIn("contract A K01: numerator and denominator go together", issues)
-        self.assertIn("contract A K02: denominator must be positive", issues)
-        self.assertIn("contract A K03: a figure needs its source and no reason", issues)
-        self.assertIn("contract A K04: a row without figures needs a known reason and no source", issues)
-        self.assertIn("contract A K05: a row without figures needs a known reason and no source", issues)
+        self.assertIn("contract A K08: numerator and denominator go together", issues)
+        self.assertIn("contract A K09: denominator must be positive", issues)
+        self.assertIn("contract B K08: a figure needs its source and no reason", issues)
+        self.assertIn("contract B K09: a row without figures needs a known reason and no source", issues)
+        self.assertIn("contract C K09: a row without figures needs a known reason and no source", issues)
         self.assertIn("contract Z K10: not a contract and KPI of this case", issues)
-        self.assertEqual(agencies.validate(good + [first]), ["contract A K01: expected 1 row, found 2"])
+        self.assertEqual(agencies.validate(good + [first]), ["contract A K08: expected 1 row, found 2"])
 
     def test_read_checks_columns_and_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "a.csv"
-            path.write_text("contract,kpi\nA,K01\n", encoding="utf-8")
+            path.write_text("contract,kpi\nA,K08\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 agencies.read(path)
             lines = agencies.FILE.read_text(encoding="utf-8").splitlines()
@@ -205,7 +192,7 @@ class TestAgencies(unittest.TestCase):
     def test_figures_cover_every_kpi_of_every_contract(self):
         figures = agencies.figures(sources.read_selected(EXTRACT), self.entries)
         self.assertEqual(list(figures), list(sources.CONTRACTS))
-        for letter, by_code in figures.items():
+        for by_code in figures.values():
             self.assertEqual(list(by_code), [k.code for k in catalogue.KPIS])
         self.assertEqual((figures["A"]["K10"].numerator, figures["A"]["K10"].denominator), (17, 1130150))
         self.assertIn("300468", figures["A"]["K11"].source_es)
@@ -217,9 +204,9 @@ class TestPipeline(unittest.TestCase):
         self.rows = pipeline.build(self.plants)
 
     def test_one_row_per_contract_and_kpi(self):
-        self.assertEqual(len(self.rows), 77)
+        self.assertEqual(len(self.rows), 28)
         empty = [r for r in self.rows if r.value is None]
-        self.assertEqual(len(empty), 47)
+        self.assertEqual([(r.contract, r.kpi) for r in empty], [(x, "K09") for x in "ABCDEFG"])
         self.assertTrue(all(r.numerator is None and r.source and r.source_es for r in empty))
         self.assertTrue(all(r.data_status == catalogue.NONE for r in empty))
         self.assertTrue(all(r.source and r.source_es for r in self.rows))
@@ -229,11 +216,6 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(value[("A", "K10")], 15.0)    # 17 x 1e6 / 1,130,150
         self.assertEqual(value[("A", "K11")], 519.4)   # 587 x 1e6 / 1,130,150
         self.assertEqual(value[("D", "K11")], 1235.3)  # 612 x 1e6 / 495,438
-        self.assertEqual(value[("A", "K01")], 105.9)   # MWRD revenue 372,556 / 351,918 (USD thousands)
-        self.assertEqual(value[("A", "K02")], 87.3)    # MWRD spending 357,486 / 409,380
-        self.assertEqual(value[("C", "K02")], 77.6)    # LACSD wastewater spending 526 / 678 (USD million)
-        self.assertEqual(value[("B", "K03")], 47.7)    # OCSD 151,904,202 / 318,490,532
-        self.assertEqual(value[("G", "K03")], 2.4)     # UOSA 710,758 / 30,236,345
         self.assertEqual(value[("D", "K08")], 100.0)   # NACWA Platinum: 12 of 12 months
 
     def test_portfolio_adds_numerators_and_denominators(self):
@@ -266,11 +248,11 @@ class TestPipeline(unittest.TestCase):
             pipeline.write_csv(self.rows, path)
             with open(path, encoding="utf-8") as f:
                 rows = list(csv.DictReader(f))
-        self.assertEqual(len(rows), 77)
-        self.assertEqual(rows[0]["value"], "105.9")
-        self.assertEqual(rows[3]["value"], "")
-        self.assertEqual(rows[3]["source_es"], agencies.REASONS["operator_internal"][0])
-        self.assertEqual(rows[9]["value"], "15.0")
+        self.assertEqual(len(rows), 28)
+        self.assertEqual(rows[0]["value"], "100.0")
+        self.assertEqual(rows[1]["value"], "")
+        self.assertEqual(rows[1]["source_es"], agencies.REASONS["osha_inspections_pending"][0])
+        self.assertEqual(rows[2]["value"], "15.0")
 
 
 class TestWorkbook(unittest.TestCase):
@@ -305,7 +287,7 @@ class TestWorkbook(unittest.TestCase):
         matrix = [dash.cell(r, 2).hyperlink.location for r in range(20, 27)]
         self.assertEqual(matrix, targets)
         self.assertEqual(self.wb["Contrato C"]["H1"].hyperlink.location, "'Dashboard'!A1")
-        self.assertEqual(dash["C11"].value, "='Contrato A'!$G$17")
+        self.assertEqual(dash["C11"].value, "='Contrato A'!$G$10")
         self.assertEqual(dash["C10"].value, "='Contrato A'!$D$4")
         self.assertIn('"K10"', dash["J11"].value)
 
@@ -314,64 +296,60 @@ class TestWorkbook(unittest.TestCase):
         self.assertEqual([dash.cell(11, c).value for c in range(3, 10)],
                          [15.0, 2.3, 8.6, 22.2, 11.3, 8.0, 3.1])
         self.assertEqual((dash["J11"].value, dash["J12"].value), (10.4, 490.0))
-        self.assertEqual([dash.cell(10, c).value for c in range(3, 10)], [0.6, 1, 1, 1 / 3, 0.6, 1, 1])
-        self.assertEqual((dash["J10"].value, dash["J13"].value), (10 / 13, "30 de 77"))
-        self.assertEqual([dash.cell(13, c).value for c in range(3, 10)], [5, 4, 5, 3, 5, 4, 4])
+        self.assertEqual([dash.cell(10, c).value for c in range(3, 10)], [1 / 3, 1, 1, 1 / 3, 1 / 3, 1, 1])
+        self.assertEqual((dash["J10"].value, dash["J13"].value), (15 / 21, "21 de 28"))
+        self.assertEqual([dash.cell(13, c).value for c in range(3, 10)], [3] * 7)
+        self.assertEqual(dash["B13"].value, "KPIs con dato (de 4)")
         f = self.values["Contrato F"]
-        self.assertEqual(f["G8"].value, "No publicado")
-        self.assertEqual(f["G10"].value, 36.0)
-        self.assertEqual(f["G18"].value, 376.4)
+        self.assertEqual((f["G8"].value, f["G9"].value), (100.0, "Por cargar"))
+        self.assertEqual(f["G11"].value, 376.4)
 
     def test_status_follows_each_goal(self):
         a, c = self.values["Contrato A"], self.values["Contrato C"]
-        self.assertEqual((a["H17"].value, a["H18"].value), ("No cumple", "No cumple"))
-        self.assertEqual((c["G17"].value, c["H17"].value), (8.6, "Cumple"))
-        self.assertEqual((a["G8"].value, a["H8"].value), (105.9, "Cumple"))
-        self.assertEqual((a["G10"].value, a["H10"].value), ("No publicado", "No publicado"))
-        self.assertEqual(c["H10"].value, "Meta no publicada")
-        self.assertEqual(a["D4"].value, 0.6)
-        self.assertEqual(c["E4"].value, "4 de 4 KPIs con dato y meta cumplen la meta")
-        formula = self.wb["Contrato A"]["H17"].value
-        self.assertIn("G17<=I17", formula)
-        self.assertIn("G11>I11", self.wb["Contrato A"]["H11"].value)
-        self.assertEqual(self.wb["Contrato A"]["I17"].value, 8.6)
+        self.assertEqual((a["H10"].value, a["H11"].value), ("No cumple", "No cumple"))
+        self.assertEqual((c["G10"].value, c["H10"].value), (8.6, "Cumple"))
+        self.assertEqual((a["G8"].value, a["H8"].value), (100.0, "Cumple"))
+        self.assertEqual((a["G9"].value, a["H9"].value), ("Por cargar", "Por cargar"))
+        self.assertEqual(a["D4"].value, 1 / 3)
+        self.assertEqual(c["E4"].value, "3 de 3 KPIs con dato y meta cumplen la meta")
+        self.assertIn("G10<=I10", self.wb["Contrato A"]["H10"].value)
+        self.assertIn("G8>=I8", self.wb["Contrato A"]["H8"].value)
+        self.assertEqual(self.wb["Contrato A"]["I10"].value, 8.6)
 
     def test_summary_matrix_reads_every_contract_sheet(self):
         dash, values = self.wb["Dashboard"], self.values["Dashboard"]
-        self.assertEqual([dash.cell(18, c).value for c in range(3, 14)],
-                         [k.code for k in catalogue.KPIS])
-        self.assertEqual(dash["M26"].value, "='Contrato G'!$G$18")
-        self.assertEqual(values["M26"].value, 74.8)
-        self.assertEqual((values["C20"].value, values["C21"].value), (105.9, "No publicado"))
-        self.assertEqual([values.cell(27, c).value for c in (3, 6, 10, 12)], ["Por agencia", "No publicado", 100, 10.4])
-        self.assertEqual((values["L19"].value, values["E19"].value), ("≤ 8,6", "P&L"))
+        self.assertEqual([dash.cell(18, c).value for c in range(3, 7)], [k.code for k in catalogue.KPIS])
+        self.assertEqual(dash["F26"].value, "='Contrato G'!$G$11")
+        self.assertEqual(values["F26"].value, 74.8)
+        self.assertEqual((values["C20"].value, values["D20"].value), (100.0, "Por cargar"))
+        self.assertEqual([values.cell(27, c).value for c in range(3, 7)], [100.0, "Por cargar", 10.4, 490.0])
+        self.assertEqual((values["C19"].value, values["E19"].value), ("≥ 100 %", "≤ 8,6"))
         rules = [r.formula[0] for cf in dash.conditional_formatting for r in cf.rules]
-        self.assertIn("'Contrato G'!$H$18=\"Cumple\"", rules)
+        self.assertIn("'Contrato G'!$H$11=\"Cumple\"", rules)
 
     def test_contract_sheets_read_the_master_sheet(self):
         ws = self.wb["Contrato B"]
         self.assertEqual(ws["B3"].value, "B")
         self.assertEqual(ws["B4"].value, "ADC B")
-        formula = ws["G17"].value
-        self.assertTrue(formula.startswith("=IF(COUNTIFS(Maestra!$A$4:$A$80"))
-        self.assertEqual(ws["I14"].value, 90.0)
+        self.assertTrue(ws["G10"].value.startswith("=IF(COUNTIFS(Maestra!$A$4:$A$31"))
+        self.assertEqual(ws["I9"].value, 100.0)
         self.assertTrue(ws.column_dimensions["I"].hidden)
 
     def test_master_has_every_public_figure_and_says_why_the_rest_is_missing(self):
         ws = self.wb["Maestra"]
         rows = list(ws.iter_rows(min_row=4, values_only=True))
-        self.assertEqual(len(rows), 77)
+        self.assertEqual(len(rows), 28)
         with_data = [r for r in rows if r[3] is not None]
-        self.assertEqual(len(with_data), 30)
-        self.assertEqual(sorted({r[1] for r in with_data}), ["K01", "K02", "K03", "K08", "K10", "K11"])
-        self.assertEqual(with_data[0][:5], ("A", "K01", "2019", 372556000, 351918000))
+        self.assertEqual(len(with_data), 21)
+        self.assertEqual(sorted({r[1] for r in with_data}), ["K08", "K10", "K11"])
+        self.assertEqual(with_data[0][:5], ("A", "K08", "2019", 12, 12))
         self.assertTrue(all(r[5] for r in rows))
-        self.assertEqual(rows[3][5], agencies.REASONS["operator_internal"][0])
+        self.assertEqual(rows[1][5], agencies.REASONS["osha_inspections_pending"][0])
 
     def test_no_empty_cell_in_any_kpi_table(self):
         for letter in "ABCDEFG":
             ws = self.values[f"Contrato {letter}"]
-            for row in range(8, 19):
+            for row in range(8, 12):
                 for col in "ABCDEFGHJ":
                     self.assertNotIn(ws[f"{col}{row}"].value, (None, ""), f"{letter} {col}{row}")
         dash = self.values["Dashboard"]
@@ -379,17 +357,22 @@ class TestWorkbook(unittest.TestCase):
             for col in range(2, 11):
                 self.assertIsNotNone(dash.cell(row, col).value, (row, col))
         for row in range(20, 28):
-            for col in range(3, 14):
+            for col in range(3, 7):
                 self.assertIsNotNone(dash.cell(row, col).value, (row, col))
 
     def test_contract_sheets_show_the_source_or_the_reason(self):
         a = self.wb["Contrato A"]
-        self.assertTrue(a["J8"].value.startswith("=LOOKUP(2,1/((Maestra!$A$4:$A$80=$B$3)*"))
+        self.assertTrue(a["J8"].value.startswith("=LOOKUP(2,1/((Maestra!$A$4:$A$31=$B$3)*"))
         values = self.values["Contrato A"]
-        self.assertIn("MWRD", values["J8"].value)
-        self.assertEqual(values["J10"].value, agencies.REASONS["no_operating_statement"][0])
-        self.assertIn("NACWA", values["J15"].value)
-        self.assertIn("300468", values["J17"].value)
+        self.assertIn("NACWA", values["J8"].value)
+        self.assertEqual(values["J9"].value, agencies.REASONS["osha_inspections_pending"][0])
+        self.assertIn("300468", values["J10"].value)
+
+    def test_catalogue_explains_the_kpis_left_out(self):
+        ws = self.values["KPIs"]
+        self.assertEqual(ws["A1"].value, "Los 4 KPIs del caso")
+        self.assertIn("11 KPIs", ws["A2"].value)
+        self.assertEqual([ws.cell(r, 1).value for r in range(4, 8)], ["K08", "K09", "K10", "K11"])
 
     def test_no_plant_names_on_contract_sheets(self):
         names = [p.name for p in sources.read_selected(EXTRACT)]
@@ -499,9 +482,9 @@ class TestDashboard(unittest.TestCase):
         self.assertEqual(page.count('class="bar"'), 14)
         self.assertIn("Portfolio 10.4", page)
         self.assertIn("Contract D: 1 235.3", page)
-        self.assertIn("not published", page)
-        self.assertIn("by agency", page)
-        self.assertIn("title='Operator&#x27;s internal record", page)
+        self.assertIn("not loaded yet", page)
+        self.assertNotIn("not published", page)
+        self.assertIn("title='OSHA inspections of the plant", page)
         self.assertNotIn("http", page)
 
     def test_number_formats(self):

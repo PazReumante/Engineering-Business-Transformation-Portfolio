@@ -1,64 +1,15 @@
 contract,kpi,numerator,denominator,source_es,source_en,reason
-A,K01,372556000,351918000,"MWRD de Chicago, informe financiero anual (CAFR) 2019, análisis de la gerencia p. 43, Fondo Corporativo General, presupuesto final frente a real; cifra de la agencia, la misma para los contratos A y E","MWRD of Greater Chicago, Comprehensive Annual Financial Report 2019, MD&A p. 43, General Corporate Fund, final budget against actual; agency figure, the same for contracts A and E",
-A,K02,357486000,409380000,"MWRD de Chicago, informe financiero anual (CAFR) 2019, análisis de la gerencia p. 43, Fondo Corporativo General, presupuesto final frente a real; cifra de la agencia, la misma para los contratos A y E","MWRD of Greater Chicago, Comprehensive Annual Financial Report 2019, MD&A p. 43, General Corporate Fund, final budget against actual; agency figure, the same for contracts A and E",
-A,K03,,,,,no_operating_statement
-A,K04,,,,,operator_internal
-A,K05,,,,,operator_internal
-A,K06,,,,,operator_internal
-A,K07,,,,,operator_internal
 A,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Oro: sin infracciones del permiso de descarga en el año; Stickney Water Reclamation Plant. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Gold: no discharge permit violations in the year; Stickney Water Reclamation Plant. Recorded as 12 of 12 months within limits",
-A,K09,,,,,operator_internal
-B,K01,,,,,no_budget_comparison
-B,K02,,,,,no_budget_comparison
-B,K03,151904202,318490532,"Orange County Sanitation District, CAFR año fiscal 2018-19, estado de ingresos, gastos y cambios en el patrimonio neto, p. 13; EBITDA = resultado operacional antes de depreciación","Orange County Sanitation District, CAFR fiscal year 2018-19, Statement of Revenues, Expenses and Changes in Net Position, p. 13; EBITDA = operating income before depreciation",
-B,K04,,,,,operator_internal
-B,K05,,,,,operator_internal
-B,K06,,,,,operator_internal
-B,K07,,,,,operator_internal
+A,K09,,,,,osha_inspections_pending
 B,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Platino 8: 8 años seguidos con 100 % de cumplimiento del permiso de descarga; Reclamation Plant No. 1 and Treatment Plant No. 2. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Platinum 8: 8 consecutive years of 100 % discharge permit compliance; Reclamation Plant No. 1 and Treatment Plant No. 2. Recorded as 12 of 12 months within limits",
-B,K09,,,,,operator_internal
-C,K01,,,,,no_budget_comparison
-C,K02,526000000,678000000,"Sanitation Districts of Los Angeles County, CAFR año fiscal 2018-19, carta de presentación p. 3: presupuesto de aguas servidas USD 678 millones, gasto real USD 526 millones","Sanitation Districts of Los Angeles County, CAFR fiscal year 2018-19, letter of transmittal p. 3: wastewater budget USD 678 million, actual expenditures USD 526 million",
-C,K03,145165795,627009666,"Sanitation Districts of Los Angeles County, CAFR año fiscal 2018-19, anexo B p. 26, todos los distritos (aguas servidas y residuos sólidos); EBITDA = resultado operacional + depreciación","Sanitation Districts of Los Angeles County, CAFR fiscal year 2018-19, Exhibit B p. 26, all Districts (wastewater and solid waste); EBITDA = operating income + depreciation",
-C,K04,,,,,operator_internal
-C,K05,,,,,operator_internal
-C,K06,,,,,operator_internal
-C,K07,,,,,operator_internal
+B,K09,,,,,osha_inspections_pending
 C,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Oro: sin infracciones del permiso de descarga en el año; Joint Water Pollution Control Plant. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Gold: no discharge permit violations in the year; Joint Water Pollution Control Plant. Recorded as 12 of 12 months within limits",
-C,K09,,,,,operator_internal
-D,K01,,,,,no_budget_comparison
-D,K02,,,,,no_budget_comparison
-D,K03,,,,,depreciation_not_itemised
-D,K04,,,,,operator_internal
-D,K05,,,,,operator_internal
-D,K06,,,,,operator_internal
-D,K07,,,,,operator_internal
+C,K09,,,,,osha_inspections_pending
 D,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Platino 11: 11 años seguidos con 100 % de cumplimiento del permiso de descarga; Hyperion Water Reclamation Plant. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Platinum 11: 11 consecutive years of 100 % discharge permit compliance; Hyperion Water Reclamation Plant. Recorded as 12 of 12 months within limits",
-D,K09,,,,,operator_internal
-E,K01,372556000,351918000,"MWRD de Chicago, informe financiero anual (CAFR) 2019, análisis de la gerencia p. 43, Fondo Corporativo General, presupuesto final frente a real; cifra de la agencia, la misma para los contratos A y E","MWRD of Greater Chicago, Comprehensive Annual Financial Report 2019, MD&A p. 43, General Corporate Fund, final budget against actual; agency figure, the same for contracts A and E",
-E,K02,357486000,409380000,"MWRD de Chicago, informe financiero anual (CAFR) 2019, análisis de la gerencia p. 43, Fondo Corporativo General, presupuesto final frente a real; cifra de la agencia, la misma para los contratos A y E","MWRD of Greater Chicago, Comprehensive Annual Financial Report 2019, MD&A p. 43, General Corporate Fund, final budget against actual; agency figure, the same for contracts A and E",
-E,K03,,,,,no_operating_statement
-E,K04,,,,,operator_internal
-E,K05,,,,,operator_internal
-E,K06,,,,,operator_internal
-E,K07,,,,,operator_internal
+D,K09,,,,,osha_inspections_pending
 E,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Platino 29: 29 años seguidos con 100 % de cumplimiento del permiso de descarga; Calumet Water Reclamation Plant. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Platinum 29: 29 consecutive years of 100 % discharge permit compliance; Calumet Water Reclamation Plant. Recorded as 12 of 12 months within limits",
-E,K09,,,,,operator_internal
-F,K01,,,,,no_budget_comparison
-F,K02,,,,,no_budget_comparison
-F,K03,88004000,244468000,"Metropolitan Council, CAFR 2019, fondo de Environmental Services, p. 27; EBITDA = resultado operacional + depreciación","Metropolitan Council, Comprehensive Annual Financial Report 2019, Environmental Services fund, p. 27; EBITDA = operating income + depreciation",
-F,K04,,,,,operator_internal
-F,K05,,,,,operator_internal
-F,K06,,,,,operator_internal
-F,K07,,,,,operator_internal
+E,K09,,,,,osha_inspections_pending
 F,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Platino 9: 9 años seguidos con 100 % de cumplimiento del permiso de descarga; Metropolitan Wastewater Treatment Facility. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Platinum 9: 9 consecutive years of 100 % discharge permit compliance; Metropolitan Wastewater Treatment Facility. Recorded as 12 of 12 months within limits",
-F,K09,,,,,operator_internal
-G,K01,,,,,no_budget_comparison
-G,K02,,,,,no_budget_comparison
-G,K03,710758,30236345,"Upper Occoquan Service Authority, CAFR año fiscal 2019, estado de ingresos, gastos y cambios en el patrimonio neto, p. 32; EBITDA = resultado operacional + depreciación","Upper Occoquan Service Authority, CAFR fiscal year 2019, Statement of Revenues, Expenses and Changes in Net Position, p. 32; EBITDA = operating income + depreciation",
-G,K04,,,,,operator_internal
-G,K05,,,,,operator_internal
-G,K06,,,,,operator_internal
-G,K07,,,,,operator_internal
+F,K09,,,,,osha_inspections_pending
 G,K08,12,12,"NACWA, premios Peak Performance 2020 (año 2019), Platino 16: 16 años seguidos con 100 % de cumplimiento del permiso de descarga; Millard H. Robbins, Jr. Water Reclamation Plant. Se registra como 12 de 12 meses en norma","NACWA Peak Performance Awards 2020 (calendar year 2019), Platinum 16: 16 consecutive years of 100 % discharge permit compliance; Millard H. Robbins, Jr. Water Reclamation Plant. Recorded as 12 of 12 months within limits",
-G,K09,,,,,operator_internal
+G,K09,,,,,osha_inspections_pending

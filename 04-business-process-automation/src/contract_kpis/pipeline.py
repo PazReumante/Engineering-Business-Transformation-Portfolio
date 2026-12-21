@@ -3,8 +3,7 @@
 One row per contract, KPI and period. A KPI without a published figure keeps its
 row with empty numerator, denominator and value, and ``source`` says why; the gap is
 explained, never filled. Portfolio figures add numerators and denominators across
-contracts, and never average the contract ratios. They cover the plant KPIs only:
-K01 to K03 are agency figures, and contracts A and E share one agency.
+contracts, and never average the contract ratios.
 """
 import csv
 from dataclasses import dataclass
@@ -12,7 +11,7 @@ from pathlib import Path
 from typing import List, Optional, Sequence
 
 from . import agencies
-from .catalogue import AGENCY, KPIS, NONE, PUBLIC
+from .catalogue import KPIS, NONE, PUBLIC
 from .sources import CONTRACTS, Plant
 
 PERIOD = "2019"
@@ -70,7 +69,7 @@ def build(plants: Sequence[Plant], entries: Optional[Sequence[agencies.Entry]] =
     for letter in sorted(figures):
         for k in KPIS:
             e = figures[letter][k.code]
-            kind = "fiscal year" if k.data_status == AGENCY else "annual"
+            kind = "annual"
             if e.has_figure:
                 num, den = e.numerator or 0, e.denominator or 0
                 rows.append(Row(letter, k.code, PERIOD, kind, num, den, _ratio(num, den, k.factor),

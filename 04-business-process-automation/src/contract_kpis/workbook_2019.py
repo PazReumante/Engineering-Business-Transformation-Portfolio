@@ -6,9 +6,10 @@ and the KPIs; every figure is read from the master sheet by formula. Its macros,
 ``version-2019-excel-dashboard/vba/``, do what the original's did: move between the
 dashboard and the contract sheets (``KpiNav``) and load the month's data into the master
 sheet (``KpiCarga``). Labels are in Spanish, as in the original. Administrators are
-anonymised. Every figure is public: the agencies' 2019 annual reports (K01 to K03), the
-NACWA awards (K08) and OSHA Form 300A (K10, K11). A KPI without a published figure says
-*No publicado*, and its *Fuente o motivo* cell says why. Every formula carries its computed
+anonymised. The case keeps the four KPIs that each plant's public records can feed, with
+the codes they had in the original file: the NACWA awards (K08), OSHA inspections of the
+plant (K09) and OSHA Form 300A (K10, K11). A KPI whose figure is not loaded yet says
+*Por cargar*, and its *Fuente o motivo* cell says why. Every formula carries its computed
 value, and Excel recalculates on opening.
 """
 import datetime
@@ -23,13 +24,13 @@ from xlsxwriter.worksheet import Worksheet
 
 from . import agencies, sources, vba_build
 from .agencies import Figures
-from .catalogue import AGENCY, BY_CODE, KPIS, PUBLIC
+from .catalogue import BY_CODE, KPIS, NONE, PUBLIC
 from .sources import CONTRACTS, Plant, Sector
 
 PERIOD = "2019"
 MASTER = "Maestra"
 DASHBOARD = "Dashboard"
-FIRST_KPI_ROW = 8          # 1-based row of K01 on a contract sheet
+FIRST_KPI_ROW = 8          # 1-based row of the first KPI on a contract sheet
 MASTER_FIRST_ROW = 4       # 1-based row of the first master record
 STATUS_CELL = "A3"         # dashboard cell where KpiCarga writes the last load
 VBA_DIR = Path(__file__).resolve().parents[2] / "contract-kpi-scorecard" / "version-2019-excel-dashboard" / "vba"
@@ -42,9 +43,8 @@ BUTTONS = {  # sheet -> (cell, caption, macro)
     MASTER: [("H1", "Dashboard", "IrDashboard")],
 }
 SHEETS = [DASHBOARD] + [f"Contrato {x}" for x in CONTRACTS] + [MASTER, "KPIs", "Fuentes"]
-NO_FIGURE = "No publicado"
-NO_GOAL = "Meta no publicada"
-BY_AGENCY = "Por agencia"
+NO_FIGURE = "Por cargar"
+NO_GOAL = "Sin meta"
 
 
 def sheet_name(letter: str) -> str:
@@ -179,7 +179,7 @@ def goal_label(code: str) -> str:
     """Short goal for the dashboard: 'Hasta 8,6' or 'Sobre 90 %'."""
     k = next(x for x in KPIS if x.code == code)
     if k.threshold is None:
-        return "P&L"
+        return NO_GOAL
     number = f"{k.threshold:,.1f}".rstrip("0").rstrip(".").replace(".", ",")
     return f"{OP_TEXT[k.op]} {number}{' %' if k.unit == '%' else ''}"
 
@@ -202,8 +202,8 @@ def _portfolio_value(code: str, figures: Figures) -> float:
 
 
 def portfolio_text(code: str) -> str:
-    """What the portfolio shows for a KPI that is not added across plants."""
-    return BY_AGENCY if BY_CODE[code].data_status == AGENCY else NO_FIGURE
+    """What the portfolio shows for a KPI whose figures are not loaded yet."""
+    return NO_FIGURE
 
 
 def _lines(text: str, width: float) -> int:
@@ -274,17 +274,16 @@ def _dashboard(b: _Book, ws: Worksheet, last: int, figures: Figures) -> None:
     letters = list(CONTRACTS)
     ws.write("A1", "KPI's AdM - O&M", b.huge)
     ws.set_row(0, 37)
-    ws.write("A2", f"Evaluación de administradores de contrato, {PERIOD}. Finanzas: informe anual de cada "
-                   "agencia. Permiso de descarga: premios NACWA. Seguridad: OSHA, con la meta del sector. "
-                   "Mantenimiento y sistema de gestión: registros internos del operador, que no se publican.")
-    ws.write(STATUS_CELL, "Datos iniciales: informes anuales 2019 de las agencias, NACWA y OSHA Form 300A "
-                          "2019. Cargar datos actualiza la hoja maestra.", b.note)
-    ws.write("A5", "Cartera: suma de numeradores sobre suma de denominadores, no promedio de los índices. "
-                   "Finanzas por agencia: A y E comparten agencia, así que no se suman.")
+    ws.write("A2", f"Evaluación de administradores de contrato, {PERIOD}. Permiso de descarga: premios "
+                   "NACWA. Hallazgos: inspecciones OSHA de cada planta. Seguridad: OSHA, con la meta del "
+                   "sector. Los códigos son los del archivo original de 11 KPIs.")
+    ws.write(STATUS_CELL, "Datos iniciales: premios NACWA 2020, inspecciones OSHA y OSHA Form 300A 2019. "
+                          "Cargar datos actualiza la hoja maestra.", b.note)
+    ws.write("A5", "Cartera: suma de numeradores sobre suma de denominadores, no promedio de los índices.")
     ws.write("A6", f"KPIs {KPIS[0].code} a {KPIS[-1].code}, metas y sus fuentes: hoja KPIs. "
                    "Fuente o motivo de cada cifra: hoja de cada contrato y hoja Fuentes.")
     labels = ["Contrato", "Administrador/a", "Estado de cumplimiento", "Índice de frecuencia",
-              "Índice de gravedad", "KPIs con dato (de 11)", "Hoja"]
+              "Índice de gravedad", f"KPIs con dato (de {len(KPIS)})", "Hoja"]
     for i, label in enumerate(labels):
         ws.write(7 + i, 1, label, b.head)
     sheets = [sheet_name(x) for x in letters]
@@ -360,23 +359,24 @@ def _dashboard(b: _Book, ws: Worksheet, last: int, figures: Figures) -> None:
             ws.write_formula(x, 2 + i, _portfolio(r, k.code), b.total, _portfolio_value(k.code, figures))
         else:
             ws.write_string(x, 2 + i, portfolio_text(k.code), b.cell)
-    ws.write(x + 2, 1, "Verde: cumple la meta. Rojo: no la cumple. K03 va sin color: tiene cifra, pero su "
-                       "meta es el P&L de cada contrato, que no se publica.", b.note)
-    ws.write(x + 3, 1, f"{NO_FIGURE}: la cifra no se publica; la columna Fuente o motivo de cada contrato "
-                       f"dice por qué. {BY_AGENCY}: cifra de la agencia, no de la planta. Los valores en % "
-                       "son K01 a K09.", b.note)
+    ws.write(x + 2, 1, "Verde: cumple la meta. Rojo: no la cumple. K08 y K09 van en %; K10 y K11, por "
+                       "millón de horas trabajadas.", b.note)
+    ws.write(x + 3, 1, f"{NO_FIGURE}: la cifra viene de una fuente pública que aún no está en la hoja "
+                       "maestra; la columna Fuente o motivo de cada contrato dice cuál.", b.note)
     for col, width in enumerate([3, 22, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 3]):
         ws.set_column(col, col, width)
     _buttons(ws, DASHBOARD)
     ws.activate()
 
 
-CATALOGUE_DATA = {PUBLIC: "Dato público por planta", AGENCY: "Informe anual de la agencia",
-                  "no_public_data": "Registro interno del operador, no publicado"}
+CATALOGUE_DATA = {PUBLIC: "Dato público por planta", NONE: "Dato público por planta, por cargar"}
 
 
 def _catalogue(b: _Book, ws: Worksheet) -> None:
-    ws.write("A1", "Los 11 KPIs", b.title)
+    ws.write("A1", f"Los {len(KPIS)} KPIs del caso", b.title)
+    ws.write("A2", "Los códigos son los del archivo original de 11 KPIs. Finanzas (K01 a K03), mantenimiento "
+                   "(K04 a K06) y Plan de Normalización (K07) son registros internos que ninguna planta "
+                   "publica, así que quedan fuera del caso.", b.note)
     b.header(ws, 3, ["Código", "Eje", "KPI", "Fórmula", "Frecuencia", "Meta", "Fuente de la meta", "Datos"])
     for i, k in enumerate(KPIS):
         values = [k.code, k.axis_es, k.name_es, k.formula_es, k.frequency_es, k.goal_es, k.source_es,
@@ -407,25 +407,16 @@ def _sources(b: _Book, ws: Worksheet, plants: Sequence[Plant], sector: Sector) -
         ws.write_number(x, col, number, b.bold)
     ws.write(x + 2, 0, "La fila Sector da la meta de K10 y K11: el índice del sector en el mismo año "
                        "y archivo. Fuentes de las demás metas: hoja KPIs.", b.note)
-    y = x + 4
-    ws.write(y, 0, "Finanzas (K01 a K03): informe financiero anual 2019 de la agencia pública que opera "
-                   "cada planta. Son cifras de la agencia, no de la planta. Página exacta de cada cifra: "
-                   "columna Fuente de la hoja Maestra.")
-    b.header(ws, y + 2, ["Contrato", "Agencia", "", "", "", "Informe (enlace)", "", ""])
-    for i, letter in enumerate(CONTRACTS):
-        agency, report, url = agencies.AGENCIES[letter]
-        ws.write_string(y + 2 + i, 0, letter)
-        ws.write_string(y + 2 + i, 1, agency)
-        ws.write_url(y + 2 + i, 5, url, b.link, string=report)
-    z = y + 3 + len(CONTRACTS)
+    z = x + 4
     ws.write(z, 0, "Permiso de descarga (K08): NACWA, premios Peak Performance 2020, que reconocen el "
                    "año 2019. Oro: ninguna infracción del permiso en el año. Platino: 100 % de "
                    "cumplimiento cinco años seguidos o más. Las siete plantas tienen premio.")
     for i, (label, url) in enumerate(zip(("Lista de plantas con premio Oro 2020",
                                           "Lista de plantas con premio Platino 2020"), agencies.NACWA)):
         ws.write_url(z + 1 + i, 1, url, b.link, string=label)
-    ws.write(z + 4, 0, "Mantenimiento (K04 a K06), Plan de Normalización (K07) y hallazgos (K09): registros "
-                       "internos del operador. Ninguna planta ni agencia los publica.", b.note)
+    ws.write(z + 4, 0, "Cierre de hallazgos (K09): inspecciones de OSHA a cada planta entre 2015 y 2019, "
+                       "de la búsqueda de establecimientos de OSHA. Detalle por inspección: columna Fuente "
+                       "de la hoja Maestra.", b.note)
     for col, width in enumerate([10, 20, 40, 16, 8, 16, 22, 14]):
         ws.set_column(col, col, width)
 

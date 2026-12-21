@@ -8,7 +8,7 @@ from html import escape
 from pathlib import Path
 from typing import Dict, List, Sequence
 
-from .catalogue import AGENCY, KPIS
+from .catalogue import KPIS
 from .pipeline import PORTFOLIO, Row
 
 BAR = "#257de0"
@@ -57,12 +57,12 @@ def bar_svg(title: str, values: Dict[str, float], portfolio: float) -> str:
 
 
 def _status(rows: Sequence[Row], letter: str, code: str) -> str:
-    """A table cell: the value, or "not published" with the reason on hover."""
+    """A table cell: the value, or "not loaded yet" with the source on hover."""
     for r in rows:
         if r.contract == letter and r.kpi == code:
             if r.value is not None:
                 return f"<td title='{escape(r.source, quote=True)}'>{_fmt(r.value)}</td>"
-            return f"<td class='na' title='{escape(r.source, quote=True)}'>not published</td>"
+            return f"<td class='na' title='{escape(r.source, quote=True)}'>not loaded yet</td>"
     return "<td></td>"
 
 
@@ -75,8 +75,7 @@ def html(rows: Sequence[Row], totals: Sequence[Row]) -> str:
     body = []
     for k in KPIS:
         cells = "".join(_status(rows, letter, k.code) for letter in letters)
-        port = (_fmt(total[k.code]) if k.code in total
-                else "by agency" if k.data_status == AGENCY else "not published")
+        port = _fmt(total[k.code]) if k.code in total else "not loaded yet"
         body.append(f"<tr><th scope='row'>{k.code} {escape(k.name_en)}</th>{cells}"
                     f"<td>{port}</td><td>{escape(k.goal_en)}</td></tr>")
     return f"""<!DOCTYPE html>
@@ -110,13 +109,12 @@ td.na {{ color: var(--ink-2); }}
 </head>
 <body>
 <h1>Contract administrator KPIs, 2019</h1>
-<p>Seven wastewater treatment plants stand in for contracts A to G. Finance (K01 to K03): the
-2019 annual financial report of the agency that runs each plant; contracts A and E share one
-agency. Discharge permit (K08): NACWA Peak Performance Awards 2020, which cover 2019. Safety
-(K10, K11): OSHA Injury Tracking Application, Form 300A, calendar year 2019. Maintenance and
-management system KPIs are the operator's internal records, which no plant publishes; hover a
-cell for the source or the reason. The portfolio adds numerators and denominators of the plant
-KPIs; it does not average the rates.</p>
+<p>Seven wastewater treatment plants stand in for contracts A to G. The four KPIs keep the
+codes of the original eleven-KPI file; the other seven are internal records that no plant
+publishes. Discharge permit (K08): NACWA Peak Performance Awards 2020, which cover 2019.
+Findings closure (K09): OSHA inspections of the same establishment. Safety (K10, K11): OSHA
+Injury Tracking Application, Form 300A, calendar year 2019. Hover a cell for its source. The
+portfolio adds numerators and denominators; it does not average the rates.</p>
 <div class="charts">{charts}</div>
 <table>
 <thead><tr><th>KPI</th>{head}<th>Goal</th></tr></thead>
@@ -206,7 +204,7 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
             ["Estado de cumplimiento"] + [share(x) for x in letters] + [share(*letters)],
             ["Índice de frecuencia"] + [f(x, "K10") for x in letters] + [_fmt_es(total["K10"])],
             ["Índice de gravedad"] + [f(x, "K11") for x in letters] + [_fmt_es(total["K11"])],
-            ["KPIs con dato (de 11)"] + [str(count(x)) for x in letters]
+            [f"KPIs con dato (de {len(KPIS)})"] + [str(count(x)) for x in letters]
             + [f"{count(*letters)} de {len(KPIS) * len(letters)}"]]
     t1 = top.table(cellText=body, colLabels=head, loc="upper left", cellLoc="center",
                    colWidths=[0.2] + [0.09] * (len(letters) + 1))
@@ -216,7 +214,7 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
     t2_body += [["Cartera"] + [_fmt_es(total[k.code]) if k.code in total else portfolio_text(k.code)
                                for k in KPIS]]
     t2 = bottom.table(cellText=t2_body, colLabels=t2_head, loc="upper left", cellLoc="center",
-                      colWidths=[0.12] + [0.08] * len(KPIS))
+                      colWidths=[0.2] + [0.14] * len(KPIS))
     bottom.set_title("RESUMEN GENERAL", loc="left", fontsize=11, fontweight="bold", color=INK)
     for table in (t1, t2):
         table.auto_set_font_size(False)
@@ -246,11 +244,9 @@ def workbook_png(rows: Sequence[Row], totals: Sequence[Row], path: Path) -> None
         t2[len(letters) + 2, j].get_text().set_fontweight("bold")
     t2[len(letters) + 2, 0].set_facecolor("white")
     t2[len(letters) + 2, 0].get_text().set_color(INK)
-    fig.text(0.02, 0.035, "Verde: cumple la meta. Rojo: no la cumple. No publicado: la cifra no se publica; "
-             "el Excel dice por qué. Por agencia: cifra de la agencia, no de la planta.",
-             fontsize=8, color=INK_2)
-    fig.text(0.02, 0.012, "Finanzas: informes anuales 2019 de las agencias. Permiso: premios NACWA 2020 "
-             "(año 2019). Seguridad: OSHA Form 300A 2019, con la meta del sector.",
-             fontsize=8, color=INK_2)
+    fig.text(0.02, 0.035, "Verde: cumple la meta. Rojo: no la cumple. Los códigos son los del archivo "
+             "original de 11 KPIs.", fontsize=8, color=INK_2)
+    fig.text(0.02, 0.012, "Permiso: premios NACWA 2020 (año 2019). Hallazgos: inspecciones OSHA. "
+             "Seguridad: OSHA Form 300A 2019, con la meta del sector.", fontsize=8, color=INK_2)
     fig.savefig(path)
     plt.close(fig)
