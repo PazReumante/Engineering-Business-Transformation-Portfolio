@@ -54,8 +54,8 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## AI: IA Aplicada a Operaciones de Negocio
 
 - **Estado:** proyecto continuo. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un documento de evidencia académica sobre un proyecto grupal de 2024 (borrador, pendiente de revisión de calidad). El caso de negocio, el código, los tests y la demo aún no están escritos. Ver [el README del proyecto](../../05-applied-ai-for-business-operations/README.md).
-- **Qué podrás hacer cuando exista la demo:** aún no está definido. El caso de negocio previsto es un prototipo con datos sintéticos, comparado con una línea base y revisado por una persona.
+- **Qué existe hoy:** un documento de evidencia académica sobre un proyecto grupal de 2024 y un caso de negocio sobre un registro público de multas de tráfico: una regla y un modelo que ordenan las multas sin pagar para su seguimiento, con código, pruebas y resultados. La demo aún no está escrita. Ver [el README del proyecto](../../05-applied-ai-for-business-operations/README.md).
+- **Qué podrás hacer cuando exista la demo:** ver la lista de seguimiento de un año de multas reales, con el motivo de cada posición, y comparar la regla con el modelo.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 
 ## Fuera de alcance en la etapa actual

@@ -1,1 +1,1 @@
-"""Operational Exception Prioritisation (AI-02). Synthetic data only; standard library only."""
+"""Collection-risk prioritisation (AI-02) on the public Road Traffic Fine Management Process log."""

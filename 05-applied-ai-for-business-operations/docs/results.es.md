@@ -1,55 +1,46 @@
-# Resultados de un vistazo: priorización de excepciones
+# Resultados de un vistazo: orden de seguimiento de multas sin pagar
 
-**Etiqueta de evidencia:** prototipo con datos sintéticos construidos para este caso. Versión en inglés: [results.md](results.md). Método completo y límites: [model card](model-card.es.md).
+**Etiqueta de evidencia:** reconstrucción con datos públicos. Versión en inglés: [results.md](results.md). Método completo y límites: [model card](model-card.es.md).
 
 ## La pregunta
 
-Un equipo de operaciones recibe un flujo de excepciones. ¿Cuáles debe mirar primero una persona para no dejar pasar los casos críticos sin saturar a quienes revisan?
+Una multa se envió por correo y nadie la ha pagado. Un equipo solo puede seguir una parte de la cola. ¿Qué multas debe tomar primero una persona para que el esfuerzo vaya a las que van camino del cobro ejecutivo?
 
 ## Qué muestra la comparación
 
-Conjunto de prueba: 1.202 excepciones sintéticas, 45 de ellas críticas (semilla 42). Cada candidato se ajustó con datos separados y se evaluó una sola vez sobre este conjunto.
+Año de prueba: 8.422 multas enviadas y sin pagar, creadas en 2009, de las que 4.762 (56,5 %) terminaron en cobro ejecutivo. Los dos candidatos aprendieron de 2000-2007 y se evaluaron una sola vez sobre este año.
 
-| Candidato | Casos críticos detectados (de 45) | Excepciones enviadas a revisión | De ellas, falsas alarmas |
-|---|---|---|---|
-| No marcar nada | 0 | 0 | 0 |
-| Solo puntuación de severidad (severidad ≥ 4) | 39 | 195 | 156 |
-| **Protocolo escrito como reglas transparentes (elegido)** | **35** | **57** | **22** |
-| Modelo de regresión logística | 35 | 64 | 29 |
-
-```mermaid
-xychart-beta
-    title "Excepciones enviadas a revisión (prueba de 1.202)"
-    x-axis ["Solo severidad", "Reglas (elegido)", "Modelo ML"]
-    y-axis "Excepciones" 0 --> 200
-    bar [195, 57, 64]
-```
+| Candidato | Multas que terminan en cobro entre las primeras 842 de la lista (10 %) | Proporción |
+|---|---|---|
+| Sin orden (cifra esperada con la proporción del año) | 476 | 56,5 % |
+| **Primero el importe más alto (elegida)** | **581** | **69,0 %** |
+| Modelo de regresión logística | 522 | 62,0 % |
 
 ```mermaid
 xychart-beta
-    title "Casos críticos detectados (de 45)"
-    x-axis ["Solo severidad", "Reglas (elegido)", "Modelo ML"]
-    y-axis "Casos" 0 --> 45
-    bar [39, 35, 35]
+    title "Multas que terminan en cobro entre las primeras 842 (año de prueba 2009)"
+    x-axis ["Sin orden", "Regla de importe (elegida)", "Modelo ML"]
+    y-axis "Multas" 0 --> 700
+    bar [476, 581, 522]
 ```
 
 ## La decisión y por qué
 
-- **Se mantienen las reglas transparentes.** El modelo detecta los mismos 35 casos críticos, pero envía 7 falsas alarmas más a revisión. La regla de selección se fijó antes de ver los resultados: el modelo sustituye a las reglas solo si detecta más casos críticos sin perder más de 0,05 de precisión.
-- **La severidad sola detecta 4 casos críticos más, pero envía 3,4 veces más excepciones a una persona** (195 frente a 57). Ese equilibrio de carga de trabajo es una decisión de negocio, no de modelado, por eso se muestra en lugar de ocultarlo.
-- **Ni las reglas ni el modelo detectan 10 casos críticos.** Por eso una persona siempre revisa y decide; la herramienta solo propone un orden.
+- **Se mantiene la regla de importe.** Coloca más multas que terminan en cobro al principio de la lista que el modelo, al 10, 20 y 30 % de la cola, y en la lista completa (AUC 0,535 frente a 0,526). La regla de selección se fijó antes de mirar el año de prueba: el modelo sustituye a la regla solo si es mejor más allá del intervalo bootstrap, y no lo es.
+- **El modelo aprendió patrones que no duraron.** En 2008 quedó por debajo de un orden al azar (AUC 0,476). Por eso la división sigue el tiempo: una división al azar habría mezclado años y lo habría ocultado.
+- **Ninguno de los dos órdenes separa con fuerza los desenlaces.** Lo que el sistema sabe en la fecha del envío dice poco sobre si una persona pagará. La mejora es real pero modesta: 105 multas más que terminan en cobro entre las primeras 842 de las que tendría una lista sin orden.
 
 ## Qué demuestra
 
-- Partir de una línea base que el negocio ya entiende y añadir aprendizaje automático solo si la supera.
-- Separar los datos antes de cualquier ajuste, ajustar en validación y usar la prueba una sola vez.
-- Informar un resultado negativo: aquí el modelo no se ganó su lugar.
+- Partir de una regla que el negocio ya entiende y añadir aprendizaje automático solo si la supera.
+- Dividir por tiempo antes de cualquier ajuste, para que el año de prueba sea de verdad posterior a los de entrenamiento.
+- Informar un resultado negativo con datos reales: aquí el modelo no se ganó su lugar, y el caso explica por qué.
 
 ## Reproducir
 
 ```bash
 cd 05-applied-ai-for-business-operations
-PYTHONPATH=src python -m ai_ops.evaluate --seed 42
+PYTHONPATH=src python -m ai_ops.evaluate
 ```
 
-El comando imprime los conteos de la matriz de confusión que respaldan cada número de esta página (`tp`, `false_positives`, `false_negatives`).
+El comando imprime todas las cifras de esta página.

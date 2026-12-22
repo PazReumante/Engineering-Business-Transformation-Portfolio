@@ -1,68 +1,118 @@
-"""Seeded synthetic generator of operational exceptions (100 % synthetic, no real data).
+"""Read the public Road Traffic Fine Management Process log and build one record per fine.
 
-Each record is one incident. The label ``critical`` is produced by a written
-protocol (see ``protocol_score``) plus reviewer-judgement noise near the boundary.
+The log is the real record of an information system that managed road traffic
+fines (de Leoni and Mannhardt, 2015, 4TU.ResearchData,
+doi:10.4121/uuid:270fd440-1057-4fb9-89a9-b699b47990f5). The same file feeds case
+03; this case reads it from there and does not keep a second copy.
+
+The question: when a fine is mailed and is still unpaid, will it end in credit
+collection? Every feature is known on the mailing date. The label is what the
+log records afterwards. Standard library only.
 """
-import random
+from __future__ import annotations
 
-INCIDENT_TYPES = (
-    "missing_data", "duplicate_record", "late_approval",
-    "sync_failure", "quality_deviation", "access_issue",
-)
-FEATURES = ("age_days", "severity", "completeness", "dependency_count")
-CRITICAL_THRESHOLD = 5.0
-# Std. dev. of the reviewer-judgement noise added to the protocol score. Justification: two
-# reviewers applying the same protocol disagree on cases near the threshold (about one score
-# point). Noise is on the score, not a random label flip, so only borderline cases change.
-LABEL_NOISE_SD = 0.8
-SEVERITY_POINTS = {1: 0, 2: 0, 3: 1, 4: 2, 5: 4}
+import csv
+import datetime as dt
+import gzip
+from pathlib import Path
+from typing import Dict, Iterable, Iterator, List, Optional, Tuple
+
+DATA_FILE = (Path(__file__).resolve().parents[3] / "03-real-estate-operations-optimisation"
+             / "data" / "road-traffic-fines" / "events.csv.gz")
+
+CREATE = "Create Fine"
+SEND = "Send Fine"
+PAYMENT = "Payment"
+COLLECTION = "Send for Credit Collection"
+NOT_DISMISSED = "NIL"
+
+FIRST_YEAR = 2000
+TRAIN_LAST_YEAR = 2007
+VALIDATION_YEAR = 2008
+TEST_YEAR = 2009
+LOG_END = dt.date(2013, 6, 18)
+
+NUMERIC = ("amount", "expense", "points", "days_to_send")
+CATEGORICAL = ("vehicle_class", "article")
+Record = Dict[str, object]
 
 
-def protocol_score(severity, age_days, dependency_count, completeness):
-    """Written protocol: points for severity, age, dependants and missing information."""
-    pts = SEVERITY_POINTS[severity]
-    pts += 2 if age_days >= 14 else (1 if age_days >= 7 else 0)
-    pts += 2 if dependency_count >= 3 else (1 if dependency_count >= 1 else 0)
-    pts += 1 if completeness < 0.5 else 0
-    return float(pts)
+def _cents(text: str) -> Optional[int]:
+    return round(float(text) * 100) if text else None
 
 
-def generate(n, seed):
-    """Return ``n`` synthetic incidents as a list of dicts, reproducible from ``seed``."""
-    rng = random.Random(seed)
-    rows = []
-    for i in range(n):
-        severity = rng.choices([1, 2, 3, 4, 5], weights=[30, 28, 24, 13, 5])[0]
-        age = min(60, int(rng.expovariate(1 / 6.0)))
-        completeness = round(min(1.0, max(0.0, rng.betavariate(5, 2))), 2)
-        deps = min(6, int(rng.expovariate(1 / 1.2)))
-        score = protocol_score(severity, age, deps, completeness)
-        noisy = score + rng.gauss(0.0, LABEL_NOISE_SD)
-        rows.append({
-            "incident_id": "SYN-%05d" % i,
-            "incident_type": rng.choice(INCIDENT_TYPES),
-            "age_days": age,
-            "severity": severity,
-            "completeness": completeness,
-            "dependency_count": deps,
-            "critical": int(noisy >= CRITICAL_THRESHOLD),
-            "synthetic": True,
+def read_events(path: Path = DATA_FILE) -> Iterator[Dict[str, str]]:
+    """Yield the log's rows as dictionaries, in case and time order."""
+    with gzip.open(path, "rt", newline="", encoding="utf-8") as handle:
+        yield from csv.DictReader(handle)
+
+
+def build_records(events: Iterable[Dict[str, str]]) -> List[Record]:
+    """One record per fine that was mailed, not dismissed and still unpaid on the mailing date."""
+    cases: Dict[str, Dict[str, object]] = {}
+    for row in events:
+        case = cases.setdefault(row["case_id"], {"payments": []})
+        activity, day = row["activity"], dt.date.fromisoformat(row["date"])
+        if activity == CREATE:
+            case.update(created=day, amount=_cents(row["amount"]), points=int(row["points"] or 0),
+                        article=row["article"], vehicle_class=row["vehicle_class"],
+                        dismissal=row["dismissal"])
+        elif activity == SEND and "sent" not in case:
+            case.update(sent=day, expense=_cents(row["expense"]) or 0)
+        elif activity == PAYMENT:
+            payments = case["payments"]
+            assert isinstance(payments, list)
+            payments.append(day)
+        elif activity == COLLECTION and "collected" not in case:
+            case["collected"] = day
+    records: List[Record] = []
+    for case_id, case in cases.items():
+        created, sent = case.get("created"), case.get("sent")
+        if not isinstance(created, dt.date) or not isinstance(sent, dt.date):
+            continue
+        payments = case["payments"]
+        assert isinstance(payments, list)
+        if case.get("dismissal") != NOT_DISMISSED or any(p <= sent for p in payments):
+            continue
+        amount, expense = case["amount"], case["expense"]
+        assert isinstance(amount, int) and isinstance(expense, int)
+        records.append({
+            "case_id": case_id,
+            "year": created.year,
+            "amount": amount / 100,
+            "expense": expense / 100,
+            "points": case["points"],
+            "days_to_send": (sent - created).days,
+            "vehicle_class": case["vehicle_class"],
+            "article": case["article"],
+            "collection": int("collected" in case),
         })
-    return rows
+    records.sort(key=lambda r: str(r["case_id"]))
+    return records
 
 
-def split(rows, seed, fractions=(0.6, 0.2, 0.2)):
-    """Stratified train/validation/test split. Must be called BEFORE any fitting/scaling."""
-    rng = random.Random(seed)
-    parts = ([], [], [])
-    for label in (0, 1):
-        grp = [r for r in rows if r["critical"] == label]
-        rng.shuffle(grp)
-        a = int(len(grp) * fractions[0])
-        b = a + int(len(grp) * fractions[1])
-        parts[0].extend(grp[:a])
-        parts[1].extend(grp[a:b])
-        parts[2].extend(grp[b:])
-    for p in parts:
-        rng.shuffle(p)
-    return parts
+def load(path: Path = DATA_FILE) -> List[Record]:
+    """Records of the whole log (see ``build_records``)."""
+    return build_records(read_events(path))
+
+
+def split(records: Iterable[Record]) -> Tuple[List[Record], List[Record], List[Record]]:
+    """Split by the year the fine was created: train 2000-2007, validation 2008, test 2009.
+
+    Time order is kept so that the model is always scored on later fines than the ones it
+    learned from. Fines created after 2009 are left out because many of them had not yet
+    reached their end when the log closed on 2013-06-18.
+    """
+    train: List[Record] = []
+    validation: List[Record] = []
+    test: List[Record] = []
+    for record in records:
+        year = record["year"]
+        assert isinstance(year, int)
+        if FIRST_YEAR <= year <= TRAIN_LAST_YEAR:
+            train.append(record)
+        elif year == VALIDATION_YEAR:
+            validation.append(record)
+        elif year == TEST_YEAR:
+            test.append(record)
+    return train, validation, test

@@ -1,41 +1,61 @@
-# Ficha de datos: excepciones operativas sintéticas
+# Data card: multas de tráfico enviadas y sin pagar
 
-**Etiqueta de evidencia:** simulación (datos sintéticos generados desde cero para este caso). Versión en inglés: [data-card.md](data-card.md).
+**Etiqueta de evidencia:** reconstrucción con datos públicos. Versión en inglés: [data-card.md](data-card.md).
 
-## Resumen
+## Fuente
 
-Cada fila es una excepción operativa (incidencia). Las genera `src/ai_ops/dataset.py` con semilla fija (por defecto 42, 6000 filas). No se publica ningún archivo de datos: se regenera con el comando de abajo.
+de Leoni, M. y Mannhardt, F. (2015). *Road Traffic Fine Management Process*. 4TU.ResearchData. <https://doi.org/10.4121/uuid:270fd440-1057-4fb9-89a9-b699b47990f5>. Los metadatos del registro lo describen como un registro real de una fuente gubernamental, con derechos declarados como "Public".
+
+El caso lee la copia que guarda el caso 03, [`events.csv.gz`](../../03-real-estate-operations-optimisation/data/road-traffic-fines/README.es.md) (561.470 eventos en 150.370 multas, sha256 `9a1f0bd2720c6f95784c5c840b2e6bc7e0412a18b7d46139b094b68bc1f7de1b`). Esa página indica la descarga, el commit y cada paso de la conversión. Aquí no se guarda una segunda copia.
+
+## Qué multas
+
+`src/ai_ops/dataset.py` construye un registro por cada multa que cumple tres condiciones:
+
+1. Se envió por correo (`Send Fine`).
+2. No se anuló al crearse (`dismissal` es `NIL`).
+3. No consta ningún pago hasta la fecha del envío, incluida.
+
+Quedan 102.914 multas. Son la cola que tendría un equipo: la carta ya salió y el dinero no ha llegado.
 
 ## Campos
 
-| Campo | Tipo | Generación |
-|---|---|---|
-| `incident_id` | texto `SYN-nnnnn` | secuencial, marca la fila como sintética |
-| `incident_type` | 1 de 6 tipos genéricos | uniforme |
-| `age_days` | entero 0-60 | exponencial, media 6 días |
-| `severity` | entero 1-5 | pesos 30/28/24/13/5 |
-| `completeness` | decimal 0-1 | Beta(5,2), 2 decimales |
-| `dependency_count` | entero 0-6 | exponencial, media 1,2 |
-| `critical` | 0/1 | etiqueta, ver abajo |
-| `synthetic` | booleano | siempre `true` |
+Cada variable se conoce en la fecha del envío; la etiqueta es lo que el registro anota después.
 
-## Etiqueta y ruido justificado
+| Campo | Significado |
+|---|---|
+| `case_id` | Identificador de la multa en el registro |
+| `year` | Año en que se creó la multa |
+| `amount` | Importe de la multa, euros |
+| `expense` | Gasto postal cargado en el envío, euros |
+| `points` | Puntos del carné |
+| `days_to_send` | Días desde la creación hasta el envío |
+| `vehicle_class` | Clase de vehículo, tal como se publicó |
+| `article` | Artículo legal, tal como se publicó |
+| `collection` | 1 si la multa llegó después a `Send for Credit Collection`; si no, 0 |
 
-La etiqueta sale de un protocolo escrito (`protocol_score`): puntos por severidad (0/0/1/2/4), antigüedad (>=7 días: 1, >=14: 2), dependientes (>=1: 1, >=3: 2) y completitud menor a 0,5 (1). Un caso es crítico si la puntuación más el ruido llega a 5. El ruido es gaussiano (desviación 0,8 puntos) y modela dos revisores que discrepan cerca del umbral. Se suma a la puntuación, no a la etiqueta, así que solo cambian los casos límite. Cerca del 4 % de las filas son críticas.
+## División por tiempo
 
-## Limitaciones conocidas
+| Parte | Años de creación | Multas | Terminaron en cobro |
+|---|---|---|---|
+| Entrenamiento | 2000-2007 | 71.316 | 58,8 % |
+| Validación | 2008 | 8.106 | 54,4 % |
+| Prueba | 2009 | 8.422 | 56,5 % |
 
-- La etiqueta viene de la misma familia de reglas que el baseline, que queda favorecido por construcción. Los resultados no muestran cómo funcionarían reglas o modelos en operaciones reales.
-- Distribuciones, pesos y la prevalencia del 4 % son supuestos, no mediciones.
-- Variables independientes; sin orden temporal ni estacionalidad.
+El modelo siempre se evalúa con multas posteriores a las que usó para aprender. Las multas creadas desde 2010 quedan fuera: el registro termina el 2013-06-18 y muchas de ellas aún no habían llegado a su final. Para las multas de 2009 el registro abarca al menos 1.265 días más; en los años anteriores, el 2,0 % de las multas que llegaron a cobro lo hicieron después de ese plazo, lo que acota la parte de los desenlaces de 2009 que el registro podría no recoger todavía.
+
+## Límites conocidos
+
+- El registro anota lo que hizo el sistema, no por qué una persona pagó o no. No describe al infractor, así que las variables describen solo la multa.
+- Una administración y una década: el resultado es evidencia sobre este proceso, no una regla para cualquier proceso de cobro.
 
 ## Privacidad
 
-No se nombra ni modela ninguna empresa, sitio, entidad o persona real. No se usó ningún original privado.
+Los casos solo llevan un código. La conversión elimina las columnas `org:resource` y `matricola`. No se nombra a ninguna persona.
 
-## Regenerar
+## Reproducir
 
 ```bash
 cd 05-applied-ai-for-business-operations
-PYTHONPATH=src python -m ai_ops.evaluate --n 6000 --seed 42
+PYTHONPATH=src python -m ai_ops.evaluate
 ```

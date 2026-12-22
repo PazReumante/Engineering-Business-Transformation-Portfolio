@@ -54,8 +54,8 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## AI: Applied AI for Business Operations
 
 - **Status:** project ongoing. Demo not started. Case not published.
-- **What exists today:** one document of academic evidence about a 2024 group project (draft, pending quality review). The business case, code, tests and demo are not written yet. See [the project README](../../05-applied-ai-for-business-operations/README.md).
-- **What you will be able to do once the demo exists:** not yet defined. The planned business case is a prototype on synthetic data, compared with a baseline and reviewed by a person.
+- **What exists today:** one document of academic evidence about a 2024 group project, and a business case on a public log of road traffic fines: a rule and a model that order unpaid fines for follow-up, with code, tests and results. The demo is not written yet. See [the project README](../../05-applied-ai-for-business-operations/README.md).
+- **What you will be able to do once the demo exists:** see the follow-up list for a year of real fines, with the reason for each position, and compare the rule with the model.
 - **Usage instructions:** to be written when a demo exists.
 
 ## Out of scope for the current stage

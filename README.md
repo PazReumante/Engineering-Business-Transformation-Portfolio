@@ -10,7 +10,7 @@ Open to roles in Data Science, AI, Business Intelligence, Process Automation and
 
 Five case studies drawn from my studies and professional work, each with runnable code and automated tests. Three worth opening first:
 
-- **Applied AI:** to flag critical operational exceptions, a written rule set caught 35 of 45 with 57 alerts; a trained model caught the same 35 with 64 alerts, and a severity-only rule caught 39 but sent 195 to reviewers. I kept the rule set. [Results](05-applied-ai-for-business-operations/docs/results.md)
+- **Applied AI:** on 8,422 real unpaid road traffic fines from a public log, following up the highest amounts first put 581 collection-bound fines in the first 842 of the list, against 522 for a trained model and 476 with no order. I kept the rule. [Results](05-applied-ai-for-business-operations/docs/results.md)
 - **SCADA toolkit:** my 2018 Excel filter for a reverse-osmosis plant, recreated in Python and as a macro workbook, run on public seawater RO data, plus what I would add today: normalised indicators and a cleaning rule tested against 18 real cleanings. [2018 and today](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.md)
 - **Operational and financial control:** the method I used in 2026 to split a shared workbook into an operational control and a financial control, with my original files published without company names, plus ten automatic checks on a real public log of 150,370 cases that find what the row-by-row control could not see. [What I found and did](03-real-estate-operations-optimisation/README.md#what-i-found-what-i-did-how-i-would-improve-it)
 
@@ -22,7 +22,7 @@ Five case studies drawn from my studies and professional work, each with runnabl
 | [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | 2018 filter recreated in Python and a macro workbook, on public RO data, with normalised indicators and tests |
 | [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | My 2026 operational and financial control files without company names, and today's automatic checks on a public event log, with tests |
 | [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
-| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
+| [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and a follow-up order for unpaid fines on a public log, with tests |
 
 **Status** is the official status from [projects.yaml](projects.yaml), which always lists exactly these five projects. **Built so far** summarises the [What exists today](#what-exists-today) table. The SCADA toolkit runs on public plant data, its tests included, and the Real Estate case runs on a public event log; the other prototypes run on synthetic data built for this portfolio.
 
@@ -66,7 +66,7 @@ The principles behind the projects, and where each one shows:
 
 - **Evidence before assumptions.** Every claim carries a label: historical, inspected artefact, reconstruction, simulation or prototype.
 - **Standardisation before automation.** The BPA pipeline brings seven source layouts to one format before computing any KPI.
-- **Simplicity before complexity.** In the applied AI case a trained model did not beat a written rule set, so the rule set stayed.
+- **Simplicity before complexity.** In the applied AI case a trained model did not beat a simple rule on real data, so the rule stayed.
 - **Reproducibility before demonstration.** Figures can be recomputed from the code and data in this repository; a demo is published only after it meets the [demo contract](docs/demo-contract.md).
 - **Continuous improvement.** The SCADA case sets my 2018 filter beside what I would build today.
 - **Maintainability by design.** Pinned dependencies, automated tests and CI checks on every change.
@@ -101,7 +101,7 @@ Verified against the repository tree on 2026-12-14. Status labels: **historical 
 | RE: ten automatic checks across operations, finance and payments, with findings and tests | [Today's version](03-real-estate-operations-optimisation/version-today-control-checks/README.md) | prototype (public data); review pending |
 | BPA: KPI dictionary for seven fictitious contracts, ETL, migration and KPI code with tests; anonymous recovery case | [KPI dictionary](04-business-process-automation/docs/kpi-dictionary.md), [ETL and migration](04-business-process-automation/docs/etl-migration.md), [recovery case](04-business-process-automation/docs/service-recovery-case.md) | simulation / prototype |
 | AI: academic group project evidence (2024) | [Academic evidence](05-applied-ai-for-business-operations/docs/academic-evidence.md) | historical (declared); draft, review pending |
-| AI: business case (exception prioritisation): synthetic dataset, rule baseline, model and evaluation | [Model card](05-applied-ai-for-business-operations/docs/model-card.md), [data card](05-applied-ai-for-business-operations/docs/data-card.md) | prototype (synthetic data); review pending |
+| AI: business case (follow-up order for unpaid fines): public fines log, rule baseline, model and evaluation | [Model card](05-applied-ai-for-business-operations/docs/model-card.md), [data card](05-applied-ai-for-business-operations/docs/data-card.md) | rebuilt on public data |
 | Case studies with twelve sections for SCADA, RE, BPA and AI | none | pending |
 | A live demo for each project | none; every `demo_status` is not started in [projects.yaml](projects.yaml) | pending |
 | Implementation documentation and business impact for every case | only where linked above; remaining sections are not written | pending |

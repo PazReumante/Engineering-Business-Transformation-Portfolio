@@ -1,5 +1,8 @@
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -7,41 +10,78 @@ from ai_ops import baseline, dataset, evaluate  # noqa: E402
 from ai_ops.model import LogisticModel  # noqa: E402
 
 
-def test_generator_is_reproducible_and_labelled_synthetic():
-    a, b = dataset.generate(200, 7), dataset.generate(200, 7)
-    assert a == b
-    assert a != dataset.generate(200, 8)
-    assert all(r["synthetic"] and r["incident_id"].startswith("SYN-") for r in a)
-    assert 0.03 < sum(r["critical"] for r in a) / len(a) < 0.5
+@pytest.fixture(scope="module")
+def records():
+    return dataset.load()
 
 
-def test_split_is_disjoint_stratified_and_complete():
-    rows = dataset.generate(1000, 1)
-    tr, va, te = dataset.split(rows, 1)
-    ids = [r["incident_id"] for p in (tr, va, te) for r in p]
-    assert len(ids) == len(set(ids)) == 1000
-    rates = [sum(r["critical"] for r in p) / len(p) for p in (tr, va, te)]
-    assert max(rates) - min(rates) < 0.02
+@pytest.fixture(scope="module")
+def result(records):
+    return evaluate.run(records=records, n_boot=10, epochs=15)
 
 
-def test_protocol_rules_known_cases():
-    hi = {"severity": 5, "age_days": 8, "dependency_count": 1, "completeness": 0.9}
-    lo = {"severity": 2, "age_days": 1, "dependency_count": 0, "completeness": 0.9}
-    assert baseline.predict([hi, lo]) == [1, 0]
-    assert "severity 5" in baseline.explain(hi)[1]
+def test_records_come_from_the_public_log(records):
+    assert dataset.DATA_FILE.is_file()
+    ids = [r["case_id"] for r in records]
+    assert len(ids) == len(set(ids)) > 100_000
+    assert all(r["collection"] in (0, 1) and r["days_to_send"] >= 0 for r in records)
 
 
-def test_scaler_uses_train_statistics_only():
-    rows = dataset.generate(500, 3)
-    tr, va, _ = dataset.split(rows, 3)
-    m = LogisticModel(epochs=5).fit(tr)
-    n = len(tr)
-    assert abs(m.mean[0] - sum(r["age_days"] for r in tr) / n) < 1e-9
+def test_population_rules_on_real_cases():
+    events = list(dataset.read_events())
+    cases = {}
+    for row in events:
+        cases.setdefault(row["case_id"], []).append(row)
+    kept = {r["case_id"] for r in dataset.build_records(events)}
+    dismissed = next(c for c, rows in cases.items()
+                     if rows[0]["dismissal"] not in ("NIL", "") and len(rows) > 1)
+    never_sent = next(c for c, rows in cases.items()
+                      if all(r["activity"] != dataset.SEND for r in rows))
+    paid_first = next(c for c, rows in cases.items()
+                      if [r["activity"] for r in rows][:3] == [dataset.CREATE, dataset.PAYMENT,
+                                                               dataset.SEND])
+    assert not {dismissed, never_sent, paid_first} & kept
 
 
-def test_metrics_and_end_to_end_is_deterministic():
-    m = evaluate.metrics([1, 1, 0, 0], [1, 0, 1, 0])
-    assert m["recall"] == 0.5 and m["precision"] == 0.5 and m["false_positives"] == 1
-    r1, r2 = evaluate.run(n=800, seed=5), evaluate.run(n=800, seed=5)
-    assert r1 == r2 and r1["human_review_required"] is True
-    assert r1["selected"] in ("logistic_model", "protocol_rules (baseline)")
+def test_split_follows_time_and_is_disjoint(records):
+    train, val, test = dataset.split(records)
+    assert {r["year"] for r in train} <= set(range(2000, 2008))
+    assert {r["year"] for r in val} == {2008} and {r["year"] for r in test} == {2009}
+    ids = [r["case_id"] for p in (train, val, test) for r in p]
+    assert len(ids) == len(set(ids))
+
+
+def test_rule_shows_its_reason(records):
+    score, reasons = baseline.explain(records[0])
+    assert score == records[0]["amount"] and reasons[0].startswith("amount ")
+    assert baseline.score(records[:3]) == [r["amount"] for r in records[:3]]
+
+
+def test_scaler_uses_train_statistics_only(records):
+    train, _, _ = dataset.split(records)
+    m = LogisticModel(epochs=1).fit(train)
+    assert abs(m.mean[3] - sum(r["days_to_send"] for r in train) / len(train)) < 1e-6
+    assert all(0.0 < p < 1.0 for p in m.score(train[:50]))
+
+
+def test_metrics_on_known_values():
+    assert evaluate.auc([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8]) == 0.75
+    assert evaluate.auc([0, 1], [0.5, 0.5]) == 0.5
+    with pytest.raises(ValueError):
+        evaluate.auc([1, 1], [0.1, 0.2])
+    assert evaluate.top_share([1, 0, 1, 0], [0.9, 0.8, 0.1, 0.2], ["a", "b", "c", "d"], 0.5) == 0.5
+
+
+def test_end_to_end_is_deterministic_and_keeps_a_person_in_charge(records, result):
+    assert result == evaluate.run(records=records, n_boot=10, epochs=15)
+    assert result["human_review_required"] is True
+    assert result["selected"] in ("logistic_model", "amount_rule (baseline)")
+    low, high = result["auc_difference_ci95"]
+    assert low <= high
+
+
+def test_main_prints_json(monkeypatch, capsys):
+    monkeypatch.setattr(evaluate, "run", lambda path: {"selected": "x", "path": str(path)})
+    monkeypatch.setattr(sys, "argv", ["evaluate"])
+    evaluate.main()
+    assert json.loads(capsys.readouterr().out)["selected"] == "x"
