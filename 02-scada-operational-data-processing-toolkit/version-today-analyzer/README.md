@@ -10,7 +10,7 @@ A web page that takes the raw export of an RO plant's SCADA and returns what the
 |---|---|
 | [`index.html`](index.html) | The analyzer page. |
 | [`motor.js`](motor.js) | Calculation engine: file reading, column detection, normalisation, windows and control charts. |
-| [`eswrt.json`](eswrt.json) | Cleaning history the page loads: daily normalised DP per train and 18 real cleanings (ESWRT). |
+| [`eswrt.json`](eswrt.json) | Log the page loads (ESWRT): per train, the daily normalised DP and the three daily indicators (flow, salt passage and DP), plus the 18 real cleanings. |
 | [`build_eswrt_json.py`](build_eswrt_json.py) | Rebuilds `eswrt.json` from [`../data/eswrt/`](../data/eswrt/). |
 | [`output-today-ro-indicators.xlsx`](output-today-ro-indicators.xlsx) | Normalised indicators per window on the public NREL export, made by `scada_toolkit.ro_kpis`. |
 | `output-today-ro-indicators.png`, `cleaning-rule-eswrt.png` | Views of the indicators and of the cleaning rule, made by `scada_toolkit.views`. |
@@ -31,8 +31,9 @@ python -m http.server 8000
 Then open <http://localhost:8000/version-today-analyzer/>.
 
 1. The page loads the public NREL export from [`../data/nrel_export.csv.gz`](../data/) as an example.
-2. To analyse another plant, load its CSV or Excel export. If a column name is not recognised, assign it under **Columnas y unidades**; the assignment is kept in the browser for the next file with the same columns.
-3. Move the thresholds to see their effect, and use **Exportar a Excel** for the results. No cell in the workbook is left empty: where there is no figure, the cell says why, for example «no aplica: ventana cobertura baja». The fonts and the Excel library load from the internet.
+2. To analyse another plant, load its CSV or Excel export. The page recognises the columns by name, in Spanish or English, and proposes the units and the date format. If a column is not recognised, the page says which one is missing.
+3. The **Intervalo** (interval) is typed in, in minutes, hours or days. At 1 day or more, the section **Tendencia de 2 años con el intervalo elegido** applies that interval to the ESWRT log (3 trains, 772 days, 332 with data per train, 18 cleanings): permeate flow, salt passage and differential pressure, each as the worsening against the reference of its cycle between cleanings. With 15-day windows and 80 % minimum coverage, 18 of 52 windows per train are valid, because the continuous daily record starts around day 495.
+4. Move the thresholds to see their effect, and use **Exportar a Excel** for the results. No cell in the workbook is left empty: where there is no figure, the cell says why, for example «no aplica: ventana cobertura baja». The fonts and the Excel library load from the internet.
 
 ## Results on public data
 

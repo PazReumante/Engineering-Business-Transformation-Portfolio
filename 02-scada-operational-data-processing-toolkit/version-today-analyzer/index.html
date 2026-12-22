@@ -38,7 +38,7 @@ select,input[type=number],input[type=text]{min-height:44px;padding:0 10px;border
 label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 label.file input{position:absolute;opacity:0;width:1px;height:1px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
-.bar label.f{display:flex;gap:8px;align-items:center}
+.bar label.f,.bar div.f{display:flex;gap:8px;align-items:center}
 #estado{margin-top:12px;min-height:24px;font-size:15px}
 #estado b{font-weight:700}
 .prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px;max-width:420px}
@@ -124,15 +124,16 @@ th{font-size:12.5px;letter-spacing:.02em}td.t{font-family:var(--sans)}td.t small
   <div class="bar">
    <label class="file" for="archivo">Cargar export (CSV o Excel)<input type="file" id="archivo" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm"></label>
    <button id="ejemplo" type="button">Usar datos de ejemplo</button>
-   <label class="f" for="intervalo">Intervalo
-    <select id="intervalo">
-     <option value="1">1 min</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option><option value="120">2 horas</option><option value="360">6 horas</option><option value="720">12 horas</option><option value="1440">1 día</option>
-    </select>
-   </label>
+   <div class="f" role="group" aria-labelledby="lInt">
+    <label id="lInt" for="intervaloN">Intervalo</label>
+    <input type="number" id="intervaloN" min="1" step="1" value="10" inputmode="numeric" style="width:6.5em" aria-describedby="intMsg">
+    <select id="intervaloU" aria-label="Unidad del intervalo"><option value="1" selected>minutos</option><option value="60">horas</option><option value="1440">días</option></select>
+   </div>
   </div>
+  <p class="small" id="intMsg" role="status" aria-live="polite"></p>
   <div id="estado" role="status" aria-live="polite">Preparando los datos de ejemplo…</div>
   <div class="prog" id="prog" hidden><i></i></div>
-  <details class="cfg" id="cfg">
+  <details class="cfg" id="cfg" hidden>
    <summary>Columnas y unidades</summary>
    <p class="small">Las columnas se asignan por su nombre, en español o inglés, incluidas abreviaturas como P, Q, CE o EC. Si el export usa códigos de instrumento (por ejemplo PIT-101), elige cada columna aquí: junto a cada nombre aparece su mediana o su primer valor, para reconocerla. Las marcadas con * son obligatorias. Los tres caudales deben estar en la misma unidad.</p>
    <p class="small" id="mapaMsg" role="status" aria-live="polite"></p>
@@ -184,6 +185,21 @@ th{font-size:12.5px;letter-spacing:.02em}td.t{font-family:var(--sans)}td.t small
     <p class="note" id="nota"></p>
    </aside>
   </div>
+
+  <section class="panel sec" aria-labelledby="tLargo" id="secLargo">
+   <h2 id="tLargo">Tendencia de 2 años con el intervalo elegido</h2>
+   <p class="small">Con intervalos de 1 día o más, un export de pocas horas no llena ninguna ventana. Esta sección aplica el mismo intervalo al historial público ESWRT: una planta de ósmosis inversa con 3 trenes, 772 días de registro, 332 con dato por tren, y 18 limpiezas registradas. Cada indicador mide el empeoramiento respecto de la referencia de su ciclo entre limpiezas, de 0 % a 100 %: cuánto bajó el caudal de permeado y cuánto subieron el paso de sales y la presión diferencial. Cada punto es la media de los días con dato de su ventana. La cobertura mínima y los umbrales son los de la sección de indicadores.</p>
+   <p id="largoFrase" class="lead" style="color:var(--ink)" role="status" aria-live="polite">Cargando el historial ESWRT…</p>
+   <div id="largoCaja" hidden>
+    <div class="tabs" role="tablist" id="tabsLargo">
+     <button role="tab" type="button" data-t="q" aria-selected="true">Caudal de permeado</button>
+     <button role="tab" type="button" data-t="sp" aria-selected="false">Paso de sales</button>
+     <button role="tab" type="button" data-t="dp" aria-selected="false">Presión diferencial</button>
+    </div>
+    <div class="chart" id="chartLargo"><svg id="svgLargo" height="384" role="img" aria-label="Empeoramiento por ventana en los trenes A, B y C"></svg><div class="tip" id="tipLargo"></div></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Media de la ventana</span><span><i style="background:var(--acc);height:10px;width:10px;border-radius:50%;outline:1.5px solid var(--brick)"></i>Supera el umbral</span><span><i style="background:var(--brick)"></i>Umbral</span><span><i style="background:var(--ink);width:3px;height:12px"></i>Limpieza registrada</span><span><i style="background:var(--shade);height:10px;outline:1px solid var(--line)"></i>Ventana sin cobertura suficiente</span></div>
+   </div>
+  </section>
 
   <section class="panel sec" aria-labelledby="t18">
    <h2 id="t18">Filtro de 2018 y analizador actual</h2>
@@ -349,8 +365,32 @@ const ALERTA = { q: 'caudal normalizado bajo', sp: 'paso de sales alto', dp: 'DP
 const S = { tab: 'q', pagina: 0, datos: null, res: null, archivo: '', ejemplo: false, hist: null, eswrt: null };
 let guardado = {};
 try { guardado = JSON.parse(localStorage.getItem('scada-ajustes') || '{}'); } catch (e) { guardado = {}; }
-for (const id of ['intervalo', 'uQ', 'uSP', 'uDP', 'uB', 'uC', 'uR']) if (guardado[id] !== undefined) $(id).value = guardado[id];
-const guardar = () => { try { const g = {}; for (const id of ['intervalo', 'uQ', 'uSP', 'uDP', 'uB', 'uC', 'uR']) g[id] = $(id).value; localStorage.setItem('scada-ajustes', JSON.stringify(g)); } catch (e) {} };
+// Intervalo: un número entero y su unidad (minutos, horas o días), hasta 365 días.
+const MAX_MIN = 525600;
+let minVal = 10;
+function leerIntervalo() {
+  const n = +$('intervaloN').value, f = +$('intervaloU').value;
+  const entero = $('intervaloN').value.trim() !== '' && Number.isInteger(n) && n >= 1;
+  const ok = entero && n * f <= MAX_MIN;
+  $('intMsg').textContent = ok ? '' : entero ? 'El intervalo puede llegar hasta 365 días.' : 'Escribe un número entero de 1 o más.';
+  $('intervaloN').setAttribute('aria-invalid', String(!ok));
+  if (ok) minVal = n * f;
+  return ok;
+}
+const minutosIntervalo = () => minVal;
+function etiqIntervalo(m) {
+  if (m % 1440 === 0) { const d = m / 1440; return d + (d === 1 ? ' día' : ' días'); }
+  if (m % 60 === 0) { const h = m / 60; return h + (h === 1 ? ' hora' : ' horas'); }
+  return m + ' min';
+}
+if (guardado.intervaloN === undefined && guardado.intervalo !== undefined) {
+  const m = +guardado.intervalo;
+  guardado.intervaloU = m % 1440 === 0 ? '1440' : m % 60 === 0 ? '60' : '1';
+  guardado.intervaloN = String(m / +guardado.intervaloU);
+}
+for (const id of ['intervaloN', 'intervaloU', 'uQ', 'uSP', 'uDP', 'uB', 'uC', 'uR']) if (guardado[id] !== undefined) $(id).value = guardado[id];
+leerIntervalo();
+const guardar = () => { try { const g = {}; for (const id of ['intervaloN', 'intervaloU', 'uQ', 'uSP', 'uDP', 'uB', 'uC', 'uR']) g[id] = $(id).value; localStorage.setItem('scada-ajustes', JSON.stringify(g)); } catch (e) {} };
 
 const estado = (html) => { $('estado').innerHTML = html; };
 const progreso = (f) => { const p = $('prog'); if (f === null) { p.hidden = true; return; } p.hidden = false; p.firstElementChild.style.width = Math.min(100, f * 100) + '%'; };
@@ -429,7 +469,6 @@ function dibujarMapa() {
   const opts = j => `<option value="">— sin columna —</option>` + D.cabeceras.map((c, i) => `<option value="${i}"${i === j ? ' selected' : ''}>${esc(c || 'columna ' + (i + 1))}${D.muestra[i] ? ' · ' + esc(D.muestra[i]) : ''}</option>`).join('');
   $('mapa').innerHTML = M.ROLES.map(r => `<label for="rol-${r.id}" class="${r.req ? 'req' : ''}">${r.nombre}<select id="rol-${r.id}" data-rol="${r.id}">${opts(D.roles[r.id])}</select></label>`).join('');
   const falta = M.ROLES.filter(r => r.req && D.roles[r.id] === undefined);
-  if (falta.length) $('cfg').open = true;
 }
 $('mapa').addEventListener('change', e => {
   const r = e.target.dataset.rol; if (!r) return;
@@ -468,7 +507,7 @@ $('fFecha').addEventListener('change', () => { if (S.datos) { S.datos.tiempo = n
 
 function config() {
   return {
-    minutos: +$('intervalo').value,
+    minutos: minutosIntervalo(),
     unidades: { pres: $('uPres').value, cond: $('uCond').value, temp: $('uTemp').value },
     nBase: +$('uB').value, coberturaMin: +$('uC').value, ndpMin: 10,
     umbrales: { q: +$('uQ').value, sp: +$('uSP').value, dp: +$('uDP').value },
@@ -480,9 +519,9 @@ async function ejecutar(nuevo) {
   const falta = M.ROLES.filter(r => r.req && D.roles[r.id] === undefined);
   if (falta.length) {
     progreso(null);
-    estado(`Falta indicar ${falta.map(r => r.nombre.toLowerCase()).join(', ')}. Elige la columna en <b>Columnas y unidades</b>.`);
+    estado(`No reconocí la columna de ${falta.map(r => r.nombre.toLowerCase()).join(', ')} por su nombre. Usa nombres como «Caudal permeado» o «Presión alimentación», en español o inglés.`);
     limpiarResultados();
-    $('cfg').open = true; return;
+    return;
   }
   estado(`Analizando ${ni(D.filas)} lecturas…`); progreso(0.6); await pausa();
   try {
@@ -494,7 +533,7 @@ async function ejecutar(nuevo) {
         : M.aTiempo(col(D.roles.t), $('fFecha').value);
     }
     const malas = D.tiempo.reduce((s, x) => s + (Number.isFinite(x) ? 0 : 1), 0);
-    if (malas > D.filas * 0.5) throw new Error('la columna de fecha y hora no tiene un formato reconocido. Revisa Columnas y unidades; si la hora va en otra columna, indícala en Hora.');
+    if (malas > D.filas * 0.5) throw new Error('la columna de fecha y hora no tiene un formato reconocido, por ejemplo 2026-01-05 08:00:00 o 05-01-2026 08:00.');
     const v = {};
     for (const k of M.VARS) if (D.roles[k] !== undefined && D.num[D.roles[k]]) v[k] = D.num[D.roles[k]];
     const et = D.roles.et !== undefined ? D.columnas[D.roles.et] : null;
@@ -525,8 +564,8 @@ function mostrar() {
   const r = S.res, I = r.ind;
   const val = I.filter(x => x.ok);
   const al = I.filter(x => x.alertas.length);
-  const min = +$('intervalo').value;
-  const etiq = min === 1440 ? '1 día' : min >= 60 ? (min / 60) + (min === 60 ? ' hora' : ' horas') : min + ' min';
+  const min = minutosIntervalo();
+  const etiq = etiqIntervalo(min);
   estado(`<b>${ni(r.lecturas)}</b> lecturas de ${S.ejemplo ? 'ejemplo (NREL)' : esc(S.archivo)} → <b>${ni(I.length)}</b> ventanas de ${etiq} en ${nf(r.msTotal / 1000, 2)} s. Una lectura cada ${nf(r.dt / 1000, r.dt < 1000 ? 2 : 0)} s.`);
   const ult = val[val.length - 1];
   $('kQ').textContent = ult ? sg(ult.dQ) : '–';
@@ -553,6 +592,7 @@ function hallazgos() {
   const ult = val[val.length - 1];
   const cfg = config();
   if (!val.length) H.push(['alta', 'Ninguna ventana pasa los filtros de calidad, por lo que no hay indicadores normalizados. Prueba con un intervalo más largo o con una cobertura mínima menor.']);
+  if (!val.length && cfg.minutos >= 1440 && S.eswrt && S.eswrt.ind) H.push(['info', 'Con intervalos de 1 día o más, la sección «Tendencia de 2 años» aplica este mismo intervalo a 2 años de datos reales de 3 trenes.']);
   if (ult) {
     if (ult.alertas.length) H.push(['alta', `<b>La última ventana válida (${fFecha(ult.ini)}) tiene alerta:</b> caudal normalizado ${sg(ult.dQ)}, paso de sales normalizado ${sg(ult.dSP)}${Number.isFinite(ult.dDP) ? `, DP normalizada ${sg(ult.dDP)}` : ''} respecto a la línea base.`]);
     else H.push(['info', `<b>La última ventana válida (${fFecha(ult.ini)}) está dentro de los umbrales:</b> caudal normalizado ${sg(ult.dQ)} y paso de sales normalizado ${sg(ult.dSP)} respecto a la línea base.`]);
@@ -614,7 +654,7 @@ function grafico() {
   const svg = $('svg'), r = S.res; if (!r) return;
   const I = r.ind, W = svg.clientWidth || 600, H = 320;
   const m = { l: 52, r: 14, t: 14, b: 30 };
-  const x = I.map(o => o.ini + (+$('intervalo').value) * 30000);
+  const x = I.map(o => o.ini + minutosIntervalo() * 30000);
   const tab = S.tab;
   const okY = (k) => I.map(o => o.ok ? o[k] : NaN);
   let series = [], yRef = [], unidad = '', vacio = '';
@@ -1026,33 +1066,169 @@ function antesHoy() {
   $('f18Frase').textContent = partes.join(' ');
 }
 // En el repositorio, el libro de 2018 se descarga con un enlace directo (ver la sección del filtro de 2018).
+// Hojas del Excel. Ninguna celda queda vacía: cada hoja es una tabla completa y las notas van en su propia hoja.
+function completa(aoa) {
+  const w = Math.max(...aoa.map(f => f.length));
+  return aoa.map(f => Array.from({ length: w }, (_, j) => {
+    const x = f[j];
+    return x === null || x === undefined || x === '' || (typeof x === 'number' && !Number.isFinite(x)) ? 'sin dato' : x;
+  }));
+}
+
+// ---------- Tendencia de 2 años (ESWRT) ----------
+const NOM_L = { q: 'Caudal de permeado', sp: 'Paso de sales', dp: 'Presión diferencial' };
+const COL_L = { q: 1, sp: 2, dp: 3 };
+const VERBO_L = { q: 'baja', sp: 'alza', dp: 'alza' };
+S.tabL = 'q';
+function ventanasLargo() {
+  const E = S.eswrt; if (!E || !E.ind) return null;
+  const min = minutosIntervalo();
+  if (!(min >= 1440)) return { corto: true, min };
+  const N = Math.max(1, Math.round(min / 1440)), cov = config().coberturaMin;
+  const todos = Object.values(E.ind).flatMap(v => v.map(x => x[0]));
+  const d0 = Math.min(0, ...todos), d1 = Math.max(...todos);
+  const T = {};
+  for (const t of Object.keys(E.ind).sort()) {
+    const porDia = new Map(E.ind[t].map(x => [x[0], x]));
+    const W = [];
+    for (let a = d0; a <= d1; a += N) {
+      const b = Math.min(a + N - 1, d1), largoV = b - a + 1, dias = [];
+      for (let k = a; k <= b; k++) if (porDia.has(k)) dias.push(porDia.get(k));
+      const cob = dias.length / N * 100, ok = dias.length > 0 && cob >= cov;
+      const media = j => dias.reduce((s, x) => s + x[j], 0) / dias.length * 100;
+      W.push({ ini: a, fin: b, largo: N, n: dias.length, cob, ok, q: ok ? media(1) : NaN, sp: ok ? media(2) : NaN, dp: ok ? media(3) : NaN });
+    }
+    T[t] = W;
+  }
+  return { N, min, T, cov, d0, d1 };
+}
+function largo() {
+  const svg = $('svgLargo'); if (!svg) return;
+  const L = ventanasLargo();
+  S.largoX = null;
+  if (!L) { if (!S.eswrt) return; $('largoFrase').textContent = 'El historial ESWRT no trae los tres indicadores diarios.'; $('largoCaja').hidden = true; return; }
+  if (L.corto) { $('largoFrase').textContent = `Con un intervalo de ${etiqIntervalo(L.min)}, las gráficas de la sección de indicadores usan el archivo cargado. Elige un intervalo de 1 día o más para ver aquí la tendencia de 2 años.`; $('largoCaja').hidden = true; return; }
+  $('largoCaja').hidden = false;
+  const tab = S.tabL, u = config().umbrales[tab], tr = Object.keys(L.T);
+  const val = t => L.T[t].filter(w => w.ok), sobre = t => val(t).filter(w => w[tab] >= u);
+  const red = L.min % 1440 ? ` El historial es diario, así que ${etiqIntervalo(L.min)} se redondea a ${L.N} ${L.N === 1 ? 'día' : 'días'}.` : '';
+  const tot = L.T[tr[0]].length;
+  const nv = tr.map(t => val(t).length), igual = nv.every(x => x === nv[0]);
+  const y = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+  const dia = L.N === 1 ? 'día' : 'días';
+  const validas = igual ? `${ni(nv[0])} de ${ni(tot)} en cada tren` : y(tr.map((t, i) => `${ni(nv[i])} de ${ni(tot)} en el tren ${t}`));
+  const ns = tr.map(t => sobre(t).length), nTot = ns.reduce((a, b) => a + b, 0);
+  const cuenta = nTot ? `${y(tr.map((t, i) => `${ni(ns[i])} ${i === 0 ? (ns[i] === 1 ? 'ventana' : 'ventanas') + ' en el tren ' : 'en el '}${t}`))} superan el umbral de ${u} % de ${VERBO_L[tab]}` : `ninguna ventana supera el umbral de ${u} % de ${VERBO_L[tab]}`;
+  $('largoFrase').textContent = `${red ? red.trim() + ' ' : ''}Ventanas de ${L.N} ${dia} con cobertura de al menos ${L.cov} %: ${validas}. En ${NOM_L[tab].toLowerCase()}, ${cuenta}.`;
+  const W = svg.clientWidth || 600, alto = 120, H = alto * tr.length + 24;
+  svg.setAttribute('height', H);
+  const m0 = { l: 48, r: 12 };
+  const X = escala(L.d0, L.d1 + 1, m0.l, W - m0.r);
+  const maxV = Math.max(0, ...tr.flatMap(t => val(t).map(w => w[tab])));
+  const y1 = Math.min(100, Math.max(u * 1.5, maxV * 1.08, 5));
+  const g = [], paneles = [];
+  const lim = S.eswrt.limpiezas;
+  tr.forEach((t, k) => {
+    const top = k * alto + 8, bot = top + alto - 28;
+    const Y = escala(0, y1, bot, top);
+    paneles.push({ t, top, bot, Y });
+    const tramos = []; L.T[t].forEach(w => { if (w.ok) return; const z = tramos[tramos.length - 1]; if (z && z[1] + 1 === w.ini) z[1] = w.fin; else tramos.push([w.ini, w.fin]); });
+    tramos.forEach(([a, z]) => g.push(`<rect x="${X(a).toFixed(1)}" y="${top}" width="${Math.max(0.5, X(z + 1) - X(a)).toFixed(1)}" height="${bot - top}" fill="var(--shade)"/>`));
+    g.push(`<line x1="${m0.l}" x2="${W - m0.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><text x="${m0.l - 6}" y="${Y(0) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">0 %</text>`);
+    g.push(`<line x1="${m0.l}" x2="${W - m0.r}" y1="${Y(u)}" y2="${Y(u)}" stroke="var(--brick)" stroke-dasharray="5 4"/><text x="${m0.l - 6}" y="${Y(u) + 4}" text-anchor="end" font-size="12" fill="var(--brick)">${u} %</text>`);
+    g.push(`<text x="${m0.l - 6}" y="${top + 10}" text-anchor="end" font-size="12" fill="var(--mute)">${nf(y1, 0)} %</text>`);
+    lim.filter(c => c[0] === t).forEach(c => g.push(`<line x1="${X(c[1] + 0.5).toFixed(1)}" x2="${X(c[1] + 0.5).toFixed(1)}" y1="${top}" y2="${bot}" stroke="var(--ink)" stroke-width="2"/>`));
+    let d = '', ab = false;
+    L.T[t].forEach(w => { const v = w[tab]; if (Number.isFinite(v)) { d += (ab ? 'L' : 'M') + X((w.ini + w.fin + 1) / 2).toFixed(1) + ' ' + Y(v).toFixed(1); ab = true; } else ab = false; });
+    g.push(`<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>`);
+    const pocos = L.T[t].length <= 160;
+    L.T[t].forEach(w => {
+      const v = w[tab]; if (!Number.isFinite(v)) return;
+      const cx = X((w.ini + w.fin + 1) / 2).toFixed(1), cy = Y(v).toFixed(1);
+      if (v >= u) g.push(`<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--acc)" stroke="var(--brick)" stroke-width="1.5"/>`);
+      else if (pocos) g.push(`<circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--blue)"/>`);
+    });
+    g.push(`<text x="${m0.l + 4}" y="${top + 12}" font-size="13" font-weight="700" fill="var(--ink)">Tren ${esc(t)}</text>`);
+  });
+  const nT = Math.max(2, Math.floor((W - m0.l - m0.r) / 115));
+  for (let k = 0; k <= nT; k++) { const v = Math.round(L.d0 + (L.d1 - L.d0) * k / nT); g.push(`<text x="${X(v + (k === nT ? 1 : 0))}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === nT ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">día ${v}</text>`); }
+  g.push(`<line id="cursorL" x1="0" x2="0" y1="0" y2="0" stroke="var(--brick)" stroke-width="1.5" visibility="hidden"/>`);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `${NOM_L[tab]}: empeoramiento medio por ventana de ${L.N} ${L.N === 1 ? 'día' : 'días'} en los trenes ${tr.join(', ')}, con el umbral de ${u} % y las limpiezas registradas`);
+  svg.innerHTML = g.join('');
+  S.largoX = { L, X, W, paneles, tab };
+}
+$('svgLargo').addEventListener('pointermove', e => {
+  const E = S.largoX; if (!E) return;
+  const b = $('svgLargo').getBoundingClientRect();
+  const k = E.W / b.width, px = (e.clientX - b.left) * k, py = (e.clientY - b.top) * k;
+  const P = E.paneles.find(p => py >= p.top - 6 && py <= p.bot + 14); const tip = $('tipLargo');
+  if (!P) { tip.style.display = 'none'; return; }
+  const ws = E.L.T[P.t];
+  let i = 0, best = Infinity;
+  ws.forEach((w, j) => { const d = Math.abs(E.X((w.ini + w.fin + 1) / 2) - px); if (d < best) { best = d; i = j; } });
+  const w = ws[i];
+  const c = $('svgLargo').querySelector('#cursorL'), cx = E.X((w.ini + w.fin + 1) / 2);
+  if (c) { c.setAttribute('x1', cx); c.setAttribute('x2', cx); c.setAttribute('y1', P.top); c.setAttribute('y2', P.bot); c.setAttribute('visibility', 'visible'); }
+  const filas = [`<b>Tren ${esc(P.t)} · ${w.ini === w.fin ? `día ${w.ini}` : `días ${w.ini} a ${w.fin}`}</b>`, `${ni(w.n)} de ${ni(w.largo)} días con dato (${nf(w.cob, 0)} %)`];
+  if (w.ok) for (const t of ['q', 'sp', 'dp']) filas.push(`${NOM_L[t]}: ${nf(w[t], 1)} %${t === E.tab && w[t] >= config().umbrales[t] ? ' · supera el umbral' : ''}`);
+  else filas.push(w.n ? `Excluida: la cobertura mínima es ${E.L.cov} %` : 'Sin días con dato');
+  tip.innerHTML = filas.join('<br>'); tip.style.display = 'block';
+  tip.style.left = Math.min(Math.max(0, e.clientX - b.left + 14), b.width - tip.offsetWidth) + 'px';
+  tip.style.top = Math.max(0, e.clientY - b.top - tip.offsetHeight - 12) + 'px';
+});
+$('svgLargo').addEventListener('pointerleave', () => { $('tipLargo').style.display = 'none'; const c = $('svgLargo').querySelector('#cursorL'); if (c) c.setAttribute('visibility', 'hidden'); });
+document.querySelectorAll('#tabsLargo button').forEach(b => b.onclick = () => {
+  S.tabL = b.dataset.t;
+  document.querySelectorAll('#tabsLargo button').forEach(x => x.setAttribute('aria-selected', x === b));
+  largo();
+});
+function hojaLargo() {
+  const L = ventanasLargo(); if (!L || L.corto) return null;
+  const filas = [['Tren', 'Desde el día', 'Hasta el día', 'Días con dato', 'Cobertura (%)', 'Caudal de permeado: empeoramiento (%)', 'Paso de sales: empeoramiento (%)', 'Presión diferencial: empeoramiento (%)']];
+  for (const t of Object.keys(L.T)) for (const w of L.T[t]) if (w.ok) filas.push([t, w.ini, w.fin, w.n, +w.cob.toFixed(1), +w.q.toFixed(2), +w.sp.toFixed(2), +w.dp.toFixed(2)]);
+  return { filas, nota: `Ventanas de ${L.N} ${L.N === 1 ? 'día' : 'días'} sobre el historial ESWRT (Su 2026, Zenodo, doi 10.5281/zenodo.21055948, CC BY 4.0), base de 3 unidades, 332 días con dato por tren. Solo se listan las ventanas con cobertura de al menos ${L.cov} %. Cada indicador es la degradación fraccional respecto de la referencia de su ciclo entre limpiezas, acotada entre 0 y 1 según los resultados del depósito, y aquí se muestra en %.` };
+}
+function hojasExport() {
+  const cfg = config(), r = S.res;
+  const tmp = document.createElement('div');
+  const textos = [...$('hallazgos').children].map(li => { tmp.innerHTML = li.innerHTML; return tmp.textContent; });
+  const res = [['Dato', 'Valor'], ['Herramienta', 'Analizador SCADA de ósmosis inversa'], ['Archivo', S.ejemplo ? 'Ejemplo NREL (CC BY 4.0)' : S.archivo], ['Lecturas', r.lecturas], ['Una lectura cada (s)', +(r.dt / 1000).toFixed(3)], ['Intervalo', etiqIntervalo(cfg.minutos)], ['Intervalo (min)', cfg.minutos], ['Ventanas', r.ind.length], ['Ventanas válidas', r.ind.filter(o => o.ok).length], ['Ventanas con alerta', r.ind.filter(o => o.alertas.length).length], ['Cobertura mínima (%)', cfg.coberturaMin], ['Presión neta mínima (bar)', cfg.ndpMin], ['Línea base (ventanas válidas)', r.ind.base.n], ['Umbral caída caudal normalizado (%)', cfg.umbrales.q], ['Umbral alza paso de sales normalizado (%)', cfg.umbrales.sp], ['Umbral alza DP normalizada (%)', cfg.umbrales.dp], ...textos.map((t, i) => ['Qué revisar ' + (i + 1), t]), ['Método', 'ASTM D4516; TCF DuPont FilmTec (25 °C); presión osmótica NaCl van \'t Hoff; ventanas con cobertura o NDP bajos excluidas.']];
+  const H = [{ n: 'Resumen', a: res }, { n: 'Indicadores', a: tablaExport() }];
+  const notas = [['Hoja', 'Nota']];
+  const F = fuenteRegla();
+  if (F) {
+    const B = F.barrido || [];
+    H.push({ n: 'Regla de limpieza', a: [['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : 'sin avisos', b.anticipadas, b.conDatos])] });
+    if (F.nota) notas.push(['Regla de limpieza', F.nota]);
+    if (F.spc) {
+      const R = F.spc, cab = ['Método', 'Ajuste', 'Tramo', 'Días con aviso (%)', 'Precisión (%)', 'Precisión al azar (%)', 'Sensibilidad (%)', 'Falsas alarmas (%)', 'Limpiezas', 'Con aviso 7 días antes', 'Anticipación mediana (días)'];
+      const pc = x => Number.isFinite(x) ? +(x * 100).toFixed(1) : 'no calculable en el tramo';
+      const rows = [];
+      for (const k of ['fija15', 'fija', 'shewhart', 'ewma', 'cusum']) for (const t of ['cal', 'test']) { const e = R.metodos[k][t]; rows.push([NOM_SPC[k], ajusteTxt(k, R.metodos[k].p), t === 'cal' ? 'Calibración' : 'Prueba', pc(e.diasOn), pc(e.precision), pc(e.azar), pc(e.sensibilidad), pc(e.falsas), e.limpiezas, e.conAviso, e.conAviso ? e.anticipacion : 'sin limpiezas con aviso']); }
+      H.push({ n: 'Prueba fuera de muestra', a: [cab, ...rows] });
+      notas.push(['Prueba fuera de muestra', `Calibración: días ${R.ini} a ${R.corte}. Prueba: días ${R.corte + 1} a ${R.fin}. Sigma de corto plazo: ${(R.sigma * 100).toFixed(2)} puntos.`]);
+    }
+  }
+  const HL = hojaLargo();
+  if (HL) { H.push({ n: 'Tendencia 2 años', a: HL.filas }); notas.push(['Tendencia 2 años', HL.nota]); }
+  if (notas.length > 1) H.push({ n: 'Notas', a: notas });
+  return H.map(h => ({ n: h.n, a: completa(h.a) }));
+}
 async function exportar() {
   $('expMsg').textContent = 'Preparando el Excel…';
   try {
     const X = await xlsx();
-    const cfg = config(), r = S.res;
     const wb = X.utils.book_new();
-    const tmp = document.createElement('div');
-    const textos = [...$('hallazgos').children].map(li => { tmp.innerHTML = li.innerHTML; return tmp.textContent; });
-    const res = [['Analizador SCADA de ósmosis inversa'], [], ['Archivo', S.ejemplo ? 'Ejemplo NREL (CC BY 4.0)' : S.archivo], ['Lecturas', r.lecturas], ['Una lectura cada (s)', +(r.dt / 1000).toFixed(3)], ['Intervalo (min)', cfg.minutos], ['Ventanas', r.ind.length], ['Ventanas válidas', r.ind.filter(o => o.ok).length], ['Ventanas con alerta', r.ind.filter(o => o.alertas.length).length], ['Cobertura mínima (%)', cfg.coberturaMin], ['Presión neta mínima (bar)', cfg.ndpMin], ['Línea base (ventanas válidas)', r.ind.base.n], ['Umbral caída caudal normalizado (%)', cfg.umbrales.q], ['Umbral alza paso de sales normalizado (%)', cfg.umbrales.sp], ['Umbral alza DP normalizada (%)', cfg.umbrales.dp], [], ['Qué revisar'], ...textos.map(t => [t]), [], ['Método', 'ASTM D4516; TCF DuPont FilmTec (25 °C); presión osmótica NaCl van \'t Hoff; ventanas con cobertura o NDP bajos excluidas.']];
-    const ws0 = X.utils.aoa_to_sheet(res); ws0['!cols'] = [{ wch: 42 }, { wch: 60 }];
-    X.utils.book_append_sheet(wb, ws0, 'Resumen');
-    const T = tablaExport();
-    const ws1 = X.utils.aoa_to_sheet(T);
-    for (let i = 1; i < T.length; i++) { const c = ws1[X.utils.encode_cell({ r: i, c: 0 })]; if (c) c.z = 'dd-mm-yyyy hh:mm'; }
-    ws1['!cols'] = [{ wch: 18 }, { wch: 16 }]; ws1['!freeze'] = { xSplit: 1, ySplit: 1 };
-    X.utils.book_append_sheet(wb, ws1, 'Indicadores');
-    const F = fuenteRegla();
-    if (F) {
-      const B = F.barrido || [];
-      const ws2 = X.utils.aoa_to_sheet([['Umbral alza DP normalizada (%)', 'Días encendida (%)', 'Avisos', 'Terminan en limpieza', 'Precisión (%)', 'Limpiezas anticipadas', 'Limpiezas con datos'], ...B.map(b => [Math.round(b.umbral * 100), +b.diasEncendidaPct.toFixed(1), b.episodios, b.terminanEnLimpieza, Number.isFinite(b.precisionPct) ? +b.precisionPct.toFixed(1) : 'sin avisos', b.anticipadas, b.conDatos]), [], [F.nota]]);
-      X.utils.book_append_sheet(wb, ws2, 'Regla de limpieza');
-      if (F.spc) {
-        const R = F.spc, cab = ['Método', 'Ajuste', 'Tramo', 'Días con aviso (%)', 'Precisión (%)', 'Precisión al azar (%)', 'Sensibilidad (%)', 'Falsas alarmas (%)', 'Limpiezas', 'Con aviso 7 días antes', 'Anticipación mediana (días)'];
-        const rows = [];
-        for (const k of ['fija15', 'fija', 'shewhart', 'ewma', 'cusum']) for (const t of ['cal', 'test']) { const e = R.metodos[k][t]; rows.push([NOM_SPC[k], ajusteTxt(k, R.metodos[k].p), t === 'cal' ? 'Calibración' : 'Prueba', +(e.diasOn * 100).toFixed(1), +(e.precision * 100).toFixed(1), +(e.azar * 100).toFixed(1), +(e.sensibilidad * 100).toFixed(1), +(e.falsas * 100).toFixed(1), e.limpiezas, e.conAviso, e.anticipacion]); }
-        X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([cab, ...rows, [], [`Calibración: días ${R.ini} a ${R.corte}. Prueba: días ${R.corte + 1} a ${R.fin}. Sigma de corto plazo: ${(R.sigma * 100).toFixed(2)} puntos.`]]), 'Prueba fuera de muestra');
+    for (const h of hojasExport()) {
+      const ws = X.utils.aoa_to_sheet(h.a);
+      if (h.n === 'Resumen') ws['!cols'] = [{ wch: 42 }, { wch: 60 }];
+      if (h.n === 'Indicadores') {
+        for (let i = 1; i < h.a.length; i++) { const c = ws[X.utils.encode_cell({ r: i, c: 0 })]; if (c && typeof c.v === 'number') c.z = 'dd-mm-yyyy hh:mm'; }
+        ws['!cols'] = [{ wch: 18 }, { wch: 16 }]; ws['!freeze'] = { xSplit: 1, ySplit: 1 };
       }
+      if (h.n === 'Notas') ws['!cols'] = [{ wch: 26 }, { wch: 110 }];
+      X.utils.book_append_sheet(wb, ws, h.n);
     }
     const buf = X.write(wb, { type: 'array', bookType: 'xlsx' });
     const nombre = 'analisis-scada-' + (S.ejemplo ? 'ejemplo' : S.archivo.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')) + '.xlsx';
@@ -1088,12 +1264,13 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   grafico();
 });
 $('ver2018').onchange = grafico;
-$('intervalo').onchange = () => { guardar(); ejecutar(true); };
+$('intervaloN').onchange = $('intervaloU').onchange = () => { if (leerIntervalo()) { guardar(); largo(); ejecutar(true); } };
+$('intervaloN').addEventListener('input', () => { if (leerIntervalo()) $('intMsg').textContent = ''; });
 const etiquetas = { uQ: ['oQ', ' %'], uSP: ['oSP', ' %'], uDP: ['oDP', ' %'], uB: ['oB', ''], uC: ['oC', ' %'] };
 let tm = null;
 for (const [id, [o, suf]] of Object.entries(etiquetas)) {
   $(o).textContent = $(id).value + suf;
-  $(id).addEventListener('input', () => { $(o).textContent = $(id).value + suf; clearTimeout(tm); tm = setTimeout(() => { guardar(); ejecutar(false); }, 120); });
+  $(id).addEventListener('input', () => { $(o).textContent = $(id).value + suf; clearTimeout(tm); tm = setTimeout(() => { guardar(); largo(); ejecutar(false); }, 120); });
 }
 $('uR').addEventListener('input', regla);
 $('archivo').onchange = e => { const f = e.target.files[0]; if (f) leerArchivo(f); e.target.value = ''; };
@@ -1103,7 +1280,7 @@ addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].incl
 addEventListener('dragleave', () => { if (--arrastre <= 0) { arrastre = 0; $('drop').classList.remove('on'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); arrastre = 0; $('drop').classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) leerArchivo(f); });
-const ro = new ResizeObserver(() => { if (S.res) grafico(); if (fuenteRegla()) regla(); });
+const ro = new ResizeObserver(() => { if (S.res) grafico(); if (fuenteRegla()) regla(); largo(); });
 ro.observe($('chart'));
 
 // ---------- Ejemplo ----------
@@ -1134,9 +1311,9 @@ async function cargarEjemplo() {
 async function cargarEswrt() {
   try {
     const E = await (await fetch('eswrt.json')).json();
-    S.eswrt = { serie: E.daily, limpiezas: E.cip.map(c => [c[0], c[1]]), fechas: null, nota: 'Historial de ejemplo: desaladora industrial de agua de mar, 3 trenes, 332 días con dato por tren y 18 limpiezas reales (ESWRT, Su 2026, CC BY 4.0). El depósito no publica fechas, solo el número de día.' };
-    regla();
-  } catch (e) { $('regFrase').textContent = 'No se pudo cargar el historial de ejemplo.'; }
+    S.eswrt = { serie: E.daily, ind: E.ind, limpiezas: E.cip.map(c => [c[0], c[1]]), fechas: null, nota: 'Historial de ejemplo: desaladora industrial de agua de mar, 3 trenes, 332 días con dato por tren y 18 limpiezas reales (ESWRT, Su 2026, CC BY 4.0). El depósito no publica fechas, solo el número de día.' };
+    regla(); largo();
+  } catch (e) { $('regFrase').textContent = 'No se pudo cargar el historial de ejemplo.'; $('largoFrase').textContent = 'No se pudo cargar el historial ESWRT.'; }
 }
 cargarEswrt();
 cargarEjemplo();
