@@ -4,7 +4,7 @@
 ``start + k * interval`` of the half-open window ``[start, end)``. It only
 returns rows whose timestamp is *exactly* a mark: it never picks the nearest,
 previous, next or an interpolated row. Invalid values are reported, never
-replaced. All data handled in this repository is synthetic.
+replaced. The case runs it on public reverse-osmosis data (NREL, ESWRT).
 """
 from __future__ import annotations
 
@@ -228,16 +228,18 @@ def export_csv(selected: pd.DataFrame, path) -> None:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Exact-mode temporal filter (synthetic SCADA data)")
+    p = argparse.ArgumentParser(description="Exact-mode temporal filter for SCADA exports")
     p.add_argument("input")
     p.add_argument("output")
     p.add_argument("--interval", type=int, default=10, help="minutes (default 10)")
-    p.add_argument("--start", help="window start, e.g. '2026-03-14 12:00:00'")
+    p.add_argument("--start", help="window start, e.g. '2026-01-05 08:00:00'")
     p.add_argument("--end", help="window end (exclusive)")
     p.add_argument("--timestamp", help="timestamp column when the header has several")
+    p.add_argument("--columns", help="comma-separated value columns (default: every non-timestamp column)")
     a = p.parse_args(argv)
     df, tcol = read_scada_csv(Path(a.input), a.timestamp)
-    sel, rep = select_exact(df, tcol, a.interval, a.start, a.end)
+    cols = [c.strip().lower() for c in a.columns.split(",")] if a.columns else None
+    sel, rep = select_exact(df, tcol, a.interval, a.start, a.end, value_columns=cols)
     export_csv(sel, a.output)
     print(rep)
     return 0

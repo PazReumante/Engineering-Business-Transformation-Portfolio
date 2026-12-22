@@ -51,12 +51,13 @@ CONTROL_OUTPUTS = {CONTROL_DIR + p for p in (
     "manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf",
     "report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx",
 )}
+KPI_XLSM = "04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/kpi-scorecard-2019.xlsm"
 ALLOWED = scan_forbidden.load_exceptions(scan_forbidden.CONFIG / "forbidden-files-exceptions.txt")
 
 
 class ExceptionTests(unittest.TestCase):
-    def test_exceptions_are_nine_exact_paths(self):
-        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS, *CONTROL_OUTPUTS}))
+    def test_exceptions_are_ten_exact_paths(self):
+        self.assertEqual(ALLOWED, frozenset({SCADA_XLSM, *SCADA_OUTPUTS, KPI_XLSM, *CONTROL_OUTPUTS}))
 
     def test_control_workbooks_pass(self):
         d = make_repo({path: "x" for path in CONTROL_OUTPUTS})
@@ -68,6 +69,15 @@ class ExceptionTests(unittest.TestCase):
                       "03-real-estate-operations-optimisation/Control_Operativo_Tasaciones_2026.xlsx",
                       CONTROL_DIR + "Control_Operativo_Tasaciones_2026.xlsm",
                       CONTROL_DIR + "manual/Control_Operativo_Tasaciones_2026.docx"):
+            d = make_repo({other: "x"})
+            self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
+
+    def test_kpi_workbook_passes_only_at_its_path(self):
+        d = make_repo({KPI_XLSM: "x"})
+        self.assertEqual(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED), [])
+        for other in ("04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/other.xlsm",
+                      "04-business-process-automation/contract-kpi-scorecard/kpi-scorecard-2019.xlsm",
+                      "04-business-process-automation/contract-kpi-scorecard/version-2019-excel-dashboard/kpi-scorecard-2019.xlsx"):
             d = make_repo({other: "x"})
             self.assertEqual(len(scan_forbidden.scan(d, TERMS, FILES, allowed_paths=ALLOWED)), 1, other)
 

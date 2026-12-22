@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_oracles as O  # noqa: E402
 from scada_toolkit.filter import (  # noqa: E402
-    AmbiguousTimestampError, HeaderNotFoundError, export_csv, read_scada_csv, select_exact)
+    AmbiguousTimestampError, HeaderNotFoundError, export_csv, main, read_scada_csv, select_exact)
 
 D0, DAY_S, SHIFT_S = O.D0, O.DAY_S, O.SHIFT_S
 COUNT_KEYS = ["expected", "ok", "missing", "conflict", "invalid_value",
@@ -85,7 +85,7 @@ def test_shift_crossing_midnight():
 
 
 def test_shifted_header_and_not_found():
-    pre = ["Export,synthetic RO plant", "Generated,2026-03-15", ""]
+    pre = ["Export,RO plant", "Generated,2026-03-15", ""]
     both(O.csv_text(["Timestamp", "v"], O.series(D0, 3, 600), preamble=pre), D0, 1800, 600, ["v"])
     with pytest.raises(HeaderNotFoundError):
         read_scada_csv(O.csv_text(["timestamp", "v"], [], preamble=[f"m,{i}" for i in range(50)]))
@@ -172,17 +172,32 @@ def test_random_parity(seed):
         both(text, D0, DAY_S, step, ["v"])
 
 
-def test_sample_24h_matches_oracle():
-    sample = ROOT / "data" / "sample_24h.csv"
-    if not sample.exists():
-        pytest.skip("sample missing")
-    text = sample.read_text()
-    from scada_toolkit.generator import SPECS
-    cols = list(SPECS)
-    rng = {c: (s.lo, s.hi) for c, s in SPECS.items()}
-    start = datetime(2026, 3, 14, 12)
-    for duration, step in ((DAY_S, 600), (SHIFT_S, 600), (DAY_S, 3600), (SHIFT_S, 3600)):
-        both(text, start, duration, step, cols, rng)
+NREL_NUMERIC = ["feed_flow_l_min", "feed_pressure_bar", "feed_conductivity_uscm", "feed_temperature_c",
+                "permeate_flux_lmh", "permeate_conductivity_uscm", "permeate_flow_l_min",
+                "reject_conductivity_uscm", "reject_flow_l_min", "reject_pressure_bar",
+                "backpressure_valve_pct", "feed_tds_est_mg_l"]
+# Physical validity limits, the same the analyzer applies (version-today-analyzer/motor.js).
+NREL_RANGES = {c: (0.0, float("inf")) for c in NREL_NUMERIC}
+NREL_RANGES.update(feed_temperature_c=(0.0, 45.0), feed_pressure_bar=(0.0, 85.0),
+                   reject_pressure_bar=(0.0, 85.0), backpressure_valve_pct=(0.0, 100.0))
+
+
+def test_nrel_2h_matches_oracle():
+    text = (ROOT / "data" / "nrel_2h.csv").read_text()
+    start = datetime(2026, 1, 5, 8)
+    for duration, step in ((7200, 600), (3600, 600), (7200, 3600)):
+        _, rep, _ = both(text, start, duration, step, NREL_NUMERIC, NREL_RANGES)
+        assert rep["missing"] == 0 and rep["invalid_value"] == 0
+
+
+
+def test_cli_on_nrel_2h(tmp_path, capsys):
+    out = tmp_path / "marks.csv"
+    assert main([str(ROOT / "data" / "nrel_2h.csv"), str(out), "--interval", "10",
+                 "--start", "2026-01-05 08:00:00", "--end", "2026-01-05 10:00:00",
+                 "--columns", ",".join(NREL_NUMERIC)]) == 0
+    assert "'ok': 12" in capsys.readouterr().out
+    assert len(out.read_text().splitlines()) == 13
 
 
 def test_defaults_and_window_validation():

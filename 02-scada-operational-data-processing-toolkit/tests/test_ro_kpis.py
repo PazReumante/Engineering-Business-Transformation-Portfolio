@@ -89,3 +89,17 @@ def test_run_writes_workbook(tmp_path):
 def test_main_on_committed_sample(tmp_path, capsys):
     assert K.main([str(ROOT / "data" / "nrel_2h.csv"), str(tmp_path / "k.xlsx"), "--minutes", "10"]) == 0
     assert "'Windows': 12" in capsys.readouterr().out
+
+
+def test_workbook_has_no_empty_cells(tmp_path):
+    """Windows with no alert, or with a computable DP, say so instead of leaving the cell blank."""
+    src = tmp_path / "e.csv"
+    _export().to_csv(src, index=False)
+    K.run(src, tmp_path / "k.xlsx")
+    from openpyxl import load_workbook
+    wb = load_workbook(tmp_path / "k.xlsx")
+    for name in ("Parameters", "Windows", "Indicators", "Chart"):
+        assert all(c.value is not None for row in wb[name].iter_rows() for c in row), name
+    head = [c.value for c in wb["Indicators"][1]]
+    alerts = {r[head.index("alert")] for r in wb["Indicators"].iter_rows(min_row=2, values_only=True)}
+    assert alerts == {"none"}

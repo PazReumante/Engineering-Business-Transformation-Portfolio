@@ -8,12 +8,12 @@ the contract wins in any disagreement. Spanish version: [filter.es.md](filter.es
 ```python
 from scada_toolkit.filter import read_scada_csv, select_exact, export_csv
 
-df, time_col = read_scada_csv("data/sample_24h.csv")          # shifted headers, date+time pairs
+df, time_col = read_scada_csv("data/nrel_2h.csv")             # shifted headers, date+time pairs
 selected, report = select_exact(df, time_col, 10,             # interval in minutes
-                                start="2026-03-14 12:00:00",  # window [start, end)
-                                end="2026-03-15 12:00:00",
-                                value_columns=None,           # default: all non-timestamp columns
-                                ranges={"feed_ph": (5.5, 9.0)})
+                                start="2026-01-05 08:00:00",  # window [start, end)
+                                end="2026-01-05 10:00:00",
+                                value_columns=["feed_flow_l_min", "feed_temperature_c"],  # None = all non-timestamp columns
+                                ranges={"feed_temperature_c": (0.0, 45.0)})
 export_csv(selected, "marks_10min.csv")
 ```
 

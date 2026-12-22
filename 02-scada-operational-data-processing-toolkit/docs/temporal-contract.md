@@ -1,12 +1,14 @@
 # SCADA-01 — Temporal contract of the sampling filter
 
+[Español](temporal-contract.es.md)
+
 Status: Proposed (review: Data & AI Engineer; approval and merge: project owner)
 Executable form: [`tests/test_oracles.py`](../tests/test_oracles.py).
 
 This document defines **what** the SCADA sampling filter (SCADA-02) must
 return when it reduces a high-frequency series (typically 1 Hz) to fixed
-marks every 10 or 60 minutes. It does not define the implementation. All data
-used to test it is synthetic (see [data-dictionary.md](data-dictionary.md)).
+marks every 10 or 60 minutes. It does not define the implementation. It is tested
+with hand-written cases and with the public NREL export (see [data-dictionary.md](data-dictionary.md)).
 
 If this document and the oracle disagree, the document wins and the oracle is
 the defect to fix.
@@ -107,7 +109,7 @@ Rows with a valid timestamp outside the window are counted in
 ### 4.1 Invalid values
 
 A value is invalid when it is empty, non-numeric, `NaN`, the PLC sentinel
-`-9999`, or outside the plausible range declared for its column (ranges come
+`-9999`, or outside the validity limits of its column (the limits come
 from the data dictionary and are passed to the filter). Invalid values are
 **reported, not replaced**: cleaning or imputation is a later, explicit step.
 
@@ -136,7 +138,7 @@ expected = ok + missing + conflict + invalid_value = number of marks
 | Duplicates | Equal ones collapse; different ones are `conflict` | `test_identical_duplicates_collapse`, `test_conflicting_duplicates_are_conflict` |
 | Invalid | Bad timestamps discarded and counted; bad values flagged, not replaced | `test_invalid_timestamps_counted_and_mark_missing`, `test_invalid_values_flagged_not_replaced` |
 | Random series | Invariant and missing count hold (5 seeds) | `test_invariant_random` |
-| SCADA-00 sample | Cross-check with an independent set lookup (skipped if the CSV is absent) | `test_sample_24h_cross_check` |
+| Public NREL data | Two hours at 0.25 s: marks, invariant and missing count checked with an independent set lookup | `test_nrel_2h_cross_check` |
 
 ## 7. Decisions and alternatives
 

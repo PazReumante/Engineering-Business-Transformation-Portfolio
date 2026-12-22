@@ -9,7 +9,7 @@ In 2018 I built an Excel filter for the SCADA data of a reverse-osmosis plant. I
 | File | What it holds |
 |---|---|
 | [`scada-reconstructed-workbook.xlsm`](scada-reconstructed-workbook.xlsm) | The macro panel: **Load file**, hour and minute lists, an optional time window and **Accept**. It holds no data. |
-| [`output-2018-exact-marks.xlsx`](output-2018-exact-marks.xlsx) | The filter's output on the public NREL export: one sheet per interval (10 minutes and 1 hour), one row per mark, with its chart. |
+| [`output-2018-exact-marks.xlsx`](output-2018-exact-marks.xlsx) | The filter's output on the public NREL export: one sheet per interval (10 minutes and 1 hour), one row per mark, with its chart. No cell is left empty: where a mark has no valid reading, the cell says why. |
 | `panel-2018-recreation.png` | View of the panel, drawn from the workbook's own cells. |
 | `output-2018-exact-marks.png` | View of the first marks of the 10-minute sheet and its chart. |
 | [`vba/`](vba/) | The seven VBA modules the workbook is built from. |

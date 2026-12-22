@@ -46,6 +46,17 @@ def filter_export(src, intervals=(10, 60)) -> tuple[dict, dict]:
     return sheets, info
 
 
+def _cell(column: str, x, status: str):
+    """Workbook value with no empty cell: a blank says why it is blank."""
+    if isinstance(x, pd.Timestamp):
+        return x.to_pydatetime()
+    if column == "invalid_columns":
+        return x or "none"
+    if pd.isna(x):
+        return f"no value ({status})"
+    return x
+
+
 def write_workbook(path, sheets: dict, info: dict) -> None:
     from openpyxl import Workbook
     from openpyxl.chart import LineChart, Reference
@@ -60,9 +71,11 @@ def write_workbook(path, sheets: dict, info: dict) -> None:
             ("Input readings", info["rows"]), ("Read seconds", info["read_seconds"]),
             ("Data", "NREL, Experimental Wave Desalination Data (2025), CC BY 4.0, "
                      "mhkdr.openei.org/submissions/649"),
-            ("Note", "Timeline assembled: the source only has relative time per run"), (),
-            ("Interval (min)", "Marks", "Marks ok", "Seconds")]
-    rows += [(s["minutes"], s["marks"], s["ok"], s["seconds"]) for s in info["summary"]]
+            ("Note", "Timeline assembled: the source only has relative time per run")]
+    for s in info["summary"]:
+        rows += [(f"Marks every {s['minutes']} min", s["marks"]),
+                 (f"Marks ok every {s['minutes']} min", s["ok"]),
+                 (f"Seconds to filter every {s['minutes']} min", s["seconds"])]
     for r in rows:
         ws.append(list(r))
     ws.column_dimensions["A"].width = 24
@@ -74,8 +87,7 @@ def write_workbook(path, sheets: dict, info: dict) -> None:
             c.font = Font(bold=True, color="FFFFFF")
             c.fill = PatternFill("solid", fgColor="1F4E79")
         for row in out.itertuples(index=False):
-            w.append([x.to_pydatetime() if isinstance(x, pd.Timestamp) else (None if pd.isna(x) else x)
-                      for x in row])
+            w.append([_cell(c, x, row.status) for c, x in zip(out.columns, row)])
         w.freeze_panes = "B2"
         w.column_dimensions["A"].width = 20
         for i in range(2, len(out.columns) + 1):

@@ -32,7 +32,7 @@ Then open <http://localhost:8000/version-today-analyzer/>.
 
 1. The page loads the public NREL export from [`../data/nrel_export.csv.gz`](../data/) as an example.
 2. To analyse another plant, load its CSV or Excel export. If a column name is not recognised, assign it under **Columnas y unidades**; the assignment is kept in the browser for the next file with the same columns.
-3. Move the thresholds to see their effect, and use **Exportar a Excel** for the results. The fonts and the Excel library load from the internet.
+3. Move the thresholds to see their effect, and use **Exportar a Excel** for the results. No cell in the workbook is left empty: where there is no figure, the cell says why, for example «no aplica: ventana cobertura baja». The fonts and the Excel library load from the internet.
 
 ## Results on public data
 
@@ -46,7 +46,7 @@ Then open <http://localhost:8000/version-today-analyzer/>.
 
 ## Code and tests
 
-The Python modules of this version are `ro_kpis` (normalised indicators), `cleaning_rule` (rule against real cleanings) and `views` (images), in [`../src/scada_toolkit/`](../src/scada_toolkit/). `tests/test_web_analyzer.py` checks that `eswrt.json` matches the public log and that every file the page loads exists. The page's calculations run in the browser and are not part of CI.
+The Python modules of this version are `ro_kpis` (normalised indicators), `cleaning_rule` (rule against real cleanings) and `views` (images), in [`../src/scada_toolkit/`](../src/scada_toolkit/). `tests/test_web_analyzer.py` checks that `eswrt.json` matches the public log and that every file the page loads exists. `tests/js/motor.test.js` tests the page's engine, `motor.js`, with Node: the reader, column detection, the NREL figures above, the cleaning rule and the out-of-sample test. `tests/test_motor_js.py` runs those tests in CI.
 
 ## Methods and sources
 

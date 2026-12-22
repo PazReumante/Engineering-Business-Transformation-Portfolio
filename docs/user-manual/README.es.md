@@ -20,7 +20,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 
 - Cada carpeta de proyecto tiene un `README.md` con el resumen del caso y enlaces a sus documentos.
 - Cada afirmación está etiquetada como **histórica (declarada)**, **artefacto inspeccionado**, **reconstrucción**, **simulación** o **prototipo**. Una simulación o un prototipo no afirma nada sobre un sistema real.
-- Todos los datos del repositorio son sintéticos, generados desde cero, o públicos con su fuente citada, y están etiquetados como tales. Los originales privados nunca se publican.
+- Los datos del repositorio son públicos, con su fuente y su licencia, o están generados desde cero y etiquetados como tales. Los originales privados nunca se publican.
 - Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra sintética.
 
 ## DEG: Proyecto de Titulación de Ingeniería
@@ -33,7 +33,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## SCADA: Kit de Procesamiento de Datos Operacionales
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un generador de datos sintéticos de una planta de osmosis inversa, un conjunto de muestra de 24 horas, un diccionario de datos y una suite de tests. Ver [el README del proyecto](../../02-scada-operational-data-processing-toolkit/README.md). Son artefactos para desarrollo: todavía no hay nada que abrir ni pulsar.
+- **Qué existe hoy:** el filtro de 2018 recreado como libro de Excel con macros y en Python, un analizador web con indicadores normalizados, datos públicos de osmosis inversa (NREL, ESWRT), un diccionario de datos y una suite de tests. Ver [el README del proyecto](../../02-scada-operational-data-processing-toolkit/README.md). El analizador web se ejecuta en local desde la carpeta del proyecto; todavía no hay una demo publicada.
 - **Qué podrás hacer cuando exista la demo:** aún no está definido: el repositorio no define un alcance de demo para este proyecto.
 - **Instrucciones de uso:** se escribirán cuando exista una demo. Para ejecutar los tests actuales, consulta la [guía de desarrollo](../developer-guide/README.es.md#tests-de-proyectos).
 

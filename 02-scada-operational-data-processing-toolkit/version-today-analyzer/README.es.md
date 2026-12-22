@@ -32,7 +32,7 @@ Luego abre <http://localhost:8000/version-today-analyzer/>.
 
 1. La página carga como ejemplo el export público de NREL de [`../data/nrel_export.csv.gz`](../data/).
 2. Para analizar otra planta, carga su export en CSV o Excel. Si no reconoce el nombre de una columna, se asigna en **Columnas y unidades**; la asignación queda guardada en el navegador para el siguiente archivo con las mismas columnas.
-3. Mueve los umbrales para ver su efecto y usa **Exportar a Excel** para los resultados. Las tipografías y la librería de Excel se cargan desde internet.
+3. Mueve los umbrales para ver su efecto y usa **Exportar a Excel** para los resultados. En el Excel ninguna celda queda vacía: donde no hay cifra, la celda dice por qué, por ejemplo «no aplica: ventana cobertura baja». Las tipografías y la librería de Excel se cargan desde internet.
 
 ## Resultados con datos públicos
 
@@ -46,7 +46,7 @@ Luego abre <http://localhost:8000/version-today-analyzer/>.
 
 ## Código y pruebas
 
-Los módulos Python de esta versión son `ro_kpis` (indicadores normalizados), `cleaning_rule` (regla frente a limpiezas reales) y `views` (imágenes), en [`../src/scada_toolkit/`](../src/scada_toolkit/). `tests/test_web_analyzer.py` comprueba que `eswrt.json` coincide con el historial público y que existen todos los archivos que carga la página. Los cálculos de la página se ejecutan en el navegador y no forman parte de la integración continua.
+Los módulos Python de esta versión son `ro_kpis` (indicadores normalizados), `cleaning_rule` (regla frente a limpiezas reales) y `views` (imágenes), en [`../src/scada_toolkit/`](../src/scada_toolkit/). `tests/test_web_analyzer.py` comprueba que `eswrt.json` coincide con el historial público y que existen todos los archivos que carga la página. `tests/js/motor.test.js` prueba con Node el motor de la página, `motor.js`: el lector, la detección de columnas, las cifras de NREL indicadas arriba, la regla de limpieza y la prueba fuera de muestra. `tests/test_motor_js.py` ejecuta esas pruebas en la integración continua.
 
 ## Métodos y fuentes
 
