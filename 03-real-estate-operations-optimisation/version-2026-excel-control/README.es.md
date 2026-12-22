@@ -28,7 +28,7 @@ Las columnas que llevan el método:
 
 | Columna | Regla |
 |---|---|
-| Días desde consulta / desde alta | `HOY()` menos la fecha; en blanco mientras el paso no ha ocurrido. |
+| Días desde consulta / desde alta | `HOY()` menos la fecha, solo cuando la celda tiene una fecha; vacío mientras el paso no ha ocurrido. |
 | Alerta | **Bloqueado** si el estado es una incidencia u obra en curso; **OK** si el informe está recibido o el caso completado; **Urgente** a partir de 10 días desde la consulta; en otro caso, **Seguimiento**. |
 | Acción sugerida | Urgente: contactar al proveedor y priorizar la gestión. Bloqueado: revisar la incidencia y escalar. Seguimiento: hacer seguimiento. OK: cerrar o archivar. |
 | Prioridad | 1 para urgente o bloqueado, 2 para seguimiento, 4 para OK. |
@@ -59,9 +59,12 @@ Las columnas que llevan el método:
 - Los códigos de caso, las ubicaciones y los precios de referencia provienen de anuncios reales de venta de 2018 en Madrid, Barcelona y Valencia, del dataset idealista18 (ODbL 1.0). Fuente y campos: [data/idealista18](../data/idealista18/README.es.md).
 - Los honorarios, los tramos de rappel, los costes y los márgenes son mis propias cifras de 2026, sin los nombres de las empresas a las que corresponden.
 - Proveedores, sociedades del grupo y clientes particulares aparecen como TASADORA A a N, SOCIEDAD 1 y 2 y CLIENTE PARTICULAR 1 a 3. Los números de identidad dicen «anonimizado» y los números de factura son correlativos neutros.
+- Ninguna celda de los registros queda vacía, y no se inventó ninguna fecha ni importe para completarlas. El propio estado de cada caso dice por qué falta un valor: **Pendiente** (el paso aún no ocurre), **Sin registro** (mi archivo no tiene ese dato), **Sin asignar** (aún sin tasadora), **Pendiente de emisión** (factura de rappel aún no emitida) y **No aplica** (entrada duplicada, compra al contado o factura sin rappel). Las facturas sin rappel llevan 0.
+- La columna de coste de la calculadora tiene el honorario neto de cada tasadora, que es la suma de su rappel y su margen.
+- Para que estas etiquetas no alteren ningún conteo, los días y el conteo de altas del Dashboard leen solo celdas con fecha. Tras recalcular, todas las fórmulas que ya existían dan el mismo resultado que antes; las únicas fórmulas nuevas son 14 cálculos de días en balance que faltaban.
 
 ## Límites
 
 - Los días se calculan con `HOY()`, así que crecen cada vez que se abre el libro y las alertas cambian con ellos.
-- Las celdas en blanco de los registros quedan como estaban en mi archivo de trabajo; la mayoría son campos de rappel de facturas que no llevan rappel, o pasos que aún no habían ocurrido.
+- Los filtros por mes o estado del Dashboard ahora cuentan los casos sin tasadora asignada; antes esos casos quedaban fuera de las vistas filtradas.
 - Los colores de alerta (rojo, ámbar, verde y escalas de color) se mantienen como los definí, porque tienen significado.

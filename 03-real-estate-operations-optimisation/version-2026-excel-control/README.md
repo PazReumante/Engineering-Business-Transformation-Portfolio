@@ -28,7 +28,7 @@ The columns that carry the method:
 
 | Column | Rule |
 |---|---|
-| Days since request / since order | `TODAY()` minus the date; blank while the step has not happened. |
+| Days since request / since order | `TODAY()` minus the date, only when the cell holds a date; empty while the step has not happened. |
 | Alert | **Blocked** if the state is an issue or works in progress; **OK** if the report is received or the case is complete; **Urgent** at 10 days or more since the request; otherwise **Follow-up**. |
 | Suggested action | Urgent: contact the provider and prioritise. Blocked: review the issue and escalate. Follow-up: follow up. OK: close or file. |
 | Priority | 1 for urgent or blocked, 2 for follow-up, 4 for OK. |
@@ -59,9 +59,12 @@ The columns that carry the method:
 - Case codes, locations and reference prices come from real 2018 sale listings in Madrid, Barcelona and Valencia, from the idealista18 dataset (ODbL 1.0). Source and fields: [data/idealista18](../data/idealista18/README.md).
 - Fees, rebate brackets, costs and margins are my own figures from 2026, without the names of the companies they belong to.
 - Providers, group companies and private clients appear as TASADORA A to N, SOCIEDAD 1 and 2 and CLIENTE PARTICULAR 1 to 3. Identity numbers read "anonimizado" and invoice numbers are neutral sequences.
+- No register cell is empty, and no date or amount was invented to fill one. Each case's own state says why a value is missing: **Pendiente** (the step has not happened yet), **Sin registro** (my file has no record of that value), **Sin asignar** (no provider assigned yet), **Pendiente de emisión** (rebate invoice not issued yet) and **No aplica** (duplicate entry, cash purchase or invoice without rebate). Invoices without rebate carry 0.
+- The calculator's cost column holds each provider's net fee, the sum of its rebate and its margin.
+- So that these labels do not break any count, the day counts and the Dashboard's orders count read only cells that hold a date. After recalculation, every formula that already existed gives the same result as before; the only new formulas are 14 days-on-the-balance counts that were missing.
 
 ## Limits
 
 - The day counts use `TODAY()`, so they grow every time the workbook is opened; the alerts change with them.
-- Blank cells in the registers are left as they were in my working file; most are rebate fields of invoices that carry no rebate, or steps that had not happened yet.
+- The Dashboard's filters by month or state now count cases with no provider assigned; before, those cases were left out of the filtered views.
 - Alert colours (red, amber, green and colour scales) are kept as I set them, because they carry meaning.

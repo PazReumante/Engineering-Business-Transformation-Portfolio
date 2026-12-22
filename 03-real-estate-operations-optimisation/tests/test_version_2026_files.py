@@ -53,6 +53,39 @@ def test_financial_workbook_keeps_its_sheets_pivots_and_slicers():
     assert sum(n.startswith("xl/timelines/") for n in names) == 2
 
 
+REGISTERS = [
+    (OPS, "Control Operativo Tasaciones", "B6:O62"),
+    (OPS, "ARRAS VENTA 01-07", "A1:I83"),
+    (FIN, "TASACIONES_BUY", "A8:T59"),
+    (FIN, "COD_SOCIEDAD", "A1:B54"),
+    (FIN, "PARTICULAR_SELL", "B4:K7"),
+    (FIN, "% RAPPEL TS", "B5:E19"),
+]
+
+
+@pytest.mark.parametrize("path,sheet,area", REGISTERS, ids=[f"{s}!{a}" for _, s, a in REGISTERS])
+def test_registers_have_no_empty_cells(path, sheet, area):
+    ws = _book(path)[sheet]
+    empty = [c.coordinate for row in ws[area] for c in row
+             if c.value is None or (isinstance(c.value, str) and not c.value.strip())]
+    assert empty == []
+
+
+def test_day_counts_and_orders_count_read_only_dates():
+    wb = _book(OPS)
+    ws = wb["Control Operativo Tasaciones"]
+    for r in range(7, 251):
+        assert ws[f"J{r}"].value == f'=IF($B{r}="","",IF(ISNUMBER($F{r}),TODAY()-$F{r},""))'
+        assert ws[f"K{r}"].value == f'=IF($B{r}="","",IF(ISNUMBER($I{r}),TODAY()-$I{r},""))'
+    assert "ISNUMBER('Control Operativo Tasaciones'!$I$7:$I$250)" in wb["Dashboard"]["C13"].value
+
+
+@pytest.mark.parametrize("path", [OPS, FIN], ids=lambda p: p.name)
+def test_no_local_file_path_survives(path):
+    for name, text in _texts(path):
+        assert not re.search(r"[A-Z]:\\Users|\\Downloads\\", text), name
+
+
 @pytest.mark.parametrize("path", OFFICE, ids=lambda p: p.name)
 def test_no_brand_or_provider_name_survives(path):
     for name, text in _texts(path):
