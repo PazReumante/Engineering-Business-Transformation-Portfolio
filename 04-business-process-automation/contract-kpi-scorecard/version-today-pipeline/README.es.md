@@ -8,8 +8,8 @@ Hoy guardaría los datos en una sola tabla larga, los validaría antes de calcul
 
 | Archivo | Qué contiene |
 |---|---|
-| [`kpi_long.csv`](kpi_long.csv) | Una fila por contrato y KPI (77), más dos filas de cartera: período, numerador, denominador, valor, unidad, estado del dato y fuente |
-| [`dashboard.html`](dashboard.html) | Tablero autocontenido, sin peticiones externas: dos gráficos de barras y la tabla de los once KPIs, en modo claro y oscuro |
+| [`kpi_long.csv`](kpi_long.csv) | Una fila por contrato y KPI (28), más tres filas de cartera: período, numerador, denominador, valor, unidad, estado del dato y fuente |
+| [`dashboard.html`](dashboard.html) | Tablero autocontenido, sin peticiones externas: dos gráficos de barras y la tabla de los cuatro KPIs, en modo claro y oscuro |
 | `dashboard-today.png` | Vista estática de los dos gráficos |
 
 ![Índices de frecuencia y de gravedad de los siete contratos en 2019, cada uno con el índice de la cartera como línea discontinua](dashboard-today.png)
@@ -25,7 +25,7 @@ Hoy guardaría los datos en una sola tabla larga, los validaría antes de calcul
 
 ## Estado del dato
 
-Cada fila indica en qué estado está su cifra: `public_data` (K10 y K11, de OSHA), `public_source_pending` (K08, a la espera de EPA ECHO) o `no_public_data` (los otros ocho KPIs, que mantienen fórmula y meta sin valor).
+Cada fila indica en qué estado está su cifra: hoy todas son `public_data` (K08 de NACWA; K09 de las inspecciones de OSHA; K10 y K11 de OSHA Form 300A). K09 de A, F y G tiene numerador 0, denominador 0 y valor vacío: no hubo hallazgos que cerrar, así que no hay índice que calcular, y la columna de fuente lo dice.
 
 ## Código y pruebas
 

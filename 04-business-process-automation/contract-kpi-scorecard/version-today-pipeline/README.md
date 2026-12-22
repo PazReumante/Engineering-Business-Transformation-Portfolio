@@ -8,8 +8,8 @@ Today I would keep the data in one long table, validate it before computing anyt
 
 | File | What it holds |
 |---|---|
-| [`kpi_long.csv`](kpi_long.csv) | One row per contract and KPI (77), plus two portfolio rows: period, numerator, denominator, value, unit, data status and source |
-| [`dashboard.html`](dashboard.html) | Self-contained dashboard, with no external requests: two bar charts and the table of the eleven KPIs, in light and dark mode |
+| [`kpi_long.csv`](kpi_long.csv) | One row per contract and KPI (28), plus three portfolio rows: period, numerator, denominator, value, unit, data status and source |
+| [`dashboard.html`](dashboard.html) | Self-contained dashboard, with no external requests: two bar charts and the table of the four KPIs, in light and dark mode |
 | `dashboard-today.png` | Static view of the two charts |
 
 ![Frequency and severity rates of the seven contracts in 2019, each with the portfolio rate as a dashed line](dashboard-today.png)
@@ -25,7 +25,7 @@ Today I would keep the data in one long table, validate it before computing anyt
 
 ## Data status
 
-Each row says where its figure stands: `public_data` (K10 and K11, from OSHA), `public_source_pending` (K08, waiting for EPA ECHO) or `no_public_data` (the other eight KPIs, which keep their formula and goal with no value).
+Each row says where its figure stands: today every row is `public_data` (K08 from NACWA; K09 from OSHA inspections; K10 and K11 from OSHA Form 300A). K09 for A, F and G has numerator 0, denominator 0 and an empty value: there was no finding to close, so there is no rate to compute, and the source column says so.
 
 ## Code and tests
 
