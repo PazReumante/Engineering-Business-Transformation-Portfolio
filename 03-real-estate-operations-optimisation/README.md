@@ -20,7 +20,7 @@ How to take daily control of a process where each case moves through several ste
 
 | Folder | What it holds |
 |---|---|
-| [`version-2026-excel-control/`](version-2026-excel-control/README.md) | My 2026 files as I made them, without company names, in my palette and without images: the operational and financial workbooks, their two presentations, the usage manual and the diagnosis report. Case data comes from real listings (idealista18); fees, rebate and margins are mine. |
+| [`version-2026-excel-control/`](version-2026-excel-control/README.md) | My 2026 files as I made them, without company names, in my palette and without images: the operational and financial workbooks, their two presentations, the usage manual and the diagnosis report. Case data comes from real public sources: sale listings (idealista18) and Spanish public contracts (PLACSP). |
 | [`version-today-control-checks/`](version-today-control-checks/README.md) | Ten automatic checks over the whole log, with the findings file and a summary per check. |
 | [`version-today-process-analyzer/`](version-today-process-analyzer/README.md) | A web page that applies the same method to the event log of any process: data quality, a priority queue with an alert rule set per stage, time between stages, process paths and reconciliation of two tables. |
 
@@ -56,4 +56,4 @@ The twelve standard documentation sections (see [conventions](../docs/convention
 
 ## Confidentiality
 
-The 2026 files are mine, published without any company, client, provider or person name, identity number, invoice number, address or file path. Case codes, locations and reference prices come from real listings in idealista18 ([data/idealista18](data/idealista18/README.md), ODbL 1.0). Fees, rebate brackets, costs and margins are my own figures, without the names of the companies they belong to. The originals stay private. Every figure in today's version comes from the public log.
+The 2026 files are mine, published without any company, client, provider or person name, identity number, invoice number, address or file path. Case codes, locations and reference prices come from real listings in idealista18 ([data/idealista18](data/idealista18/README.md), ODbL 1.0). Dates, states and invoice amounts come from real public contracts on Spain's Public Sector Procurement Platform ([data/placsp](data/placsp/README.md)). The rebate is out of the billing workbook, because its brackets were company figures. The originals stay private. Every figure in today's version comes from the public log.

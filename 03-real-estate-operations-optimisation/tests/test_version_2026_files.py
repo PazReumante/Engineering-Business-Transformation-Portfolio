@@ -1,4 +1,5 @@
 """The 2026 version: the original control files, published without brand or names."""
+import csv
 import re
 import warnings
 import zipfile
@@ -45,21 +46,29 @@ def test_operational_workbook_keeps_its_sheets_and_formulas():
 def test_financial_workbook_keeps_its_sheets_pivots_and_slicers():
     wb = _book(FIN)
     assert [s.strip() for s in wb.sheetnames] == ["TASACIONES_BUY", "COD_SOCIEDAD", "CON_TAS", "PARTICULAR_SELL",
-                                                  "CON_RAPPEL", "% RAPPEL TS", "Lista validación datos"]
+                                                  "Lista validación datos"]
     with zipfile.ZipFile(FIN) as z:
         names = z.namelist()
-    assert sum(n.startswith("xl/pivotTables/pivotTable") for n in names) == 2
-    assert sum(n.startswith("xl/slicers/") for n in names) == 3
-    assert sum(n.startswith("xl/timelines/") for n in names) == 2
+    assert sum(n.startswith("xl/pivotTables/pivotTable") for n in names) == 1
+    assert sum(n.startswith("xl/slicers/") for n in names) == 2
+    assert sum(n.startswith("xl/timelines/") for n in names) == 1
+
+
+def test_rebate_is_out_of_the_financial_files():
+    fin_deck = V2026 / "presentations" / "Control_Facturacion_Tasaciones_2026.pptx"
+    for path in (FIN, fin_deck):
+        for name, text in _texts(path):
+            assert "rappel" not in text.lower(), f"{path.name}:{name}"
+    ws = _book(FIN)["TASACIONES_BUY"]
+    assert [c.value for c in ws[8]][-2:] == ["Registro sistema central", "Registro CO"]
 
 
 REGISTERS = [
     (OPS, "Control Operativo Tasaciones", "B6:O62"),
     (OPS, "ARRAS VENTA 01-07", "A1:I83"),
-    (FIN, "TASACIONES_BUY", "A8:T59"),
+    (FIN, "TASACIONES_BUY", "A8:N59"),
     (FIN, "COD_SOCIEDAD", "A1:B54"),
     (FIN, "PARTICULAR_SELL", "B4:K7"),
-    (FIN, "% RAPPEL TS", "B5:E19"),
 ]
 
 
@@ -116,3 +125,53 @@ def test_two_presentations_manual_and_report():
     assert [p.name for p in DECKS] == ["Control_Facturacion_Tasaciones_2026.pptx", "Control_Operativo_Tasaciones_2026.pptx"]
     assert [p.name for p in (V2026 / "manual").iterdir()] == ["Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf"]
     assert REPORT.exists()
+
+
+PLACSP = Path(__file__).resolve().parents[1] / "data" / "placsp"
+
+
+def _csv(name):
+    with open(PLACSP / name, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_billing_amounts_and_dates_are_the_public_lots():
+    lots = {(x["sheet"], int(x["row"])): x for x in _csv("billing_lots.csv")}
+    ws = _book(FIN)["TASACIONES_BUY"]
+    par = _book(FIN)["PARTICULAR_SELL"]
+    assert len(lots) == 54
+    for (sheet, row), x in lots.items():
+        assert 100 <= float(x["award_excl_vat"]) <= 700
+        assert x["latest_record"] == max(d for d in (x["awarded"], x["formalized"], x["updated"]) if d[:1].isdigit())
+        if sheet == "TASACIONES_BUY":
+            amount, issued, last = ws[f"F{row}"].value, ws[f"E{row}"].value, ws[f"K{row}"].value
+            assert last.date().isoformat() == x["latest_record"]
+        else:
+            amount, issued = par[f"H{row}"].value, par[f"F{row}"].value
+        assert amount == pytest.approx(float(x["award_excl_vat"]))
+        assert issued.date().isoformat() == x["awarded"]
+
+
+def test_operational_dates_and_states_are_the_public_contracts():
+    state = {"PRE": "Pendiente consulta", "PUB": "Consulta enviada", "EV": "Informe en curso",
+             "ADJ": "Informe recibido", "RES": "Completado"}
+    wb = _book(OPS)
+    rows = _csv("operations_contracts.csv")
+    assert len(rows) == 117
+    for x in rows:
+        ws, r = wb[x["sheet"]], int(x["row"])
+        if x["sheet"] == "Control Operativo Tasaciones":
+            assert ws[f"F{r}"].value.date().isoformat() == x["published"]
+            assert ws[f"H{r}"].value == state[x["status"]]
+            alta = ws[f"I{r}"].value
+            assert (alta == "Pendiente") if x["awarded"] == "none in feed" else alta.date().isoformat() == x["awarded"]
+        else:
+            assert ws[f"C{r}"].value.date().isoformat() == x["published"]
+            assert ws[f"I{r}"].value == "PLACSP, expediente " + x["contract_folder_id"]
+
+
+def test_public_extracts_carry_no_names_or_contacts():
+    for name in ("billing_lots.csv", "operations_contracts.csv"):
+        text = (PLACSP / name).read_text(encoding="utf-8")
+        assert "@" not in text and not re.search(r"\b\d{9}\b", text)
+        assert all(v.strip() for row in _csv(name) for v in row.values())
