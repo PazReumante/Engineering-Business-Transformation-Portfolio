@@ -1,7 +1,7 @@
 Attribute VB_Name = "ScadaSelfTest"
 Option Explicit
 ' SCADA-02 - self-tests. Run: RunScadaSelfTests (Alt+F8). Expected values are written by hand
-' from docs/temporal-contract.md (they are NOT computed by the filter). All data is synthetic.
+' from docs/temporal-contract.md (they are NOT computed by the filter). The test cases are written by hand.
 
 Private mPass As Long
 Private mFail As Long
@@ -121,14 +121,14 @@ Public Function SelfTestReport() As String
     Check "duplicates collapse / conflict", res.Status(1) = "ok" And res.DuplicatesCollapsed = 1 And res.Status(2) = "conflict" And res.Values(2, 1) = ""
 
     ' 9. invalid values are flagged, not replaced
-    csv = "timestamp,feed_ph,feed_flow_m3h" & vbLf & "2026-03-14 00:00:00,7.4,120" & vbLf & _
-          "2026-03-14 00:10:00,,120" & vbLf & "2026-03-14 00:20:00,-9999,120" & vbLf & _
-          "2026-03-14 00:30:00,abc,120" & vbLf & "2026-03-14 00:40:00,12,120" & vbLf & "2026-03-14 00:50:00,7.4,NaN" & vbLf
+    csv = "timestamp,feed_temperature_c,feed_flow_l_min" & vbLf & "2026-03-14 00:00:00,19.9,16.3" & vbLf & _
+          "2026-03-14 00:10:00,,16.3" & vbLf & "2026-03-14 00:20:00,-9999,16.3" & vbLf & _
+          "2026-03-14 00:30:00,abc,16.3" & vbLf & "2026-03-14 00:40:00,50,16.3" & vbLf & "2026-03-14 00:50:00,19.9,NaN" & vbLf
     e = Run(csv, "", 600, "2026-03-14", "2026-03-14 01:00:00", True, res)
-    Check "invalid values ranges on", res.Ok = 1 And res.InvalidValue = 5 And res.BadCols(2) = "feed_ph" And res.BadCols(5) = "feed_ph" And res.BadCols(6) = "feed_flow_m3h"
+    Check "invalid values ranges on", res.Ok = 1 And res.InvalidValue = 5 And res.BadCols(2) = "feed_temperature_c" And res.BadCols(5) = "feed_temperature_c" And res.BadCols(6) = "feed_flow_l_min"
     Check "invalid values not replaced", res.Values(3, 1) = "-9999" And res.Values(4, 1) = "abc"
     e = Run(csv, "", 600, "2026-03-14", "2026-03-14 01:00:00", False, res)
-    Check "range off: 12 is accepted", res.Status(5) = "ok" And res.InvalidValue = 4
+    Check "range off: 50 is accepted", res.Status(5) = "ok" And res.InvalidValue = 4
     Check "invariant", res.Expected = res.Ok + res.Missing + res.Conflict + res.InvalidValue
 
     ' 10. bad windows are rejected, never rounded

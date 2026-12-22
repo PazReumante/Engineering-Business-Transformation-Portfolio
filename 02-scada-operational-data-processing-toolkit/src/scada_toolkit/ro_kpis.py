@@ -179,7 +179,10 @@ def write_workbook(path, v: pd.DataFrame, ind: pd.DataFrame, minutes: int, repor
     for name in ("permeate_flow_l_min", "normalised_permeate_flow_l_min"):
         j = cols.index(name) + 1
         ch.add_data(Reference(w, min_col=j, min_row=1, max_row=w.max_row), titles_from_data=True)
-    wb.create_sheet("Chart").add_chart(ch, "B2")
+    cs = wb.create_sheet("Chart")
+    cs["A1"] = "Permeate flow: measured vs normalised, per window (data: sheet Indicators)"
+    cs["A1"].font = Font(bold=True)
+    cs.add_chart(ch, "A3")
     wb.save(path)
 
 

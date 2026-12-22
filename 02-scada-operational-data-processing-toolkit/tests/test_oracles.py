@@ -10,7 +10,8 @@ Rules of use
   two disagree, the document wins and the oracle is the defect.
 * The production filter (SCADA-02) must reproduce ``oracle_filter`` output for
   every fixture here. It must NOT import this module's helpers at runtime.
-* All data is synthetic and written by hand in this file.
+* Every test case is written by hand in this file; the cross-check in section 10
+  runs on the public NREL export (data/nrel_2h.csv).
 """
 from __future__ import annotations
 
@@ -215,7 +216,7 @@ def oracle_filter(table: Table, start: datetime, duration_s: int, step_s: int,
 
 
 # --------------------------------------------------------------------------
-# Helpers to build synthetic fixtures
+# Helpers to build the hand-written test cases
 # --------------------------------------------------------------------------
 D0 = datetime(2026, 3, 14)
 
@@ -352,7 +353,7 @@ def test_literal_2400_is_invalid_timestamp():
 # 4. Shifted header (export preamble)
 # --------------------------------------------------------------------------
 def test_shifted_header():
-    pre = ["Export,synthetic RO plant", "Generated,2026-03-15", ""]
+    pre = ["Export,RO plant", "Generated,2026-03-15", ""]
     text = csv_text(["Timestamp", "v"], series(D0, 3, 600), preamble=pre)
     t = read_table(text)
     assert t.header_line == 3 and t.source == "timestamp"
@@ -485,7 +486,7 @@ def test_invalid_values_flagged_not_replaced():
 
 
 # --------------------------------------------------------------------------
-# 9. Invariant on randomised synthetic series (seeded)
+# 9. Invariant on randomised series built by the test (seeded)
 # --------------------------------------------------------------------------
 @pytest.mark.parametrize("seed", range(5))
 def test_invariant_random(seed):
@@ -506,24 +507,22 @@ def test_invariant_random(seed):
 
 
 # --------------------------------------------------------------------------
-# 10. Cross-check on the SCADA-00 sample, when present (generated in FRO-19)
+# 10. Cross-check on the public NREL export (first two hours, 0.25 s)
 # --------------------------------------------------------------------------
-SAMPLE = Path(__file__).resolve().parents[1] / "data" / "sample_24h.csv"
+NREL_2H = Path(__file__).resolve().parents[1] / "data" / "nrel_2h.csv"
+NREL_START = datetime(2026, 1, 5, 8)                     # file window: 08:00 -> 10:00
 
 
-@pytest.mark.skipif(not SAMPLE.exists(), reason="data/sample_24h.csv not present (SCADA-00)")
-def test_sample_24h_cross_check():
-    text = SAMPLE.read_text()
+def test_nrel_2h_cross_check():
+    text = NREL_2H.read_text()
     t = read_table(text)
     raw = list(csv.reader(io.StringIO(text)))[1:]
-    present = {datetime.strptime(r[0], "%Y-%m-%d %H:%M:%S") for r in raw}
-    start = datetime(2026, 3, 14, 12)                    # file window: 12:00 -> 12:00
-    for duration, step, n in ((DAY_S, 600, 144), (SHIFT_S, 600, 72),
-                              (DAY_S, 3600, 24), (SHIFT_S, 3600, 12)):
-        res = oracle_filter(t, start, duration, step, ["feed_flow_m3h"])
+    present = {datetime.strptime(r[0], "%Y-%m-%d %H:%M:%S.%f") for r in raw}
+    for duration, step, n in ((7200, 600, 12), (3600, 600, 6), (7200, 3600, 2)):
+        res = oracle_filter(t, NREL_START, duration, step, ["feed_flow_l_min", "feed_pressure_bar"])
         assert res.counts["expected"] == n
         assert_invariant(res)
         assert res.counts["missing"] == sum(r.mark not in present for r in res.marks)
-    # Calendar day 2026-03-14 only has its afternoon in the file: 72 marks absent.
-    d = oracle_filter(t, D0, DAY_S, 600, ["feed_flow_m3h"])
-    assert sum(r.status == "missing" and r.mark.hour < 12 for r in d.marks) == 72
+    # A full calendar day: only 08:00-10:00 is in the file, so 132 of 144 marks are absent.
+    d = oracle_filter(t, datetime(2026, 1, 5), DAY_S, 600, ["feed_flow_l_min"])
+    assert d.counts["expected"] == 144 and d.counts["missing"] == 132

@@ -1,7 +1,7 @@
 Attribute VB_Name = "ScadaMain"
 Option Explicit
 ' SCADA-02 - entry point: Alt+F8 -> RunScadaFilter.
-' Reads a CSV/XLSX of synthetic SCADA data, keeps ONLY the rows whose timestamp equals a
+' Reads a CSV/XLSX SCADA export, keeps ONLY the rows whose timestamp equals a
 ' mark (every 10 / 60 / N minutes) and writes them to a NEW sheet. The source is never modified.
 
 Private mValCols() As Long
@@ -35,21 +35,17 @@ Private Sub RestoreAppState(ByRef s As AppState)
     Application.StatusBar = s.StatusBar
 End Sub
 
-' Plausible ranges of the synthetic RO plant (docs/data-dictionary.md). Returns False if unknown.
+' Physical validity limits of the NREL export columns (docs/data-dictionary.md), the same the
+' analyzer applies. Upper limit 1E+300 = no upper limit. Returns False for an unknown column.
 Public Function DictionaryRange(ByVal col As String, ByRef lo As Double, ByRef hi As Double) As Boolean
     DictionaryRange = True
     Select Case LCase$(Trim$(col))
-        Case "feed_flow_m3h": lo = 0: hi = 200
-        Case "permeate_flow_m3h": lo = 0: hi = 150
-        Case "concentrate_flow_m3h": lo = 0: hi = 100
-        Case "feed_pressure_bar", "concentrate_pressure_bar": lo = 0: hi = 25
-        Case "dp_membrane_bar": lo = 0: hi = 5
-        Case "feed_conductivity_uscm": lo = 200: hi = 5000
-        Case "permeate_conductivity_uscm": lo = 1: hi = 300
-        Case "feed_temperature_c": lo = 5: hi = 35
-        Case "feed_ph": lo = 5.5: hi = 9
-        Case "permeate_tank_level_pct", "recovery_pct": lo = 0: hi = 100
-        Case "hp_pump_current_a": lo = 0: hi = 160
+        Case "feed_temperature_c": lo = 0: hi = 45
+        Case "feed_pressure_bar", "reject_pressure_bar": lo = 0: hi = 85
+        Case "backpressure_valve_pct": lo = 0: hi = 100
+        Case "feed_flow_l_min", "permeate_flow_l_min", "reject_flow_l_min", "permeate_flux_lmh", _
+             "feed_conductivity_uscm", "permeate_conductivity_uscm", "reject_conductivity_uscm", _
+             "feed_tds_est_mg_l": lo = 0: hi = 1E+300
         Case Else: DictionaryRange = False
     End Select
 End Function
@@ -133,7 +129,7 @@ Public Function WriteOutput(ByVal srcName As String, ByRef t As ScadaTable, ByRe
     Set ws = ThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count))
     ws.Name = UniqueSheetName()
     retained = res.Ok + res.InvalidValue
-    ws.Range("A1").Value = "SCADA exact-mark filter - synthetic demo data"
+    ws.Range("A1").Value = "SCADA exact-mark filter"
     ws.Range("A1").Font.Bold = True
     ws.Range("A3:B3").Value = Array("source file", srcName)
     ws.Range("A4:B4").Value = Array("timestamp source", t.TsLabel)
@@ -245,7 +241,7 @@ Public Sub RunScadaFilter()
     If cancelled Then GoTo Cleanup
     e = Ask("Optional range END, excluded. Empty = start + 24 h.", "", cancelled)
     If cancelled Then GoTo Cleanup
-    ans = Ask("Flag values outside the plausible ranges of the data dictionary? (y/n)", "y", cancelled)
+    ans = Ask("Flag values outside the physical validity limits of the data dictionary? (y/n)", "y", cancelled)
     If cancelled Then GoTo Cleanup
     useRanges = (LCase$(Left$(ans, 1)) = "y")
 

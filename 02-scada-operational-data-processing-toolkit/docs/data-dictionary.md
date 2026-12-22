@@ -1,93 +1,52 @@
-# SCADA-00 — Data dictionary (synthetic RO plant)
+# SCADA-00 — Data dictionary
 
-**100 % synthetic data**, generated from scratch with a seeded NumPy generator
-(`scada_toolkit.generator.generate`). It models a generic single-train
-reverse-osmosis (RO) water treatment plant. It does not represent any real
-plant, company or person, and no private source was copied.
+[Español](data-dictionary.es.md)
 
-Sampling: 1 Hz, naive timestamps (no timezone), ISO 8601 `YYYY-MM-DD HH:MM:SS`.
-Reference file: `data/sample_24h.csv` — 86 400 rows, seed 42, start
-2026-03-14 12:00:00 (midnight crossing at 2026-03-15 00:00:00).
-
-## Columns
-
-| Column | Unit | Description | Nominal | Plausible range |
-|---|---|---|---|---|
-| `feed_flow_m3h` | m3/h | Feed water flow to the RO train | 120 | 0 – 200 |
-| `permeate_flow_m3h` | m3/h | Product (permeate) flow | 84 | 0 – 150 |
-| `concentrate_flow_m3h` | m3/h | Reject (concentrate) flow | 36 | 0 – 100 |
-| `feed_pressure_bar` | bar | Pressure at membrane inlet | 14 | 0 – 25 |
-| `concentrate_pressure_bar` | bar | Pressure at membrane outlet | 12.6 | 0 – 25 |
-| `dp_membrane_bar` | bar | Differential pressure across the membrane stage | 1.4 | 0 – 5 |
-| `feed_conductivity_uscm` | uS/cm | Feed water conductivity | 1500 | 200 – 5000 |
-| `permeate_conductivity_uscm` | uS/cm | Permeate conductivity | 35 | 1 – 300 |
-| `feed_temperature_c` | degC | Feed water temperature | 18 | 5 – 35 |
-| `feed_ph` | pH | Feed water pH | 7.4 | 5.5 – 9 |
-| `permeate_tank_level_pct` | % | Permeate storage tank level | 60 | 0 – 100 |
-| `hp_pump_current_a` | A | High-pressure pump motor current | 95 | 0 – 160 |
-| `recovery_pct` | % | Recovery = permeate / feed flow x 100 | 70 | 0 – 100 |
-| `timestamp` | — | Sample time | — | monotonic, 1 s step (before injection) |
-| `injected` | — | Edge-case tag; empty string = clean row | — | see below |
-
-Clean values are clipped to the plausible range. Relationships built into the
-model: feed ≈ permeate + concentrate; recovery ≈ 70 %; membrane ΔP grows slowly
-(fouling) and with flow; permeate conductivity tracks feed conductivity and
-temperature; feed pressure follows salinity (osmotic pressure) and fouling;
-feed temperature and pH follow a daily cycle; tank level cycles with demand.
-
-## Injected edge cases (column `injected`)
-
-| Tag | Meaning |
-|---|---|
-| `midnight` | Row at 00:00:00, day rollover inside the window |
-| `gap_before:N` | Row that follows N missing seconds (rows removed) |
-| `duplicate` | Exact copy of the previous row (same timestamp) |
-| `invalid_sentinel` | One variable replaced by the error code -9999 |
-| `invalid_out_of_range` | One variable set to 5× its plausible maximum |
-| `invalid_nan` | One variable empty (NaN) |
-
-Tags are joined with `;` if several apply. Number of removed rows equals the
-number of duplicates, so the file keeps exactly `hours × 3600` rows. Use
-`injection_manifest(df)` to list the injected rows (ground truth for tests of
-cleaning code). `generate(..., inject=False)` returns a clean series.
-
-## Reproducibility
-
-```python
-from scada_toolkit import generate
-df = generate(start="2026-03-14 12:00:00", hours=24, seed=42)
-```
-
-Same arguments ⇒ identical output (checked by `tests/test_generator.py`, which
-also compares the committed CSV byte for byte).
-
-## Limitations
-
-Simplified process model (no CIP cycles, start/stop sequences or alarms);
-noise is AR(1) Gaussian; ranges are plausible orders of magnitude for a generic
-plant, not specifications of any real equipment.
+Every file in [`data/`](../data/) comes from a public dataset under an open licence. Provenance, licence and every transformation: [data/README.md](../data/README.md).
 
 ## NREL export (public seawater RO membrane)
 
-**Public data**, not synthetic: one seawater RO membrane tested by NREL under steady, ramped, sinusoidal and wave-driven pressure (CC BY 4.0). Provenance, licence and every transformation: [data/README.md](../data/README.md).
+One seawater RO membrane tested by NREL under steady, ramped, sinusoidal and wave-driven pressure (CC BY 4.0).
 
-Sampling: 4 Hz (0.25 s), naive timestamps with milliseconds, `YYYY-MM-DD HH:MM:SS.fff`. Files: `data/nrel_export.csv.gz` (240,041 rows, 30 runs) and `data/nrel_2h.csv` (first two hours).
+Sampling: 4 Hz (0.25 s), naive timestamps with milliseconds, `YYYY-MM-DD HH:MM:SS.fff`. Files: `data/nrel_export.csv.gz` (240,041 rows, 30 runs) and `data/nrel_2h.csv` (first two hours, 27,605 rows). Every cell has a value.
 
-| Column | Unit | Source column |
-|---|---|---|
-| `timestamp` | — | Run `Index` x 0.25 s on the assembled timeline |
-| `feed_flow_l_min` | L/min | Feed Flowrate |
-| `feed_pressure_bar` | bar | Feed Pressure (psi x 0.0689476) |
-| `feed_conductivity_uscm` | uS/cm | Feed Conductivity (mS/cm x 1000) |
-| `feed_temperature_c` | degC | Feed Temperature |
-| `permeate_flux_lmh` | L/(m2·h) | Water Flux |
-| `permeate_conductivity_uscm` | uS/cm | Permeate 1 Conductivity |
-| `permeate_flow_l_min` | L/min | Permeate 1 Flowrate |
-| `reject_conductivity_uscm` | uS/cm | Reject Conductivity (mS/cm x 1000) |
-| `reject_flow_l_min` | L/min | Reject Flowrate |
-| `reject_pressure_bar` | bar | Reject Pressure (psi x 0.0689476) |
-| `backpressure_valve_pct` | % | Backpressure Valve Open |
-| `feed_tds_est_mg_l` | mg/L | Estimated: feed conductivity [mS/cm] x 0.6638 x 1000 |
-| `run` | — | Name of the source run file |
+| Column | Unit | Source column | Validity limits |
+|---|---|---|---|
+| `timestamp` | not applicable | Run `Index` x 0.25 s on the assembled timeline | not applicable |
+| `feed_flow_l_min` | L/min | Feed Flowrate | 0 or more |
+| `feed_pressure_bar` | bar | Feed Pressure (psi x 0.0689476) | 0 to 85 |
+| `feed_conductivity_uscm` | uS/cm | Feed Conductivity (mS/cm x 1000) | 0 or more |
+| `feed_temperature_c` | degC | Feed Temperature | 0 to 45 |
+| `permeate_flux_lmh` | L/(m2·h) | Water Flux | 0 or more |
+| `permeate_conductivity_uscm` | uS/cm | Permeate 1 Conductivity | 0 or more |
+| `permeate_flow_l_min` | L/min | Permeate 1 Flowrate | 0 or more |
+| `reject_conductivity_uscm` | uS/cm | Reject Conductivity (mS/cm x 1000) | 0 or more |
+| `reject_flow_l_min` | L/min | Reject Flowrate | 0 or more |
+| `reject_pressure_bar` | bar | Reject Pressure (psi x 0.0689476) | 0 to 85 |
+| `backpressure_valve_pct` | % | Backpressure Valve Open | 0 to 100 |
+| `feed_tds_est_mg_l` | mg/L | Estimated: feed conductivity [mS/cm] x 0.6638 x 1000 | 0 or more |
+| `run` | not applicable | Name of the source run file | not applicable |
+
+The validity limits are physical bounds, not equipment specifications. The web analyzer applies the same limits to its nine variables (`version-today-analyzer/motor.js`), and the Excel macro uses them when asked to flag values (`DictionaryRange` in `version-2018-excel-filter/vba/ScadaMain.bas`). None of the 240,041 readings falls outside them.
 
 Known quirk, reported by `scada_toolkit.ro_kpis` and not corrected: reject pressure reads above feed pressure in 99 % of readings, so the channel pressure drop of this membrane cannot be computed from these sensors.
+
+## ESWRT plant log (public seawater RO plant)
+
+Daily indicators and the real clean-in-place events of one anonymised SWRO plant with three trains (CC BY 4.0).
+
+`data/eswrt/derived_daily_indicator_table.csv`, 1,340 rows:
+
+| Column | Meaning | Used by |
+|---|---|---|
+| `train` | Train of the plant: A, B or C | `cleaning_rule`, analyzer |
+| `day_index` | Day number on the deposit's own timeline | `cleaning_rule`, analyzer |
+| `n_10min_samples` | 10-minute samples behind the daily value | not used |
+| `basis` | Calculation basis; the rule uses the `n3` rows | `cleaning_rule`, analyzer |
+| `dp_pct` | Normalised differential pressure against a fixed baseline | `cleaning_rule`, analyzer |
+| `ndp_pct`, `flux_pct`, `sp_pct` | Other daily indicators of the deposit | not used |
+| `days_since_cip` | Days since the last cleaning; `no earlier cleaning in the log` when there is none | not used |
+| `days_to_next_cip` | Days to the next cleaning; `no later cleaning in the log` when there is none | not used |
+| `state` | Label of the deposit: `pre`, `mid` or `post` | not used |
+
+`data/eswrt/cip_campaign_ledger.csv`, 18 rows: `train`, `episode` (for example `A#1`), `day_index` of the cleaning and `stage` (chemical step as recorded, `unspecified` when the log does not say).

@@ -1,5 +1,7 @@
 # Building `scada-reconstructed-workbook.xlsm` (SCADA-02)
 
+[Español](BUILD.es.md)
+
 The macro workbook recreates the 2018 filter box as a panel on the sheet `Filter`:
 **Load file**, hour and minute lists, an optional time window, **Accept**. It holds
 only the panel and the seven VBA modules in [`vba/`](vba/): no data, no private
@@ -44,13 +46,13 @@ Modules: `ScadaParse`, `ScadaIO`, `ScadaFilter`, `ScadaMain`, `ScadaSelfTest`
   `.bas` source, the project opens with `olefile`, and the buttons point to
   `PanelLoadFile` and `PanelAccept`.
 - `tests/test_excel_vba.py`: static rules on every `.bas` (below).
-- LibreOffice imports all nine modules and links both buttons (checked by hand
+- LibreOffice imports all nine modules (the seven above plus the workbook and
+  sheet modules) and links both buttons (checked by hand
   during development; LibreOffice does not run Excel VBA faithfully, so it is
   not a test of behaviour).
 
-The owner approved an earlier, Spanish-language build of this workbook. The
-self-test has not yet been run in desktop Excel; record its result here when it
-is.
+In desktop Excel, `RunScadaSelfTests` checks the filter against expected values
+written by hand from the temporal contract. The expected result is `Failed: 0`.
 
 ## Design limits
 
