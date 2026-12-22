@@ -19,9 +19,9 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## How to read the portfolio
 
 - Each project folder has a `README.md` with its case summary and links to its documents.
-- Every claim is labelled as **historical (declared)**, **inspected artefact**, **reconstruction**, **simulation** or **prototype**. A simulation or prototype makes no claim about a real system.
-- Data in the repository is either public, with its source and licence, or generated from scratch and labelled as such. Private originals are never published.
-- A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a synthetic sample.
+- Every claim is labelled as **original work**, **rebuilt on public data** or **today's improvement**.
+- Every dataset in the repository is real: public, with its source and licence, or my own work without names. Private originals are never published.
+- A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a sample of the case's real data.
 
 ## DEG: Engineering Degree Project
 

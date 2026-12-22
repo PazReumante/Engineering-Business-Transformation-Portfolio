@@ -1,6 +1,6 @@
 # 03 Problem statement
 
-**Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
+**Evidence label:** {{original work | rebuilt on public data | today's improvement}}
 
 ## Problem
 

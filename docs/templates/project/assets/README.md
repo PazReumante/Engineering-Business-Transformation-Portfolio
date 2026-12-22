@@ -2,7 +2,7 @@
 
 Index of every figure, diagram and image in this folder. A file that is not listed here should not be in the folder.
 
-| File | What it shows | Source | Synthetic? | Alt text |
+| File | What it shows | Source | Licence | Alt text |
 |---|---|---|---|---|
 | {{workflow.svg}} | {{Process diagram}} | {{Created for this portfolio}} | {{Yes / No / N/A}} | {{Short description for screen readers}} |
 

@@ -134,9 +134,9 @@ Rules that CI enforces and reviewers check:
 - Every project folder has a `README.md` (rule S2); the template keeps its mandatory files (rule S3).
 - No Office files (`.xlsx`, `.docx`, `.pptx`, `.pdf` and similar) except the exact paths listed in [.github/CI-README.md](../../.github/CI-README.md).
 - No secrets, and no names of companies, sites or third parties.
-- Data is synthetic, generated from scratch and labelled as such, with provenance in `data/README.md`.
+- Data is real: a public dataset with its source and licence, or my own work without names, with source, licence and every transformation in `data/README.md`. No data is invented or generated.
 - A demo must meet every applicable requirement of the [demo contract](../demo-contract.md) before its `demo_status` can become `in_review` or `live`.
-- State honestly what each piece of work is: historical (declared), inspected artefact, reconstruction, simulation or prototype. Do not claim results without evidence.
+- State what each piece of work is: original work, rebuilt on public data or today's improvement. Do not claim results without evidence.
 
 ## 8. Where things are
 

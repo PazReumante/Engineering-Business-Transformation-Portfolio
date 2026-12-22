@@ -1,6 +1,6 @@
 # 02 Business context
 
-**Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
+**Evidence label:** {{original work | rebuilt on public data | today's improvement}}
 
 ## Organisation and setting
 
@@ -14,6 +14,6 @@
 
 ## Why it mattered
 
-{{The operational or business reason the work was needed. No figures unless they are synthetic or public.}}
+{{The operational or business reason the work was needed. No figures unless they are public or my own work without names.}}
 
 Previous: [Executive summary](01-executive-summary.md). Next: [Problem statement](03-problem-statement.md).

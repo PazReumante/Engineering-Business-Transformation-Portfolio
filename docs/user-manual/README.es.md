@@ -19,9 +19,9 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## Cómo leer el portafolio
 
 - Cada carpeta de proyecto tiene un `README.md` con el resumen del caso y enlaces a sus documentos.
-- Cada afirmación está etiquetada como **histórica (declarada)**, **artefacto inspeccionado**, **reconstrucción**, **simulación** o **prototipo**. Una simulación o un prototipo no afirma nada sobre un sistema real.
-- Los datos del repositorio son públicos, con su fuente y su licencia, o están generados desde cero y etiquetados como tales. Los originales privados nunca se publican.
-- Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra sintética.
+- Cada afirmación está etiquetada como **trabajo original**, **reconstrucción con datos públicos** o **mejora de hoy**.
+- Todos los datos del repositorio son reales: públicos, con su fuente y su licencia, o mi propio trabajo sin nombres. Los originales privados nunca se publican.
+- Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra de los datos reales del caso.
 
 ## DEG: Proyecto de Titulación de Ingeniería
 

@@ -28,4 +28,4 @@ Si no aplica, escribe exactamente: "Documentación: no aplica" y el motivo. -->
 ## Privacidad y origen de los datos
 
 - [ ] No publica nombres de empleadores, clientes ni personas sin autorización, ni archivos originales de una empresa.
-- [ ] Indica el origen de los datos que usa: sintéticos, públicos (con fuente y licencia), de mi tesis o de mi trabajo (anonimizados), o ninguno.
+- [ ] Indica el origen de los datos que usa: públicos (con fuente y licencia), de mi tesis o de mi trabajo (sin nombres), o ninguno. No se aceptan datos inventados ni generados.

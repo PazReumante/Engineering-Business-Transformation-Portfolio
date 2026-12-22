@@ -1,8 +1,8 @@
 # 04 Requirements
 
-**Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
+**Evidence label:** {{original work | rebuilt on public data | today's improvement}}
 
-<!-- TEMPLATE: for a historical case, list the requirements as they were declared. For a reconstruction or prototype, list the requirements of the new build. Give each one a stable ID so 09-validation-and-testing.md can refer to it. -->
+<!-- TEMPLATE: for original work, list the requirements as they were at the time. For a rebuild or today's improvement, list the requirements of the new build. Give each one a stable ID so 09-validation-and-testing.md can refer to it. -->
 
 ## Functional requirements
 

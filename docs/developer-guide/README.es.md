@@ -134,9 +134,9 @@ Reglas que el CI aplica y los revisores comprueban:
 - Cada carpeta de proyecto tiene `README.md` (regla S2); la plantilla conserva sus archivos obligatorios (regla S3).
 - Sin archivos de Office (`.xlsx`, `.docx`, `.pptx`, `.pdf` y similares), salvo la única excepción listada en [.github/CI-README.md](../../.github/CI-README.md).
 - Sin secretos y sin nombres de empresas, lugares o terceros.
-- Los datos son sintéticos, generados desde cero y etiquetados como tales, con su procedencia en `data/README.md`.
+- Los datos son reales: un conjunto de datos público con su fuente y licencia, o mi propio trabajo sin nombres, con fuente, licencia y cada transformación en `data/README.md`. Ningún dato se inventa ni se genera.
 - Una demo debe cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) antes de que su `demo_status` pase a `in_review` o `live`.
-- Indica con honestidad qué es cada trabajo: histórico (declarado), artefacto inspeccionado, reconstrucción, simulación o prototipo. No afirmes resultados sin evidencia.
+- Indica qué es cada trabajo: trabajo original, reconstrucción con datos públicos o mejora de hoy. No afirmes resultados sin evidencia.
 
 ## 8. Dónde está cada cosa
 
