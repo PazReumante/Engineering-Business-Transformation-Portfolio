@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizador de procesos</title>
+<meta name="description" content="Analizador de procesos para cualquier industria: lee un registro de eventos, evalúa la calidad del dato, prioriza los casos con la regla de alertas, mide tiempos entre etapas y concilia dos tablas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#F4F6F3;--panel:#FFFFFF;--ink:#1C2B24;--mute:#4E6157;--line:#C8D5C0;--brick:#8C6136;--acc:#D4A574;
+--blue:#2D4A3E;--shade:#EEF2EC;--ok:#2F7A52;
+--sans:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.hero{--ink:#F4F6F3;--mute:#C8D5C0;--panel:#1C2B24;--line:#4F6B5D;--blue:#D4A574;background:#2D4A3E;color:#F4F6F3;border-bottom:4px solid var(--acc)}
+.hero .lead{color:#DCE5D6}
+.band{padding-block:clamp(22px,3vw,44px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.marca{display:block;height:clamp(32px,3.6vw,46px);width:auto;margin:0 0 18px;color:var(--ink)}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.4vw,26px);line-height:1.15;margin:0 0 6px;font-weight:700}
+p{margin:0 0 10px;max-width:72ch}
+.lead{color:var(--mute);font-size:17px}
+.small{font-size:13px;color:var(--mute)}
+a{color:inherit;text-underline-offset:3px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,label.file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+select,input[type=number],input[type=date]{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+input[type=number]{width:7em}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.hero label.file{background:#F4F6F3;color:#1C2B24}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+.lang{display:flex;gap:4px}
+.lang button{min-height:36px;padding:0 10px;font-size:14px;border-color:#4F6B5D;background:transparent;color:#F4F6F3}
+.lang button[aria-pressed=true]{background:#F4F6F3;color:#1C2B24}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+#estado{margin-top:12px;min-height:24px;font-size:15px}
+.panel{background:var(--panel);border:1px solid #B4C3B9;border-top:4px solid var(--blue);border-radius:8px;box-shadow:0 1px 2px rgba(28,43,36,.06);padding:clamp(16px,2vw,24px);margin-top:16px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.figs div{padding:14px 16px 16px;background:#1C2B24;color:#F4F6F3;border-top:5px solid #8FD4A8;border-radius:8px}
+.figs div.al{border-top-color:var(--acc)}
+.figs b{display:block;font-family:var(--mono);font-size:clamp(28px,3.8vw,44px);line-height:1.05;font-weight:500;letter-spacing:-.02em}
+.figs div.al b{color:var(--acc)}
+.figs span{font-family:var(--mono);font-size:12.5px;line-height:1.4;color:#C8D5C0;display:block;margin-top:6px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>.panel{margin-top:0}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin-top:8px}
+.map label{display:block;font-size:14px;color:var(--mute)}
+.map select,.map input{width:100%}
+details.cfg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-family:var(--mono)}
+th{font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);font-size:12.5px;letter-spacing:.02em}
+th:first-child,td:first-child,td.t,th.t{text-align:left}
+td.t{font-family:var(--sans);white-space:normal}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12.5px;font-weight:600;font-family:var(--mono)}
+.Urgente{background:var(--acc);color:#1C2B24}.Bloqueado{background:#1C2B24;color:#F4F6F3}.Seguimiento{background:var(--shade);color:var(--ink);border:1px solid var(--line)}.OK{background:#DCEFE2;color:#1F5A3A}
+.barra{display:block;height:8px;background:var(--blue);border-radius:2px}
+.barra.top{background:var(--acc)}
+td.b{width:30%;min-width:80px}
+.zero{color:var(--ok)}.hay{color:var(--brick);font-weight:700}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.pager{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.drop{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);display:none;align-items:center;justify-content:center;z-index:9;font-size:24px;font-weight:700;border:4px dashed var(--ink)}
+.drop.on{display:flex}
+footer{font-size:14px;color:var(--mute)}
+footer ul{padding-left:18px;margin:6px 0 12px;max-width:90ch}
+footer li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="drop" id="drop" data-i="drop">Suelta el archivo para analizarlo</div>
+
+<header class="band hero">
+ <div class="in">
+  <div class="cab">
+  <svg class="marca" viewBox="10.5 10.5 545.8 142.8" role="img" aria-label="frompaz" focusable="false"><title>frompaz</title><path fill="currentColor" fill-rule="evenodd" d="M 22.48 152.26 C 16.82 151.22 12.43 148.07 11.62 144.47 C 10.89 141.24 13.28 137.99 16.77 137.46 C 18.88 137.15 20.41 137.54 21.75 138.71 C 23.17 139.96 23.69 140.92 24.18 143.25 C 24.94 146.86 27.07 148.42 31.2 148.42 C 33.3 148.41 34 148.26 35.63 147.44 C 39.35 145.55 42.8 141.2 45.46 135.05 C 46.79 131.96 49.54 123.35 52.58 112.77 C 56.33 99.73 63.14 76.6 65.21 69.9 C 66.38 66.11 67.34 62.79 67.34 62.52 C 67.34 62.09 65.62 62.03 54.56 62.03 C 47.54 62.03 41.79 61.93 41.79 61.8 C 41.79 61.68 42.17 60.94 42.64 60.15 L 43.48 58.71 L 55.98 58.63 L 68.47 58.54 L 69.06 57.05 C 69.38 56.23 70.71 52.72 72.01 49.25 C 78.71 31.39 85.8 20.54 94.46 14.88 C 98.75 12.09 103.05 10.86 108.63 10.85 C 112.6 10.84 116.42 11.61 119.55 13.05 C 121.98 14.17 124.54 16.33 125.61 18.15 C 126.39 19.49 126.54 20.11 126.54 22.11 C 126.54 24.67 126.09 25.64 124.32 26.96 C 123.34 27.7 121 28.05 119.26 27.72 C 117.57 27.41 115.59 25.41 115.11 23.55 C 113.99 19.17 113.7 18.48 112.36 17.03 C 110.7 15.22 109.85 14.76 107.37 14.3 C 100.25 12.99 93.96 18.62 88.83 30.91 C 87.06 35.16 79.94 57.01 79.94 58.21 C 79.94 58.64 81.56 58.71 92.9 58.71 C 100.03 58.71 105.82 58.82 105.75 58.96 C 105.7 59.09 105.2 59.84 104.65 60.6 L 103.65 62 L 91.31 62.01 L 78.96 62.03 L 78.13 64.76 C 77.67 66.27 75.66 73.03 73.66 79.79 C 68.95 95.77 63.4 112.34 60.68 118.58 C 60.52 118.95 59.7 120.87 58.86 122.86 C 56.96 127.37 53.47 134.36 51.86 136.89 C 48.86 141.61 44.31 146.34 40.66 148.55 C 38.6 149.8 35.48 151.12 33 151.8 C 30.94 152.37 24.57 152.64 22.48 152.26 Z M 318.26 152.13 C 316.12 151.58 315.37 151.16 314.32 149.92 C 311.37 146.41 314.71 141.27 319.29 142.3 C 320.93 142.67 322.27 144.05 322.71 145.83 C 323.02 147.06 323.28 147.39 324.25 147.8 C 327.46 149.14 331.2 146.52 333.71 141.16 C 335.28 137.8 336.51 134.05 338.86 125.38 C 345.57 100.71 345.81 99.95 353.23 78.28 C 356.35 69.15 356.74 67.22 355.67 66.16 C 354.89 65.37 352.65 65.67 348.15 67.16 C 346.17 67.82 344.46 68.27 344.36 68.17 C 344.26 68.07 344.41 67.48 344.71 66.87 C 345.25 65.74 345.25 65.74 352.15 64.09 C 362.91 61.5 363.6 61.36 365.3 61.36 C 366.66 61.36 366.87 61.45 366.71 61.94 C 365 67.54 363.05 73.6 362.8 74.08 C 362.05 75.5 362.89 74.77 364.85 72.29 C 368.87 67.2 372.57 64.51 378.36 62.49 C 381.46 61.41 381.81 61.36 386.34 61.36 C 388.94 61.36 391.33 61.51 391.65 61.69 C 391.96 61.87 393.26 62.4 394.53 62.86 C 402.32 65.71 406.62 73.98 405.33 83.59 C 404.27 91.47 399.84 100.12 393.38 106.93 C 388.62 111.95 383.79 115.18 378.12 117.12 C 375.09 118.17 374.78 118.21 369.84 118.2 C 364.95 118.2 364.56 118.15 361.98 117.2 C 358.34 115.86 355.84 114.34 353.32 111.91 C 352.16 110.79 351.15 110.04 351.09 110.25 C 350.96 110.62 349.28 116.96 349.14 117.58 C 348.41 120.72 345.17 130.14 343.54 133.84 C 340.07 141.71 335.17 147.77 330.2 150.34 C 326.81 152.08 321.3 152.91 318.26 152.13 Z M 375.03 116.06 C 382.62 114.22 389.32 107.75 393.57 98.17 C 396.45 91.68 397.82 85.73 397.84 79.61 C 397.87 74.89 397.14 71.76 395.39 69.07 C 393.16 65.62 390.79 64.05 386.75 63.36 C 384.27 62.94 380.62 63.45 377.41 64.66 C 371.5 66.89 365.53 73.04 360.9 81.63 C 358.57 85.97 353.12 101.5 353.16 103.71 C 353.2 105.68 355.34 109.46 357.68 111.71 C 362.17 116.02 368.57 117.62 375.03 116.06 Z M 187.9 118.11 C 181.67 117.14 176.39 113.5 173.38 108.12 C 171.75 105.21 171.16 102.47 171.16 97.85 C 171.15 88.6 175.57 79.07 183.3 71.62 C 187.87 67.23 193.12 64.07 198.92 62.23 C 201.35 61.45 202.17 61.36 206.63 61.36 C 209.37 61.36 211.62 61.49 211.62 61.64 C 211.62 61.79 212.43 62.1 213.42 62.32 C 215.33 62.75 218.32 64.5 220.51 66.48 C 222.25 68.05 224.3 71.24 225.43 74.13 C 226.29 76.3 226.35 76.79 226.36 81.59 C 226.38 87.61 225.79 90.37 223.42 95.39 C 218.59 105.62 208.71 114.55 199.12 117.39 C 196.49 118.17 190.68 118.54 187.9 118.11 Z M 199.56 114.78 C 204.39 112.39 208.49 107.82 211.85 101.08 C 213.91 96.94 216.06 90.95 217.15 86.28 C 217.91 83.01 218.05 81.66 218.05 77.45 C 218.06 73.04 217.98 72.26 217.31 70.58 C 216.9 69.54 215.91 67.97 215.12 67.09 C 208.5 59.73 195.41 63.01 188.2 73.84 C 183.47 80.95 179.45 93.36 179.45 100.83 C 179.45 106.55 180.69 110.4 183.41 113.14 C 186.13 115.87 187.85 116.46 192.77 116.32 C 196.59 116.22 196.69 116.2 199.56 114.78 Z M 302.56 118.17 C 299.91 118.02 299.98 117.41 302.7 116.92 C 307.15 116.12 307.89 115.21 308.07 110.45 L 308.18 107.3 L 306.09 105.91 C 304.94 105.14 300.99 102.3 297.32 99.61 C 287.24 92.2 281.55 88.09 280.91 87.78 C 280.46 87.55 279.05 88.44 274.59 91.73 C 271.42 94.07 267.94 96.63 266.84 97.43 C 265.75 98.23 264.02 99.5 262.99 100.27 C 261.96 101.04 259.8 102.62 258.18 103.79 C 253.23 107.37 253.44 107.06 253.64 110.41 C 253.92 115.13 254.62 116.08 258.38 116.84 C 259.54 117.08 260.55 117.45 260.63 117.68 C 260.73 117.99 258.23 118.08 249.6 118.08 C 240.81 118.08 238.46 117.99 238.57 117.67 C 238.64 117.44 239.64 117.08 240.78 116.88 C 243.58 116.38 244.32 115.91 245.2 114.13 C 245.95 112.61 245.95 112.61 246.05 89.39 C 246.11 76.62 246.06 65.4 245.95 64.46 C 245.81 63.29 245.56 62.68 245.18 62.53 C 244.88 62.41 243.32 62.22 241.72 62.12 C 236.77 61.79 238.52 61.36 244.79 61.36 C 248.13 61.36 250.76 61.5 250.76 61.66 C 250.76 61.83 251.39 62.39 252.17 62.91 C 252.95 63.43 256.25 65.86 259.51 68.33 C 266.86 73.88 265.89 73.16 273.89 79.03 L 280.61 83.96 L 285.12 80.7 C 287.61 78.91 289.97 77.23 290.36 76.96 C 290.74 76.7 292.47 75.44 294.2 74.17 C 299.56 70.24 308.56 63.87 310.21 62.84 C 311.08 62.3 311.79 61.75 311.79 61.61 C 311.79 61.47 314.35 61.36 317.48 61.36 C 320.61 61.36 323.07 61.47 322.93 61.61 C 322.8 61.75 321.17 62.01 319.31 62.19 L 315.93 62.52 L 315.93 87.9 C 315.93 111.55 315.97 113.34 316.52 114.35 C 317.31 115.79 318.21 116.32 320.73 116.83 C 321.89 117.06 322.91 117.44 322.98 117.67 C 323.09 117.99 321.26 118.08 314.55 118.09 C 309.84 118.09 305.68 118.14 305.32 118.2 C 304.96 118.25 303.71 118.24 302.56 118.17 Z M 260.01 99.15 C 260.48 98.78 264.08 96.14 268 93.27 C 277.95 85.99 278.26 85.76 278.26 85.57 C 278.26 85.48 277.41 84.83 276.37 84.11 C 274.23 82.65 272.37 81.29 261.54 73.3 C 257.34 70.2 253.8 67.67 253.67 67.67 C 253.39 67.66 253.32 103.29 253.61 103.57 C 253.77 103.74 256.34 101.96 260.01 99.15 Z M 308.23 85.62 C 308.27 75.75 308.21 67.66 308.09 67.66 C 307.87 67.66 295.35 76.58 287.17 82.56 L 282.95 85.64 L 285.18 87.36 C 287.23 88.93 295.39 94.85 304.3 101.23 C 306.29 102.66 307.97 103.77 308.04 103.7 C 308.1 103.64 308.19 95.5 308.23 85.62 Z M 525.19 117.05 C 521.93 116.39 516.72 115.28 513.62 114.59 C 508.46 113.42 507.56 113.31 503.01 113.31 C 498.68 113.3 497.75 113.4 495.88 114.06 C 493.5 114.89 489.24 117.27 489.24 117.77 C 489.24 117.94 488.73 118.08 488.11 118.08 C 487.14 118.08 487.01 117.98 487.16 117.42 C 487.44 116.33 504.09 100.46 513.62 92.21 C 514.57 91.39 518.09 88.23 521.45 85.2 C 524.8 82.16 529.82 77.74 532.58 75.38 L 537.61 71.07 L 532.25 70.89 C 528.68 70.77 524.62 70.36 520.09 69.65 C 511.16 68.27 507.76 68.32 504.33 69.93 C 501.71 71.16 499.82 72.84 497.63 75.89 C 495.19 79.28 494.68 78.12 496.69 73.76 C 499.14 68.47 503.34 64.31 507.85 62.72 C 509.02 62.31 510.23 61.84 510.55 61.67 C 511.29 61.27 520.25 61.27 521 61.66 C 521.32 61.82 523 62.21 524.73 62.52 C 538.22 64.94 541.09 65.18 545 64.19 C 547.27 63.61 550.61 62.1 550.61 61.64 C 550.61 61.49 551.29 61.36 552.11 61.36 L 553.62 61.36 L 552.77 62.48 C 552.3 63.09 550.99 64.32 549.85 65.21 C 545.24 68.83 535.74 76.72 530.87 80.99 C 530.32 81.46 527.25 84.15 524.05 86.95 C 513.74 95.96 501.42 107.15 501.61 107.34 C 501.66 107.39 503.04 107.2 504.68 106.92 C 509.13 106.14 514.53 106.46 522.25 107.95 C 533.38 110.1 534.25 110.22 538 110.02 C 544.34 109.68 547.15 108.37 551.88 103.59 C 553.76 101.68 555.38 100.2 555.48 100.29 C 555.84 100.66 553.68 105.4 551.99 107.95 C 549.82 111.21 548.36 112.78 545.9 114.46 C 542.56 116.75 539.48 117.71 534.48 118.03 C 531.45 118.23 530.55 118.13 525.19 117.05 Z M 105.81 117.3 C 105.81 116.6 106.04 116.46 107.77 116.12 C 109.41 115.8 109.93 115.51 111.04 114.31 C 112.51 112.72 112.37 113.07 117.19 99.34 C 127.16 70.95 127.19 70.87 125.61 69.38 C 124.7 68.52 123.33 68.46 120.73 69.16 C 118.32 69.8 118.36 69.82 118.48 68.58 C 118.58 67.51 118.58 67.51 126.93 64.68 C 131.52 63.13 135.39 61.75 135.53 61.61 C 135.84 61.29 138.65 61.29 138.65 61.6 C 138.65 61.73 137.74 64.61 136.64 67.99 C 135.53 71.37 134.5 74.54 134.33 75.04 C 134.17 75.55 134.09 75.96 134.16 75.96 C 134.23 75.96 134.84 75.17 135.52 74.21 C 138.22 70.43 143.68 65.5 147.06 63.79 C 150.8 61.89 152.86 61.36 156.46 61.36 C 159.3 61.36 160.14 61.49 161.61 62.14 C 165.06 63.67 166.82 65.98 166.83 68.99 C 166.83 73.21 162.1 75.95 158.21 73.96 C 157.07 73.38 156.84 73.05 156.36 71.39 C 154.69 65.65 148.82 65.36 142.1 70.68 C 136.59 75.04 133.25 80.63 128.43 93.54 C 123.25 107.4 122.3 110.35 122.48 111.96 C 122.76 114.48 124.64 116.09 127.3 116.09 C 128.52 116.09 128.63 116.17 128.77 117.09 L 128.91 118.08 L 117.36 118.08 C 105.81 118.08 105.81 118.08 105.81 117.3 Z M 427.05 117.3 C 423.47 115.95 421.45 114.71 419.22 112.47 C 416.68 109.93 414.99 106.88 414.11 103.23 C 412.9 98.25 413.95 90.38 416.56 84.75 C 419.11 79.26 423.89 73 428.46 69.19 C 432.55 65.77 436.59 63.7 442.7 61.88 C 444.59 61.31 452 61.15 453.01 61.64 C 453.32 61.8 454.63 62.26 455.91 62.67 C 458.97 63.64 462.09 65.7 463.92 67.95 C 465.61 70.02 466.34 71.37 467.18 73.94 L 467.77 75.74 L 469.04 72.16 C 470.28 68.62 471.66 66.03 473.95 62.94 L 475.12 61.36 L 479.2 61.36 C 481.44 61.36 483.27 61.45 483.27 61.55 C 483.27 61.66 481.87 63.11 480.16 64.79 C 476.85 68.01 474.41 71.45 471.99 76.29 C 468.89 82.47 468.51 84.64 469.02 93 C 469.68 103.71 470.95 109.38 473.18 111.47 C 474.36 112.57 476.79 112.71 478.65 111.78 C 479.46 111.37 480.46 110.73 480.87 110.36 C 482.99 108.41 481.48 112.21 479.13 114.73 C 474.31 119.88 466.96 118.98 464.36 112.93 C 463.3 110.45 462.66 106.67 462.46 101.71 L 462.27 96.79 L 460.75 99.73 C 458.5 104.06 456.09 107.33 452.84 110.5 C 449.64 113.62 446.44 115.68 442.74 117.02 C 440.52 117.82 439.84 117.91 434.68 117.97 C 429.54 118.04 428.87 117.98 427.05 117.3 Z M 443.51 113.87 C 450.89 111.37 458.25 102.61 461.76 92.11 C 462.77 89.12 462.78 88.96 462.61 84.25 C 462.42 78.99 461.97 76.87 460.25 73.14 C 458.31 68.93 454.32 65.47 450.1 64.34 C 449.28 64.12 447.38 63.95 445.86 63.97 C 442.16 64.02 438.83 65.14 435.26 67.54 C 431.14 70.32 428.37 73.75 425.71 79.4 C 422.95 85.26 421.91 89.59 421.91 95.29 C 421.91 104.94 426.39 112.25 433.53 114.25 C 435.92 114.93 440.96 114.73 443.51 113.87 Z M 443.51 113.87"/></svg>
+   <div class="lang" role="group" aria-label="Idioma / Language">
+    <button type="button" data-lang="es" aria-pressed="true">ES</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+   </div>
+  </div>
+  <h1 data-i="h1">Analizador de procesos</h1>
+  <p class="lead" data-i="lead">Lee el registro de eventos de cualquier proceso, de una venta, un pedido, un expediente o una orden de trabajo. Evalúa la calidad del dato, prioriza los casos con una regla de alertas, mide cuánto tarda cada etapa y concilia dos tablas. El archivo se procesa en tu navegador y no se envía a ningún servidor.</p>
+  <div class="bar">
+   <label class="file" for="archivo"><span data-i="cargar">Cargar registro de eventos (CSV o Excel)</span><input type="file" id="archivo" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm"></label>
+   <button id="ejemplo" type="button" data-i="ejemplo">Usar datos de ejemplo</button>
+  </div>
+  <div id="estado" role="status" aria-live="polite"></div>
+ </div>
+</header>
+
+<main class="band" style="padding-top:0">
+ <div class="in">
+  <section class="panel">
+   <details class="cfg" id="cfg" open>
+    <summary data-i="cfgT">Columnas y regla de alertas</summary>
+    <p class="small" data-i="cfgP">El registro necesita una fila por evento con tres columnas: el caso, la etapa o estado, y la fecha. Las columnas se reconocen por su nombre en español o inglés; si no, elígelas aquí.</p>
+    <div class="map">
+     <label for="cCaso"><span data-i="cCaso">Caso</span><select id="cCaso"></select></label>
+     <label for="cAct"><span data-i="cAct">Etapa o estado</span><select id="cAct"></select></label>
+     <label for="cFecha"><span data-i="cFecha">Fecha</span><select id="cFecha"></select></label>
+     <label for="orden"><span data-i="orden">Fechas con barra o guion</span><select id="orden"><option value="dmy" data-i="dmy">día-mes-año</option><option value="mdy" data-i="mdy">mes-día-año</option></select></label>
+     <label for="corte"><span data-i="corte">Fecha de corte</span><input type="date" id="corte"></label>
+     <label for="plazo"><span data-i="plazo">Plazo por etapa (días)</span><input type="number" id="plazo" min="0" step="1" value="30"></label>
+     <label for="margen"><span data-i="margen">Margen de aviso (días)</span><input type="number" id="margen" min="0" step="1" value="10"></label>
+    </div>
+    <p class="small" style="margin-top:12px" data-i="reglaP">Regla de alertas: un caso cuya etapa en curso está bloqueada queda Bloqueado; si está cerrada, OK; si no, Urgente cuando le quedan los días del margen o menos para cumplir el plazo de su etapa, y Seguimiento en otro caso. Marca cada etapa y, si quieres, dale un plazo propio.</p>
+    <div class="scroll"><table id="tEtapas"><thead><tr><th class="t" data-i="etapa">Etapa</th><th data-i="eventos">Eventos</th><th class="t" data-i="tipo">Tipo</th><th data-i="plazoPropio">Plazo propio (días)</th></tr></thead><tbody></tbody></table></div>
+   </details>
+  </section>
+
+  <div class="figs" id="figs">
+   <div><b id="kC">–</b><span data-i="kC">Casos abiertos y cerrados a la fecha de corte</span></div>
+   <div class="al"><b id="kU">–</b><span data-i="kU">Casos urgentes</span></div>
+   <div class="al"><b id="kB">–</b><span data-i="kB">Casos bloqueados</span></div>
+   <div><b id="kQ">–</b><span data-i="kQ">Filas con algún problema de calidad</span></div>
+  </div>
+
+  <section class="panel" aria-labelledby="tCola">
+   <h2 id="tCola" data-i="tCola">Cola de prioridad</h2>
+   <p class="small" data-i="colaP">Primero los urgentes y bloqueados, y dentro de cada grupo los que tienen menos días para cumplir su plazo.</p>
+   <div class="bar" style="margin-top:4px">
+    <label for="fAlerta"><span data-i="filtro">Mostrar</span> <select id="fAlerta"><option value="" data-i="todos">Todos</option><option value="Urgente">Urgente</option><option value="Bloqueado">Bloqueado</option><option value="Seguimiento">Seguimiento</option><option value="OK">OK</option></select></label>
+    <button type="button" id="xCola" disabled data-i="exportar">Exportar CSV</button>
+   </div>
+   <div class="scroll"><table id="tColaT"><thead><tr><th class="t" data-i="caso">Caso</th><th class="t" data-i="alerta">Alerta</th><th class="t" data-i="etapaCurso">Etapa en curso</th><th data-i="desde">Desde</th><th data-i="dias">Días en la etapa</th><th data-i="restante">Días para el plazo</th><th class="t" data-i="accion">Acción sugerida</th></tr></thead><tbody></tbody></table></div>
+   <div class="pager"><button type="button" id="ant" data-i="ant">Anteriores</button><span id="pag" class="small"></span><button type="button" id="sig" data-i="sig">Siguientes</button></div>
+  </section>
+
+  <div class="two" style="margin-top:16px">
+   <section class="panel" aria-labelledby="tCal">
+    <h2 id="tCal" data-i="tCal">Calidad del dato</h2>
+    <p class="small" data-i="calP">Cada control es una pregunta para quien registra el dato. Un control en cero también es evidencia.</p>
+    <div class="scroll"><table id="tCalT"><thead><tr><th class="t" data-i="control">Control</th><th class="t" data-i="pregunta">Pregunta</th><th data-i="filas">Filas</th><th class="t" data-i="ejemplos">Ejemplos (fila)</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="calNota"></p>
+   </section>
+   <section class="panel" aria-labelledby="tVar">
+    <h2 id="tVar" data-i="tVar">Caminos del proceso</h2>
+    <p class="small" data-i="varP">Las secuencias de etapas más frecuentes. Muchos caminos distintos indican un proceso poco estandarizado.</p>
+    <div class="scroll"><table id="tVarT"><thead><tr><th class="t" data-i="camino">Camino</th><th data-i="casos">Casos</th><th data-i="cuota">Cuota</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="varNota"></p>
+   </section>
+  </div>
+
+  <section class="panel" aria-labelledby="tTra">
+   <h2 id="tTra" data-i="tTra">Tiempos entre etapas</h2>
+   <p class="small" data-i="traP">Cada paso directo de una etapa a la siguiente, ordenado por los días que acumula en todos los casos. El primero es el mayor cuello de botella.</p>
+   <div class="scroll"><table id="tTraT"><thead><tr><th class="t" data-i="paso">Paso</th><th data-i="veces">Veces</th><th data-i="mediana">Mediana (días)</th><th data-i="p90">Percentil 90 (días)</th><th data-i="acum">Días acumulados</th><th class="t"></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="tCon">
+   <h2 id="tCon" data-i="tCon">Conciliación de dos tablas</h2>
+   <p class="small" data-i="conP">Tabla A: una fila por clave con el importe esperado (una factura, un pedido, un total registrado). Tabla B: los movimientos de esa clave (pagos, cobros, entregas), que se suman. El resultado lista claves duplicadas, diferencias de importe, claves sin movimientos y movimientos sin clave en A.</p>
+   <div class="bar">
+    <label class="file" for="archA"><span data-i="cargarA">Cargar tabla A</span><input type="file" id="archA" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm"></label>
+    <label class="file" for="archB"><span data-i="cargarB">Cargar tabla B</span><input type="file" id="archB" accept=".csv,.txt,.tsv,.xlsx,.xls,.xlsm"></label>
+    <span class="small" id="conArch"></span>
+   </div>
+   <div class="map">
+    <label for="aClave"><span data-i="aClave">Clave en A</span><select id="aClave"></select></label>
+    <label for="aImp"><span data-i="aImp">Importe en A</span><select id="aImp"></select></label>
+    <label for="bClave"><span data-i="bClave">Clave en B</span><select id="bClave"></select></label>
+    <label for="bImp"><span data-i="bImp">Importe en B</span><select id="bImp"></select></label>
+    <label for="tol"><span data-i="tol">Tolerancia (en la unidad del importe)</span><input type="number" id="tol" min="0" step="0.01" value="0"></label>
+   </div>
+   <div class="figs" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div><b id="kA">–</b><span data-i="kA">Claves en A</span></div>
+    <div><b id="kOk">–</b><span data-i="kOk">Claves que cuadran</span></div>
+    <div class="al"><b id="kD">–</b><span data-i="kD">Discrepancias</span></div>
+   </div>
+   <div class="bar"><button type="button" id="xCon" disabled data-i="exportar">Exportar CSV</button></div>
+   <div class="scroll"><table id="tConT"><thead><tr><th class="t" data-i="clave">Clave</th><th class="t" data-i="tipoD">Tipo</th><th data-i="impA">Importe A</th><th data-i="impB">Suma B</th><th data-i="dif">Diferencia</th></tr></thead><tbody></tbody></table></div>
+   <p class="note" id="conNota"></p>
+  </section>
+ </div>
+</main>
+
+<footer class="band" style="padding-top:0">
+ <div class="in" id="pie"></div>
+</footer>
+
+<script src="motor.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const M = window.Motor;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const T = {
+ es: {
+  drop: 'Suelta el archivo para analizarlo', h1: 'Analizador de procesos',
+  lead: 'Lee el registro de eventos de cualquier proceso, de una venta, un pedido, un expediente o una orden de trabajo. Evalúa la calidad del dato, prioriza los casos con una regla de alertas, mide cuánto tarda cada etapa y concilia dos tablas. El archivo se procesa en tu navegador y no se envía a ningún servidor.',
+  cargar: 'Cargar registro de eventos (CSV o Excel)', ejemplo: 'Usar datos de ejemplo',
+  cfgT: 'Columnas y regla de alertas',
+  cfgP: 'El registro necesita una fila por evento con tres columnas: el caso, la etapa o estado, y la fecha. Las columnas se reconocen por su nombre en español o inglés; si no, elígelas aquí.',
+  cCaso: 'Caso', cAct: 'Etapa o estado', cFecha: 'Fecha', orden: 'Fechas con barra o guion', dmy: 'día-mes-año', mdy: 'mes-día-año',
+  corte: 'Fecha de corte', plazo: 'Plazo por etapa (días)', margen: 'Margen de aviso (días)',
+  reglaP: 'Regla de alertas: un caso cuya etapa en curso está bloqueada queda Bloqueado; si está cerrada, OK; si no, Urgente cuando le quedan los días del margen o menos para cumplir el plazo de su etapa, y Seguimiento en otro caso. Marca cada etapa y, si quieres, dale un plazo propio.',
+  etapa: 'Etapa', eventos: 'Eventos', tipo: 'Tipo', plazoPropio: 'Plazo propio (días)', enCurso: 'En curso', cerrada: 'Cerrada', bloqueada: 'Bloqueada',
+  kC: 'Casos a la fecha de corte', kU: 'Casos urgentes', kB: 'Casos bloqueados', kQ: 'Filas con algún problema de calidad',
+  tCola: 'Cola de prioridad', colaP: 'Primero los urgentes y bloqueados, y dentro de cada grupo los que tienen menos días para cumplir su plazo.',
+  filtro: 'Mostrar', todos: 'Todos', exportar: 'Exportar CSV',
+  caso: 'Caso', alerta: 'Alerta', etapaCurso: 'Etapa en curso', desde: 'Desde', dias: 'Días en la etapa', restante: 'Días para el plazo', accion: 'Acción sugerida',
+  ant: 'Anteriores', sig: 'Siguientes', pag: (a, b, n) => `${a}–${b} de ${n}`,
+  tCal: 'Calidad del dato', calP: 'Cada control es una pregunta para quien registra el dato. Un control en cero también es evidencia.',
+  control: 'Control', pregunta: 'Pregunta', filas: 'Filas', ejemplos: 'Ejemplos (fila)',
+  tVar: 'Caminos del proceso', varP: 'Las secuencias de etapas más frecuentes. Muchos caminos distintos indican un proceso poco estandarizado.',
+  camino: 'Camino', casos: 'Casos', cuota: 'Cuota',
+  tTra: 'Tiempos entre etapas', traP: 'Cada paso directo de una etapa a la siguiente, ordenado por los días que acumula en todos los casos. El primero es el mayor cuello de botella.',
+  paso: 'Paso', veces: 'Veces', mediana: 'Mediana (días)', p90: 'Percentil 90 (días)', acum: 'Días acumulados',
+  tCon: 'Conciliación de dos tablas',
+  conP: 'Tabla A: una fila por clave con el importe esperado (una factura, un pedido, un total registrado). Tabla B: los movimientos de esa clave (pagos, cobros, entregas), que se suman. El resultado lista claves duplicadas, diferencias de importe, claves sin movimientos y movimientos sin clave en A.',
+  cargarA: 'Cargar tabla A', cargarB: 'Cargar tabla B', aClave: 'Clave en A', aImp: 'Importe en A', bClave: 'Clave en B', bImp: 'Importe en B', tol: 'Tolerancia (en la unidad del importe)',
+  kA: 'Claves en A', kOk: 'Claves que cuadran', kD: 'Discrepancias', clave: 'Clave', tipoD: 'Tipo', impA: 'Importe A', impB: 'Suma B', dif: 'Diferencia',
+  sinA: 'Carga las dos tablas para conciliarlas.',
+  ilegibles: (a, b) => `Filas sin clave o con importe ilegible, que no entran en la conciliación: ${a} en A y ${b} en B.`,
+  tipos: { 'Duplicado en A': 'Duplicado en A', 'Diferencia de importe': 'Diferencia de importe', 'Sin movimientos en B': 'Sin movimientos en B', 'Solo en B': 'Solo en B' },
+  alertas: { Urgente: 'Urgente', Bloqueado: 'Bloqueado', Seguimiento: 'Seguimiento', OK: 'OK' },
+  acciones: { Urgente: 'Contactar y priorizar la gestión', Bloqueado: 'Revisar la incidencia y escalar', Seguimiento: 'Hacer seguimiento', OK: 'Cerrar o archivar' },
+  Q: {
+   Q01: ['Caso vacío', '¿A qué caso pertenece este evento?'],
+   Q02: ['Etapa vacía', '¿Qué paso se registró?'],
+   Q03: ['Fecha vacía o ilegible', '¿Cuándo ocurrió?'],
+   Q04: ['Fecha futura', '¿Es una fecha mal escrita o un paso planificado?'],
+   Q05: ['Evento repetido', '¿Se registró dos veces el mismo paso el mismo día?'],
+   Q06: ['Evento fuera de orden', '¿El registro se cargó desordenado o hay una fecha mal escrita?'],
+  },
+  fueraCorte: n => `${n.toLocaleString('es-CL')} eventos tienen fecha posterior al corte y quedan fuera del análisis; no son errores.`,
+  varNota: (n) => `${n.toLocaleString('es-CL')} caminos distintos en total.`,
+  leyendo: f => `Leyendo <b>${esc(f)}</b>…`,
+  listo: (f, e, c) => `<b>${esc(f)}</b>: ${e.toLocaleString('es-CL')} eventos y ${c.toLocaleString('es-CL')} casos.`,
+  faltan: 'Elige las columnas de caso, etapa y fecha para analizar el registro.',
+  error: m => `No se pudo leer el archivo: ${esc(m)}`,
+  ejemploN: 'Datos de ejemplo',
+  pie: `<p><b>Datos de ejemplo.</b> Las multas de tránsito creadas entre el 1 de enero y el 31 de marzo de 2009 en el registro público <i>Road Traffic Fine Management Process</i> (de Leoni y Mannhardt, 2015, <a href="https://doi.org/10.4121/uuid:270fd440-1057-4fb9-89a9-b699b47990f5">4TU.ResearchData</a>), con todos sus eventos: 2.611 casos y 9.218 eventos. La conciliación compara el total de pagos que registró el sistema (tabla A) con la suma de cada pago (tabla B). La regla de ejemplo marca el pago como etapa cerrada, el cobro y los recursos como bloqueados, y usa un plazo de 90 días tras la creación y de 60 en las demás etapas. Son ajustes del ejemplo, no del registro: cámbialos para tu proceso.</p>
+   <ul>
+    <li>La regla de alertas es la de mi control operativo de 2026, generalizada: cualquier etapa puede ser cerrada, bloqueada o con plazo propio.</li>
+    <li>La etapa en curso de cada caso es la de su último evento hasta la fecha de corte. Los eventos repetidos con la misma etapa y fecha se cuentan una vez.</li>
+    <li>Los importes se leen con coma o punto decimal y se comparan en céntimos.</li>
+    <li>El análisis corre entero en el navegador. Ningún dato sale de tu equipo.</li>
+   </ul>`,
+ },
+ en: {
+  drop: 'Drop the file to analyse it', h1: 'Process analyzer',
+  lead: 'Reads the event log of any process: a sale, an order, a case file or a work order. It checks data quality, ranks cases with an alert rule, measures how long each stage takes and reconciles two tables. The file is processed in your browser and is not sent to any server.',
+  cargar: 'Load event log (CSV or Excel)', ejemplo: 'Use example data',
+  cfgT: 'Columns and alert rule',
+  cfgP: 'The log needs one row per event with three columns: the case, the stage or status, and the date. Columns are recognised by their name in English or Spanish; otherwise pick them here.',
+  cCaso: 'Case', cAct: 'Stage or status', cFecha: 'Date', orden: 'Dates with slash or dash', dmy: 'day-month-year', mdy: 'month-day-year',
+  corte: 'Cut-off date', plazo: 'Deadline per stage (days)', margen: 'Warning margin (days)',
+  reglaP: 'Alert rule: a case whose current stage is blocked is Blocked; if it is closed, OK; otherwise Urgent when the margin or fewer days remain to meet its stage deadline, and Follow-up otherwise. Mark each stage and, if you like, give it its own deadline.',
+  etapa: 'Stage', eventos: 'Events', tipo: 'Type', plazoPropio: 'Own deadline (days)', enCurso: 'In progress', cerrada: 'Closed', bloqueada: 'Blocked',
+  kC: 'Cases at the cut-off date', kU: 'Urgent cases', kB: 'Blocked cases', kQ: 'Rows with a data-quality issue',
+  tCola: 'Priority queue', colaP: 'Urgent and blocked cases first, and within each group those with the fewest days left to meet their deadline.',
+  filtro: 'Show', todos: 'All', exportar: 'Export CSV',
+  caso: 'Case', alerta: 'Alert', etapaCurso: 'Current stage', desde: 'Since', dias: 'Days in stage', restante: 'Days to deadline', accion: 'Suggested action',
+  ant: 'Previous', sig: 'Next', pag: (a, b, n) => `${a}–${b} of ${n}`,
+  tCal: 'Data quality', calP: 'Each check is a question for whoever records the data. A check at zero is evidence too.',
+  control: 'Check', pregunta: 'Question', filas: 'Rows', ejemplos: 'Examples (row)',
+  tVar: 'Process paths', varP: 'The most frequent sequences of stages. Many different paths point to a process with little standardisation.',
+  camino: 'Path', casos: 'Cases', cuota: 'Share',
+  tTra: 'Time between stages', traP: 'Each direct step from one stage to the next, sorted by the days it adds up across all cases. The first one is the largest bottleneck.',
+  paso: 'Step', veces: 'Times', mediana: 'Median (days)', p90: '90th percentile (days)', acum: 'Total days',
+  tCon: 'Reconciliation of two tables',
+  conP: 'Table A: one row per key with the expected amount (an invoice, an order, a recorded total). Table B: the movements of that key (payments, collections, deliveries), which are added up. The result lists duplicate keys, amount differences, keys with no movements and movements with no key in A.',
+  cargarA: 'Load table A', cargarB: 'Load table B', aClave: 'Key in A', aImp: 'Amount in A', bClave: 'Key in B', bImp: 'Amount in B', tol: 'Tolerance (in the amount unit)',
+  kA: 'Keys in A', kOk: 'Keys that match', kD: 'Discrepancies', clave: 'Key', tipoD: 'Type', impA: 'Amount A', impB: 'Sum B', dif: 'Difference',
+  sinA: 'Load both tables to reconcile them.',
+  ilegibles: (a, b) => `Rows with no key or an unreadable amount, left out of the reconciliation: ${a} in A and ${b} in B.`,
+  tipos: { 'Duplicado en A': 'Duplicate in A', 'Diferencia de importe': 'Amount difference', 'Sin movimientos en B': 'No movements in B', 'Solo en B': 'Only in B' },
+  alertas: { Urgente: 'Urgent', Bloqueado: 'Blocked', Seguimiento: 'Follow-up', OK: 'OK' },
+  acciones: { Urgente: 'Contact and prioritise', Bloqueado: 'Review the issue and escalate', Seguimiento: 'Follow up', OK: 'Close or archive' },
+  Q: {
+   Q01: ['Empty case', 'Which case does this event belong to?'],
+   Q02: ['Empty stage', 'Which step was recorded?'],
+   Q03: ['Empty or unreadable date', 'When did it happen?'],
+   Q04: ['Future date', 'Is it a typo or a planned step?'],
+   Q05: ['Repeated event', 'Was the same step recorded twice on the same day?'],
+   Q06: ['Event out of order', 'Was the log loaded out of order, or is a date mistyped?'],
+  },
+  fueraCorte: n => `${n.toLocaleString('en-GB')} events are dated after the cut-off and are left out of the analysis; they are not errors.`,
+  varNota: (n) => `${n.toLocaleString('en-GB')} different paths in total.`,
+  leyendo: f => `Reading <b>${esc(f)}</b>…`,
+  listo: (f, e, c) => `<b>${esc(f)}</b>: ${e.toLocaleString('en-GB')} events and ${c.toLocaleString('en-GB')} cases.`,
+  faltan: 'Pick the case, stage and date columns to analyse the log.',
+  error: m => `The file could not be read: ${esc(m)}`,
+  ejemploN: 'Example data',
+  pie: `<p><b>Example data.</b> The traffic fines created from 1 January to 31 March 2009 in the public log <i>Road Traffic Fine Management Process</i> (de Leoni and Mannhardt, 2015, <a href="https://doi.org/10.4121/uuid:270fd440-1057-4fb9-89a9-b699b47990f5">4TU.ResearchData</a>), with all of their events: 2,611 cases and 9,218 events. The reconciliation compares the total payment that the system recorded (table A) with the sum of each payment (table B). The example rule marks payment as a closed stage, collection and appeals as blocked, and uses a 90-day deadline after creation and 60 days at every other stage. These are settings of the example, not of the log: change them for your process.</p>
+   <ul>
+    <li>The alert rule is the one from my 2026 operational control, generalised: any stage can be closed, blocked or have its own deadline.</li>
+    <li>Each case's current stage is that of its last event up to the cut-off date. Repeated events with the same stage and date count once.</li>
+    <li>Amounts are read with a decimal comma or point and compared in cents.</li>
+    <li>The whole analysis runs in the browser. No data leaves your computer.</li>
+   </ul>`,
+ },
+};
+let L = 'es';
+try { if ((localStorage.getItem('pa-lang') || '') === 'en') L = 'en'; } catch (e) {}
+const t = k => T[L][k];
+const nf = (x, d) => Number.isFinite(x) ? x.toLocaleString(L === 'es' ? 'es-CL' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const ni = x => Number.isFinite(x) ? Math.round(x).toLocaleString(L === 'es' ? 'es-CL' : 'en-GB') : '–';
+const eur = c => c === null || c === undefined ? '–' : nf(c / 100, 2);
+
+const EJEMPLO = {
+ regla: { cerradas: ['Payment'], bloqueadas: ['Send for Credit Collection', 'Insert Date Appeal to Prefecture', 'Send Appeal to Prefecture', 'Appeal to Judge'], plazo: 60, plazos: { 'Create Fine': 90 }, margen: 10 },
+ corte: '2009-06-30',
+};
+
+const S = { ev: null, nombre: '', cols: null, tipos: {}, plazos: {}, cola: [], pagina: 0, A: null, B: null, nA: '', nB: '', con: null, cal: null, tr: [], va: null, fuera: 0 };
+const POR = 50;
+
+function aplicarIdioma() {
+ document.documentElement.lang = L;
+ document.title = t('h1');
+ for (const el of document.querySelectorAll('[data-i]')) { const v = t(el.dataset.i); if (typeof v === 'string') el.textContent = v; }
+ for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === L));
+ for (const o of $('fAlerta').options) if (o.value) o.textContent = t('alertas')[o.value];
+ $('pie').innerHTML = t('pie');
+ if (S.ev) { pintarEtapas(); pintarTodo(); estadoListo(); } else $('estado').textContent = '';
+ if (!S.A || !S.B) $('conNota').textContent = t('sinA');
+}
+
+// ---------- Lectura de archivos ----------
+let xlsxP = null;
+const xlsx = () => xlsxP || (xlsxP = new Promise((ok, mal) => {
+ if (window.XLSX) return ok(window.XLSX);
+ const s = document.createElement('script');
+ s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+ s.onload = () => ok(window.XLSX); s.onerror = () => { xlsxP = null; mal(new Error('Excel')); };
+ document.head.appendChild(s);
+}));
+
+async function leer(f) {
+ if (/\.(xlsx|xls|xlsm)$/i.test(f.name)) {
+  const X = await xlsx();
+  const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  return M.desdeMatriz(X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }));
+ }
+ return M.leerCSV(await f.text());
+}
+
+function opciones(sel, cab, i) {
+ sel.innerHTML = '<option value="-1">–</option>' + cab.map((h, j) => `<option value="${j}">${esc(h || '(' + (j + 1) + ')')}</option>`).join('');
+ sel.value = String(i);
+}
+
+function adivinarImporte(cab) {
+ const i = cab.findIndex(h => /(importe|amount|total|monto|valor|pago|payment|neto)/i.test(h));
+ return i >= 0 ? i : (cab.length > 1 ? cab.length - 1 : -1);
+}
+
+async function cargarEventos(tabla, nombre, regla, corte) {
+ S.ev = tabla; S.nombre = nombre;
+ S.cols = M.sugerirColumnas(tabla.cabeceras);
+ opciones($('cCaso'), tabla.cabeceras, S.cols.caso);
+ opciones($('cAct'), tabla.cabeceras, S.cols.actividad);
+ opciones($('cFecha'), tabla.cabeceras, S.cols.fecha);
+ S.tipos = {}; S.plazos = {};
+ if (regla) {
+  for (const a of regla.cerradas) S.tipos[a] = 'c';
+  for (const a of regla.bloqueadas) S.tipos[a] = 'b';
+  S.plazos = Object.assign({}, regla.plazos);
+  $('plazo').value = regla.plazo; $('margen').value = regla.margen;
+ }
+ if (corte) $('corte').value = corte;
+ else {
+  const m = (S.cols.fecha >= 0) ? M.fechaMaxima(tabla, S.cols, $('orden').value) : null;
+  $('corte').value = m === null ? '' : M.isoDia(m);
+ }
+ S.pagina = 0;
+ calcular();
+}
+
+function colsActuales() { return { caso: +$('cCaso').value, actividad: +$('cAct').value, fecha: +$('cFecha').value }; }
+
+function regla() {
+ const r = { cerradas: [], bloqueadas: [], plazo: Math.max(0, +$('plazo').value || 0), plazos: {}, margen: Math.max(0, +$('margen').value || 0) };
+ for (const [a, ti] of Object.entries(S.tipos)) { if (ti === 'c') r.cerradas.push(a); else if (ti === 'b') r.bloqueadas.push(a); }
+ for (const [a, d] of Object.entries(S.plazos)) if (d !== '' && d !== null && Number.isFinite(+d)) r.plazos[a] = +d;
+ return r;
+}
+
+function calcular() {
+ if (!S.ev) return;
+ S.cols = colsActuales();
+ const orden = $('orden').value;
+ S.cal = M.calidad(S.ev, S.cols, { orden });
+ if (S.cols.caso < 0 || S.cols.actividad < 0 || S.cols.fecha < 0) {
+  S.casos = []; S.cola = []; S.tr = []; S.va = { total: 0, top: [] }; S.acts = [];
+  pintarEtapas(); pintarTodo(); $('estado').textContent = t('faltan'); return;
+ }
+ const corte = M.leerFecha($('corte').value) ?? M.fechaMaxima(S.ev, S.cols, orden);
+ S.corte = corte;
+ S.fuera = corte === null ? 0 : M.posterioresAlCorte(S.ev, S.cols, corte, orden);
+ S.casos = corte === null ? [] : M.construirCasos(S.ev, S.cols, { orden, corte });
+ S.acts = M.actividades(S.casos);
+ S.cola = corte === null ? [] : M.alertas(S.casos, corte, regla());
+ S.tr = M.transiciones(S.casos);
+ S.va = M.variantes(S.casos, 10);
+ pintarEtapas(); pintarTodo(); estadoListo();
+}
+
+function estadoListo() { $('estado').innerHTML = t('listo')(S.nombre, S.ev.filas.length, S.casos ? S.casos.length : 0); }
+
+// ---------- Pintar ----------
+function pintarEtapas() {
+ const tb = $('tEtapas').tBodies[0];
+ tb.innerHTML = (S.acts || []).map((x, i) => {
+  const ti = S.tipos[x.act] || 'e';
+  const pl = S.plazos[x.act] ?? '';
+  return `<tr><td class="t">${esc(x.act)}</td><td>${ni(x.n)}</td><td class="t"><select data-a="${i}" aria-label="${esc(t('tipo') + ': ' + x.act)}"><option value="e"${ti === 'e' ? ' selected' : ''}>${t('enCurso')}</option><option value="c"${ti === 'c' ? ' selected' : ''}>${t('cerrada')}</option><option value="b"${ti === 'b' ? ' selected' : ''}>${t('bloqueada')}</option></select></td><td><input type="number" min="0" step="1" data-p="${i}" value="${esc(pl)}" placeholder="${esc($('plazo').value)}" aria-label="${esc(t('plazoPropio') + ': ' + x.act)}"></td></tr>`;
+ }).join('');
+}
+
+function filtrada() { const f = $('fAlerta').value; return f ? S.cola.filter(x => x.alerta === f) : S.cola; }
+
+function pintarCola() {
+ const lista = filtrada();
+ const n = lista.length, ini = S.pagina * POR, fin = Math.min(n, ini + POR);
+ $('tColaT').tBodies[0].innerHTML = lista.slice(ini, fin).map(x => `<tr><td>${esc(x.id)}</td><td class="t"><span class="pill ${x.alerta}">${t('alertas')[x.alerta]}</span></td><td class="t">${esc(x.etapa)}</td><td>${M.isoDia(x.desde)}</td><td>${ni(x.dias)}</td><td>${x.restante === null ? '–' : ni(x.restante)}</td><td class="t">${t('acciones')[x.alerta]}</td></tr>`).join('');
+ $('pag').textContent = n ? t('pag')(ini + 1, fin, ni(n)) : '';
+ $('ant').disabled = S.pagina === 0; $('sig').disabled = fin >= n;
+ $('xCola').disabled = !n;
+}
+
+function pintarTodo() {
+ const c = M.contarAlertas(S.cola);
+ $('kC').textContent = ni(S.cola.length); $('kU').textContent = ni(c.Urgente); $('kB').textContent = ni(c.Bloqueado);
+ $('kQ').textContent = S.cal ? ni(S.cal.filasAfectadas) : '–';
+ pintarCola();
+ $('tCalT').tBodies[0].innerHTML = (S.cal || []).map(q => `<tr><td class="t"><b>${q.id}</b> ${t('Q')[q.id][0]}</td><td class="t">${t('Q')[q.id][1]}</td><td class="${q.filas ? 'hay' : 'zero'}">${ni(q.filas)}</td><td class="t">${q.ejemplos.join(', ')}</td></tr>`).join('');
+ $('calNota').textContent = S.fuera ? t('fueraCorte')(S.fuera) : '';
+ const tot2 = S.va ? S.va.total : 0;
+ $('tVarT').tBodies[0].innerHTML = (S.va ? S.va.top : []).map(v => `<tr><td class="t">${esc(v.camino)}</td><td>${ni(v.casos)}</td><td>${nf(v.cuota * 100, 1)} %</td></tr>`).join('');
+ $('varNota').textContent = tot2 ? t('varNota')(tot2) : '';
+ const mx = S.tr.length ? S.tr[0].diasTotales : 1;
+ $('tTraT').tBodies[0].innerHTML = S.tr.slice(0, 15).map((x, i) => `<tr><td class="t">${esc(x.de)} → ${esc(x.a)}</td><td>${ni(x.veces)}</td><td>${nf(x.mediana, 1)}</td><td>${nf(x.p90, 1)}</td><td>${ni(x.diasTotales)}</td><td class="b"><span class="barra${i === 0 ? ' top' : ''}" style="width:${Math.max(1, x.diasTotales / mx * 100)}%"></span></td></tr>`).join('');
+ pintarCon();
+}
+
+function prepararCon() {
+ if (S.A) { opciones($('aClave'), S.A.cabeceras, M.sugerirColumnas(S.A.cabeceras).caso >= 0 ? M.sugerirColumnas(S.A.cabeceras).caso : 0); opciones($('aImp'), S.A.cabeceras, adivinarImporte(S.A.cabeceras)); }
+ if (S.B) { opciones($('bClave'), S.B.cabeceras, M.sugerirColumnas(S.B.cabeceras).caso >= 0 ? M.sugerirColumnas(S.B.cabeceras).caso : 0); opciones($('bImp'), S.B.cabeceras, adivinarImporte(S.B.cabeceras)); }
+ $('conArch').textContent = [S.nA && 'A: ' + S.nA, S.nB && 'B: ' + S.nB].filter(Boolean).join(' · ');
+ conciliar();
+}
+
+function conciliar() {
+ if (!S.A || !S.B) { S.con = null; pintarCon(); return; }
+ const tol = Math.round(Math.max(0, +$('tol').value || 0) * 100);
+ S.con = M.conciliar(S.A, { clave: +$('aClave').value, importe: +$('aImp').value }, S.B, { clave: +$('bClave').value, importe: +$('bImp').value }, tol);
+ pintarCon();
+}
+
+function pintarCon() {
+ const r = S.con;
+ $('kA').textContent = r ? ni(r.claves) : '–'; $('kOk').textContent = r ? ni(r.cuadra) : '–'; $('kD').textContent = r ? ni(r.filas.length) : '–';
+ $('xCon').disabled = !(r && r.filas.length);
+ $('tConT').tBodies[0].innerHTML = r ? r.filas.slice(0, 200).map(x => `<tr><td>${esc(x.clave)}</td><td class="t">${t('tipos')[x.tipo]}</td><td>${eur(x.a)}</td><td>${eur(x.b)}</td><td>${eur((x.b || 0) - (x.a || 0))}</td></tr>`).join('') : '';
+ $('conNota').textContent = r ? (r.ilegiblesA || r.ilegiblesB ? t('ilegibles')(r.ilegiblesA, r.ilegiblesB) : '') : t('sinA');
+}
+
+function bajar(nombre, texto) {
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(new Blob(['\ufeff' + texto], { type: 'text/csv;charset=utf-8' }));
+ a.download = nombre; document.body.appendChild(a); a.click();
+ setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// ---------- Eventos ----------
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { L = b.dataset.lang; try { localStorage.setItem('pa-lang', L); } catch (e) {} aplicarIdioma(); });
+
+async function abrirEventos(f) {
+ $('estado').innerHTML = t('leyendo')(f.name);
+ try { await cargarEventos(await leer(f), f.name, null, null); }
+ catch (e) { $('estado').innerHTML = t('error')(e.message); }
+}
+$('archivo').addEventListener('change', e => { const f = e.target.files[0]; if (f) abrirEventos(f); e.target.value = ''; });
+$('archA').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { S.A = await leer(f); S.nA = f.name; prepararCon(); } catch (er) { $('conNota').textContent = t('error')(er.message); } e.target.value = ''; });
+$('archB').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { S.B = await leer(f); S.nB = f.name; prepararCon(); } catch (er) { $('conNota').textContent = t('error')(er.message); } e.target.value = ''; });
+
+$('ejemplo').addEventListener('click', async () => {
+ $('estado').innerHTML = t('leyendo')(t('ejemploN'));
+ try {
+  const [ev, a, b] = await Promise.all(['demo/events-2009q1.csv', 'demo/recorded-totals-2009q1.csv', 'demo/payments-2009q1.csv'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); })));
+  S.A = M.leerCSV(a); S.B = M.leerCSV(b); S.nA = 'recorded-totals-2009q1.csv'; S.nB = 'payments-2009q1.csv';
+  await cargarEventos(M.leerCSV(ev), t('ejemploN'), EJEMPLO.regla, EJEMPLO.corte);
+  prepararCon();
+ } catch (e) { $('estado').innerHTML = t('error')(e.message); }
+});
+
+for (const id of ['cCaso', 'cAct', 'cFecha', 'orden', 'corte', 'plazo', 'margen']) $(id).addEventListener('change', () => { S.pagina = 0; calcular(); });
+$('tEtapas').addEventListener('change', e => {
+ const a = e.target.dataset.a, p = e.target.dataset.p;
+ if (a !== undefined) S.tipos[S.acts[+a].act] = e.target.value;
+ if (p !== undefined) { const act = S.acts[+p].act; if (e.target.value === '') delete S.plazos[act]; else S.plazos[act] = +e.target.value; }
+ S.pagina = 0; calcular();
+});
+$('fAlerta').addEventListener('change', () => { S.pagina = 0; pintarCola(); });
+$('ant').addEventListener('click', () => { S.pagina = Math.max(0, S.pagina - 1); pintarCola(); });
+$('sig').addEventListener('click', () => { S.pagina++; pintarCola(); });
+for (const id of ['aClave', 'aImp', 'bClave', 'bImp', 'tol']) $(id).addEventListener('change', conciliar);
+
+$('xCola').addEventListener('click', () => bajar('cola-de-prioridad.csv', M.aCSV(
+ [t('caso'), t('alerta'), t('etapaCurso'), t('desde'), t('dias'), t('restante'), t('accion')],
+ filtrada().map(x => [x.id, t('alertas')[x.alerta], x.etapa, M.isoDia(x.desde), x.dias, x.restante === null ? '' : x.restante, t('acciones')[x.alerta]]))));
+$('xCon').addEventListener('click', () => bajar('conciliacion.csv', M.aCSV(
+ [t('clave'), t('tipoD'), t('impA'), t('impB'), t('dif')],
+ S.con.filas.map(x => [x.clave, t('tipos')[x.tipo], x.a === null ? '' : (x.a / 100).toFixed(2), (x.b / 100).toFixed(2), (((x.b || 0) - (x.a || 0)) / 100).toFixed(2)]))));
+
+let arr = 0;
+addEventListener('dragenter', e => { e.preventDefault(); arr++; $('drop').classList.add('on'); });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('dragleave', () => { if (--arr <= 0) { arr = 0; $('drop').classList.remove('on'); } });
+addEventListener('drop', e => { e.preventDefault(); arr = 0; $('drop').classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) abrirEventos(f); });
+
+aplicarIdioma();
+}
+</script>
+</body>
+</html>

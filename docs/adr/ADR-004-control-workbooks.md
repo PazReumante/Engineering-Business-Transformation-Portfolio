@@ -14,7 +14,7 @@ Six exact paths under `03-real-estate-operations-optimisation/version-2026-excel
 | File | What it is |
 |---|---|
 | `Control_Operativo_Tasaciones_2026.xlsx` | Operational control: one row per case, state, days, alert, suggested action, priority and a dashboard with filters |
-| `Control_Facturacion_Tasaciones_2026.xlsx` | Financial control: provider invoices, own invoices, rebate calculator, pivot consolidations with slicers and timelines |
+| `Control_Facturacion_Tasaciones_2026.xlsx` | Financial control: provider invoices, own invoices, pivot consolidation with slicers and a timeline |
 | `presentations/Control_Operativo_Tasaciones_2026.pptx` | Presentation of the operational control |
 | `presentations/Control_Facturacion_Tasaciones_2026.pptx` | Presentation of the financial control |
 | `manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf` | Model and usage procedure |
@@ -23,13 +23,13 @@ Six exact paths under `03-real-estate-operations-optimisation/version-2026-excel
 The files are edited at the XML level only, so formulas, tables, validations, pivots, slicers, timelines and charts stay as Paz built them. The changes are:
 
 - Company, group, client, provider and person names replaced by neutral labels (TASADORA A, SOCIEDAD 1, CLIENTE PARTICULAR 1); identity numbers and invoice numbers replaced; company metadata and file paths removed.
-- Case codes, locations and reference prices replaced with real listings from the idealista18 dataset ([data/idealista18](../../03-real-estate-operations-optimisation/data/idealista18/README.md), ODbL 1.0). Fees, rebate brackets, costs and margins are Paz's own figures, without names.
+- Case codes, locations and reference prices replaced with real listings from the idealista18 dataset ([data/idealista18](../../03-real-estate-operations-optimisation/data/idealista18/README.md), ODbL 1.0). Dates, states and invoice amounts replaced with real Spanish public contracts ([data/placsp](../../03-real-estate-operations-optimisation/data/placsp/README.md)). The rebate calculator, its pivot table and its six columns were removed, because the brackets were company figures with no public equivalent.
 - Colours mapped to Paz's palette; alert colours (red, amber, green and colour scales) kept, because they carry meaning. Images removed from the presentations.
 
 ## Conditions
 
 - The match is on the exact path; any other Office or PDF file still fails. A new exception needs Paz's approval and an update to this ADR and to `tests/ci/test_scanners.py`.
-- `03-real-estate-operations-optimisation/tests/test_version_2026_files.py` checks every part of the six files for brand terms, checks that the workbooks keep their sheets, formulas, tables, pivots, slicers and timelines, that the presentations have no images and use only palette colours, and that the manual carries no brand metadata.
+- `03-real-estate-operations-optimisation/tests/test_version_2026_files.py` checks every part of the six files for brand terms, checks that the workbooks keep their sheets, formulas, tables, pivots, slicers and timelines (the rebate parts excepted), that every public value matches its row in `data/placsp`, that the presentations have no images and use only palette colours, and that the manual carries no brand metadata.
 - The originals and the replacement script stay private, because the script reads the originals.
 
 ## Alternatives
