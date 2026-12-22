@@ -9,9 +9,9 @@ En 2018 y 2019, en una empresa de tratamiento de aguas cuyo nombre se mantiene e
 | Carpeta | Qué contiene | Etiqueta de evidencia |
 |---|---|---|
 | [`version-2019-excel-dashboard/`](version-2019-excel-dashboard/README.es.md) | Libro Excel con macros y la estructura de 2019: una portada que lleva a siete hojas de contrato, cada una con su administrador y sus KPIs, alimentadas con fórmulas desde una hoja maestra, con botones para moverse entre hojas y cargar los datos del mes | Reconstrucción con datos públicos |
-| [`version-today-pipeline/`](version-today-pipeline/README.es.md) | Tabla larga, validación y código Python que calculan los mismos KPIs, y un tablero HTML autocontenido | Prototipo con datos públicos |
+| [`version-today-pipeline/`](version-today-pipeline/README.es.md) | Tabla larga, validación y código Python que calculan los mismos KPIs, y un tablero HTML autocontenido | Mejora de hoy, con datos públicos |
 
-Cómo funcionaba el archivo original y cómo se usaba es **histórico (declarado)**: es mi relato y no se publica ningún original.
+Cómo funcionaba el archivo original y cómo se usaba es **trabajo original**, contado por mí; el archivo original se perdió.
 
 ![Índices de frecuencia y de gravedad de los siete contratos en 2019, cada uno con el índice de la cartera como línea discontinua](version-today-pipeline/dashboard-today.png)
 
