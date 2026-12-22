@@ -22,6 +22,7 @@ Cómo tomar el control diario de un proceso en el que cada caso avanza por vario
 |---|---|
 | [`version-2026-excel-control/`](version-2026-excel-control/README.es.md) | Mis archivos de 2026 tal como los hice, sin nombres de empresa, en mi paleta y sin imágenes: los libros operativo y financiero, sus dos presentaciones, el manual de uso y el informe de diagnóstico. Los datos de los casos vienen de anuncios reales (idealista18); los honorarios, el rappel y los márgenes son míos. |
 | [`version-today-control-checks/`](version-today-control-checks/README.es.md) | Diez controles automáticos sobre todo el registro, con el archivo de hallazgos y un resumen por control. |
+| [`version-today-process-analyzer/`](version-today-process-analyzer/README.es.md) | Una página web que aplica el mismo método al registro de eventos de cualquier proceso: calidad del dato, cola de prioridad con una regla de alertas por etapa, tiempos entre etapas, caminos del proceso y conciliación de dos tablas. |
 
 ## Versión de hoy con datos públicos
 

@@ -22,6 +22,7 @@ How to take daily control of a process where each case moves through several ste
 |---|---|
 | [`version-2026-excel-control/`](version-2026-excel-control/README.md) | My 2026 files as I made them, without company names, in my palette and without images: the operational and financial workbooks, their two presentations, the usage manual and the diagnosis report. Case data comes from real listings (idealista18); fees, rebate and margins are mine. |
 | [`version-today-control-checks/`](version-today-control-checks/README.md) | Ten automatic checks over the whole log, with the findings file and a summary per check. |
+| [`version-today-process-analyzer/`](version-today-process-analyzer/README.md) | A web page that applies the same method to the event log of any process: data quality, a priority queue with an alert rule set per stage, time between stages, process paths and reconciliation of two tables. |
 
 ## Today's version on public data
 
