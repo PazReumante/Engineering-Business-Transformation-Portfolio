@@ -40,7 +40,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## RE: Optimización de Operaciones Inmobiliarias
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un análisis AS-IS / TO-BE de un proceso simulado de solicitudes de tasación y una máquina de estados ejecutable con tests sobre datos sintéticos. La parte AS-IS es un resumen anonimizado de un procedimiento interno inspeccionado; la parte TO-BE y el código son un prototipo. No se afirma ningún resultado. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
+- **Qué existe hoy:** mis archivos de control operativo y financiero de 2026 sin nombres de empresa (dos libros, dos presentaciones, el manual y un informe), y diez controles automáticos sobre un registro público de multas de tráfico que generan un archivo de hallazgos. Los archivos se abren en Excel, PowerPoint o Word, y GitHub muestra el manual; los controles se ejecutan desde la línea de comandos. Ver [el README del proyecto](../../03-real-estate-operations-optimisation/README.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. No hay ninguna demo activa.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 

@@ -1,0 +1,67 @@
+# 2026 version: my operational and financial control files
+
+The six files I made in 2026, kept as I built them: same sheets, formulas, tables, validation lists, pivot tables, slicers, timelines and charts. Only three things changed for this portfolio: company, client, provider and person names are gone, the case data is replaced with real listings from a public dataset, and the colours follow my palette, without images. Spanish version: [README.es.md](README.es.md).
+
+## Files
+
+| File | What it is |
+|---|---|
+| [`Control_Operativo_Tasaciones_2026.xlsx`](Control_Operativo_Tasaciones_2026.xlsx) | Operational control: one row per case, from the first request to closure, with a dashboard. |
+| [`Control_Facturacion_Tasaciones_2026.xlsx`](Control_Facturacion_Tasaciones_2026.xlsx) | Financial control: provider invoices, own invoices, rebate and consolidations. |
+| [`presentations/Control_Operativo_Tasaciones_2026.pptx`](presentations/Control_Operativo_Tasaciones_2026.pptx) | The operational control explained in 12 slides: purpose, flow, states, rules and daily use. |
+| [`presentations/Control_Facturacion_Tasaciones_2026.pptx`](presentations/Control_Facturacion_Tasaciones_2026.pptx) | The financial control in 12 slides: provider invoice, approval, rebate, reconciliation and close. |
+| [`manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf`](manual/Modelo_y_procedimiento_de_Control_Operativo_y_Financiero_2026.pdf) | The model and usage procedure, two pages: what each control does, what it stops and how it fits the company systems. |
+| [`report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx`](report/Informe_Dashboard_Control_Facturacion_Tasaciones.docx) | My diagnosis of the shared sheet the team used before. |
+
+GitHub previews the PDF; the other files open after download in Excel, PowerPoint or Word. The presentations have empty spaces where the original images were.
+
+## Operational control
+
+| Sheet | What it does |
+|---|---|
+| Control Operativo Tasaciones | 56 cases. Counters at the top (total, urgent, blocked, follow-up) and the daily rule: urgent and blocked first, then follow-up by age. |
+| ARRAS VENTA 01-07 | Cases with a signed sale deposit, days on the balance since signing, and duplicate entries marked. |
+| Hoja2 | The lists behind the drop-downs: states, providers and deposit status. |
+| Dashboard | Filters by month, provider and state, with two charts. |
+
+The columns that carry the method:
+
+| Column | Rule |
+|---|---|
+| Days since request / since order | `TODAY()` minus the date; blank while the step has not happened. |
+| Alert | **Blocked** if the state is an issue or works in progress; **OK** if the report is received or the case is complete; **Urgent** at 10 days or more since the request; otherwise **Follow-up**. |
+| Suggested action | Urgent: contact the provider and prioritise. Blocked: review the issue and escalate. Follow-up: follow up. OK: close or file. |
+| Priority | 1 for urgent or blocked, 2 for follow-up, 4 for OK. |
+
+## Financial control
+
+| Sheet | What it does |
+|---|---|
+| TASACIONES_BUY | One row per provider invoice: net amount, VAT, total, business line, own invoice, status, rebate and its invoice, and whether the case is registered in the company systems. |
+| COD_SOCIEDAD | Case code against location, for lookups. |
+| CON_TAS | Pivot table of invoices by month and provider, with slicers and a timeline. |
+| PARTICULAR_SELL | Invoices to private clients, with collected, issued and pending totals. |
+| CON_RAPPEL | Pivot table of the rebate by month and provider, with slicers and a timeline. |
+| % RAPPEL TS | Manual calculator to work out or check a rebate from an invoice's net amount: cost, rebate and margin per provider. |
+| Lista validación datos | The lists behind the drop-downs: providers, invoice states and registration states. |
+
+## Usage procedure
+
+1. Update the operational control first: new cases, state changes, dates and issues of the day.
+2. Advance a case only when its critical data is complete.
+3. Work from priority 1 down; every blocked case gets an owner and a next step.
+4. Register every invoice received against its case: every case taken on must have one.
+5. Check amounts, VAT, allocation and, where an agreement sets it, the provider's rebate.
+6. Pass data to the company systems only once it is verified, and close a case financially only when its invoice is approved.
+
+## Data in the files
+
+- Case codes, locations and reference prices come from real 2018 sale listings in Madrid, Barcelona and Valencia, from the idealista18 dataset (ODbL 1.0). Source and fields: [data/idealista18](../data/idealista18/README.md).
+- Fees, rebate brackets, costs and margins are my own figures from 2026, without the names of the companies they belong to.
+- Providers, group companies and private clients appear as TASADORA A to N, SOCIEDAD 1 and 2 and CLIENTE PARTICULAR 1 to 3. Identity numbers read "anonimizado" and invoice numbers are neutral sequences.
+
+## Limits
+
+- The day counts use `TODAY()`, so they grow every time the workbook is opened; the alerts change with them.
+- Blank cells in the registers are left as they were in my working file; most are rebate fields of invoices that carry no rebate, or steps that had not happened yet.
+- Alert colours (red, amber, green and colour scales) are kept as I set them, because they carry meaning.

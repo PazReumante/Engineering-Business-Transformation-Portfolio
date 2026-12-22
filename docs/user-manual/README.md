@@ -40,7 +40,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## RE: Real Estate Operations Optimisation
 
 - **Status:** project in progress. Demo not started. Case not published.
-- **What exists today:** an AS-IS / TO-BE analysis of a simulated property-appraisal request process and an executable state machine with tests on synthetic fixtures. The AS-IS part is an anonymised summary of an inspected internal procedure; the TO-BE part and the code are a prototype. No results are claimed. See [the project README](../../03-real-estate-operations-optimisation/README.md).
+- **What exists today:** my 2026 operational and financial control files without company names (two workbooks, two presentations, the manual and a report), and ten automatic checks on a public event log of road traffic fines that produce a findings file. The files open in Excel, PowerPoint or Word, and GitHub previews the manual; the checks run from the command line. See [the project README](../../03-real-estate-operations-optimisation/README.md).
 - **What you will be able to do once the demo exists:** not yet defined. No demo is live.
 - **Usage instructions:** to be written when a demo exists.
 

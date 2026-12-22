@@ -12,7 +12,7 @@ Five case studies drawn from my studies and professional work, each with runnabl
 
 - **Applied AI:** to flag critical operational exceptions, a written rule set caught 35 of 45 with 57 alerts; a trained model caught the same 35 with 64 alerts, and a severity-only rule caught 39 but sent 195 to reviewers. I kept the rule set. [Results](05-applied-ai-for-business-operations/docs/results.md)
 - **SCADA toolkit:** my 2018 Excel filter for a reverse-osmosis plant, recreated in Python and as a macro workbook, run on public seawater RO data, plus what I would add today: normalised indicators and a cleaning rule tested against 18 real cleanings. [2018 and today](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.md)
-- **Real estate operations:** a seven-state workflow and a cent-exact reconciliation of orders and invoices that turns each mismatch into a finding for a person. [How it works](03-real-estate-operations-optimisation/README.md#how-it-works)
+- **Operational and financial control:** the method I used in 2026 to split a shared workbook into an operational control and a financial control, with my original files published without company names, plus ten automatic checks on a real public log of 150,370 cases that find what the row-by-row control could not see. [What I found and did](03-real-estate-operations-optimisation/README.md#what-i-found-what-i-did-how-i-would-improve-it)
 
 ## Projects
 
@@ -20,11 +20,11 @@ Five case studies drawn from my studies and professional work, each with runnabl
 |----------|----------|---------------|--------|--------------|
 | [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
 | [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | 2018 filter recreated in Python and a macro workbook, on public RO data, with normalised indicators and tests |
-| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | Data model and order/invoice reconciliation prototype, with tests |
+| [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | My 2026 operational and financial control files without company names, and today's automatic checks on a public event log, with tests |
 | [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
 | [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and an exception-prioritisation prototype, with tests |
 
-**Status** is the official status from [projects.yaml](projects.yaml), which always lists exactly these five projects. **Built so far** summarises the [What exists today](#what-exists-today) table. The SCADA toolkit runs on public plant data, its tests included; the other prototypes run on synthetic data built for this portfolio.
+**Status** is the official status from [projects.yaml](projects.yaml), which always lists exactly these five projects. **Built so far** summarises the [What exists today](#what-exists-today) table. The SCADA toolkit runs on public plant data, its tests included, and the Real Estate case runs on a public event log; the other prototypes run on synthetic data built for this portfolio.
 
 ---
 
@@ -97,8 +97,8 @@ Verified against the repository tree on 2026-12-14. Status labels: **historical 
 | SCADA: Excel/VBA filter rebuilt from scratch | [VBA modules and build steps](02-scada-operational-data-processing-toolkit/docs/excel-filter.md) | reconstruction; the `.xlsm` workbook is generated from the modules and checked byte for byte |
 | SCADA: 2018 filter and today's version on public RO data (NREL, ESWRT) | [2018 and today](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.md), [data sources](02-scada-operational-data-processing-toolkit/data/README.md) | historical, my own work in 2018; reconstruction and prototype for the code |
 | SCADA: case study with twelve sections | none | pending |
-| RE: AS-IS/TO-BE, state machine, 16-entity data model and seeded synthetic dataset | [README](03-real-estate-operations-optimisation/README.md), [AS-IS/TO-BE](03-real-estate-operations-optimisation/docs/as-is-to-be.md), [data model](03-real-estate-operations-optimisation/docs/data-model.md) | prototype (AS-IS from an inspected internal procedure, anonymised) |
-| RE: two-way order/invoice reconciliation (seven exception kinds, cent-exact) and operational KPIs | [Reconciliation and KPIs](03-real-estate-operations-optimisation/docs/reconciliation.md) | prototype (synthetic data); review pending |
+| RE: my 2026 operational and financial control files (workbooks, presentations, manual, report) without company names, with real replacement data | [README](03-real-estate-operations-optimisation/README.md), [2026 version](03-real-estate-operations-optimisation/version-2026-excel-control/README.md), [data source](03-real-estate-operations-optimisation/data/idealista18/README.md) | inspected artefact (original files, names and case data replaced); review pending |
+| RE: ten automatic checks across operations, finance and payments, with findings and tests | [Today's version](03-real-estate-operations-optimisation/version-today-control-checks/README.md) | prototype (public data); review pending |
 | BPA: KPI dictionary for seven fictitious contracts, ETL, migration and KPI code with tests; anonymous recovery case | [KPI dictionary](04-business-process-automation/docs/kpi-dictionary.md), [ETL and migration](04-business-process-automation/docs/etl-migration.md), [recovery case](04-business-process-automation/docs/service-recovery-case.md) | simulation / prototype |
 | AI: academic group project evidence (2024) | [Academic evidence](05-applied-ai-for-business-operations/docs/academic-evidence.md) | historical (declared); draft, review pending |
 | AI: business case (exception prioritisation): synthetic dataset, rule baseline, model and evaluation | [Model card](05-applied-ai-for-business-operations/docs/model-card.md), [data card](05-applied-ai-for-business-operations/docs/data-card.md) | prototype (synthetic data); review pending |
