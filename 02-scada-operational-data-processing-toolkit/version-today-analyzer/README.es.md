@@ -10,7 +10,7 @@ Una página web que toma el export en bruto del SCADA de una planta de ósmosis 
 |---|---|
 | [`index.html`](index.html) | La página del analizador. |
 | [`motor.js`](motor.js) | Motor de cálculo: lectura del archivo, detección de columnas, normalización, ventanas y gráficos de control. |
-| [`eswrt.json`](eswrt.json) | Historial de limpiezas que carga la página: DP normalizada diaria por tren y 18 limpiezas reales (ESWRT). |
+| [`eswrt.json`](eswrt.json) | Historial que carga la página (ESWRT): por tren, la DP normalizada diaria y los tres indicadores diarios (caudal, paso de sales y DP), más las 18 limpiezas reales. |
 | [`build_eswrt_json.py`](build_eswrt_json.py) | Reconstruye `eswrt.json` a partir de [`../data/eswrt/`](../data/eswrt/). |
 | [`output-today-ro-indicators.xlsx`](output-today-ro-indicators.xlsx) | Indicadores normalizados por ventana sobre el export público de NREL, generados por `scada_toolkit.ro_kpis`. |
 | `output-today-ro-indicators.png`, `cleaning-rule-eswrt.png` | Vistas de los indicadores y de la regla de limpieza, generadas por `scada_toolkit.views`. |
@@ -31,8 +31,9 @@ python -m http.server 8000
 Luego abre <http://localhost:8000/version-today-analyzer/>.
 
 1. La página carga como ejemplo el export público de NREL de [`../data/nrel_export.csv.gz`](../data/).
-2. Para analizar otra planta, carga su export en CSV o Excel. Si no reconoce el nombre de una columna, se asigna en **Columnas y unidades**; la asignación queda guardada en el navegador para el siguiente archivo con las mismas columnas.
-3. Mueve los umbrales para ver su efecto y usa **Exportar a Excel** para los resultados. En el Excel ninguna celda queda vacía: donde no hay cifra, la celda dice por qué, por ejemplo «no aplica: ventana cobertura baja». Las tipografías y la librería de Excel se cargan desde internet.
+2. Para analizar otra planta, carga su export en CSV o Excel. La página reconoce las columnas por su nombre, en español o inglés, y propone las unidades y el formato de fecha. Si no reconoce una columna, dice cuál falta.
+3. El **Intervalo** se escribe a mano, en minutos, horas o días. Con 1 día o más, la sección **Tendencia de 2 años con el intervalo elegido** aplica ese intervalo al historial ESWRT (3 trenes, 772 días, 332 con dato por tren, 18 limpiezas): caudal de permeado, paso de sales y presión diferencial, cada uno como empeoramiento respecto de la referencia de su ciclo entre limpiezas. Con ventanas de 15 días y cobertura mínima de 80 %, quedan 18 de 52 ventanas válidas por tren, porque el registro diario continuo empieza cerca del día 495.
+4. Mueve los umbrales para ver su efecto y usa **Exportar a Excel** para los resultados. En el Excel ninguna celda queda vacía: donde no hay cifra, la celda dice por qué, por ejemplo «no aplica: ventana cobertura baja». Las tipografías y la librería de Excel se cargan desde internet.
 
 ## Resultados con datos públicos
 
