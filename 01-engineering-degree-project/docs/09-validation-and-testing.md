@@ -1,10 +1,10 @@
 # 09 Validation and testing
 
-**Evidence label:** historical (declared) and reconstruction (documentary cross-check).
+**Evidence label:** original work and today's improvement (cross-check of the thesis figures, D1 to D8).
 
 ## How the result was validated
 
-- At the time: academic evaluation of the thesis (declared). Its content is not published.
+- At the time: academic evaluation of the thesis. Its content is not published.
 - In this portfolio: the unit-cost calculations were re-derived by hand in [method](method.md), which gives a published total and a recalculated total differing by a rounding amount. This is a documentary check, not an automated test.
 
 ## Requirement coverage

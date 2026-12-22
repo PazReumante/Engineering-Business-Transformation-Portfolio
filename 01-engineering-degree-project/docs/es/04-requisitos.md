@@ -1,6 +1,6 @@
 # 04 Requisitos
 
-**Etiqueta de evidencia:** histórico (declarado) para R-01 a R-08; prototipo (implementado y probado) para R-09 a R-11.
+**Etiqueta de evidencia:** trabajo original para R-01 a R-08; mejora de hoy (implementada y probada) para R-09 a R-11.
 
 Los hitos del estudio provienen de la nota de método ([método](../method.md), sección 1). Se tratan como los requisitos que el estudio se fijó.
 

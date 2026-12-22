@@ -4,7 +4,7 @@ Degree seminar in Mining Engineering carried out in Chile in 2018. The team stud
 
 **Project ID:** DEG  
 **Individual contribution:** co-author of the degree seminar; the co-author is cited without a name and the share of work is not declared.  
-**Nature of the work:** historical (declared) study, documented through inspected artefacts and a documentary reconstruction. The DEG-03 engine is a prototype that reproduces the study's unit costs (8,487.73 CLP/t) within the method's tolerances. See [Evidence labels](#evidence-labels).  
+**Nature of the work:** original work (a degree feasibility study) and today's improvement: the DEG-03 engine reproduces the study's unit costs (8,487.73 CLP/t) within the method's tolerances and the first-year cash flow from the thesis figures. See [Evidence labels](#evidence-labels).  
 **Project status:** In Progress  
 **Demo:** not started. No demo is live. See [Live demo](docs/11-live-demo.md).  
 **Main evidence:** [Method, formulas and reference case](docs/method.md)  
@@ -39,7 +39,7 @@ English (the Spanish equivalents are in [docs/es/](docs/es/01-resumen-ejecutivo.
 11. [Live demo](docs/11-live-demo.md)
 12. [Lessons learned](docs/12-lessons-learned.md)
 
-Supporting notes (Spanish): [method](docs/method.md), [technical note](docs/technical-analysis.md), [field evidence](docs/field-evidence.md), [workflow](docs/workflow.md), [executive summary deliverable](deliverables/executive-summary.md) and the [synthetic cash-flow example](data/cash-flow-example.md).
+Supporting notes (Spanish): [method](docs/method.md), [technical note](docs/technical-analysis.md), [field evidence](docs/field-evidence.md), [workflow](docs/workflow.md), [executive summary deliverable](deliverables/executive-summary.md) and the [first-year cash flow](data/cash-flow-example.md).
 
 ## Code and data
 
@@ -67,6 +67,7 @@ API:
 - `unit_costs(params=None) -> dict`: drilling, blasting, loading, haulage and total (`Decimal`, CLP/t). Without an argument it uses `REFERENCE_PARAMS`.
 - `npv(cashflows, rate) -> Decimal`: `CF0` at t = 0; `rate` as a fraction (0.10 = 10 %).
 - `sensitivity(params, var, values) -> list`: recomputes the total for each value of one parameter; returns `value`, `total` and `delta_vs_base`.
+- `first_year(sales_clp, variable_costs_clp, tax_rate, rate) -> dict`: contribution margin and NPV break-even ceiling for one year; `THESIS_FIRST_YEAR` holds the thesis inputs.
 
 Invalid inputs (missing, unknown, non-numeric, non-finite, booleans or out of range) raise `ValidationError`.
 
@@ -74,12 +75,10 @@ Limits: the engine does not reproduce the original cash flow (tables pending, se
 
 ## Evidence labels
 
-- **Historical (declared):** what happened, as stated by the author. No original artefact is published.
-- **Inspected artefact:** an original was reviewed; only an anonymised summary is published.
-- **Reconstruction:** a new rebuild from the private source, without its figures.
-- **Simulation:** synthetic data modelling the situation; no claim about the real system.
-- **Prototype:** a new proposal not used in operation (the DEG-03 engine).
+- **Original work:** the thesis study, its method and its figures. The thesis files stay private.
+- **Rebuilt on public data:** the original method applied to a real public dataset. Not used in this case.
+- **Today's improvement:** what I would build now (the DEG-03 engine and the first-year break-even ceiling).
 
 ## Confidentiality
 
-This case comes from a real mining study. To respect the confidentiality of the company and the site, their names and the original files are not published. The calculation engine reproduces the unit costs reported in that study (8,487.73 CLP/t) within the method's tolerances; the remaining figures are illustrative values that follow the same method.
+This case comes from a real mining study. To respect the confidentiality of the company and the site, their names and the original files are not published. The calculation engine reproduces the unit costs reported in that study (8,487.73 CLP/t) within the method's tolerances; the inputs are the values written in the thesis.

@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from deg_feasibility import REFERENCE_PARAMS, ValidationError, npv, sensitivity, unit_costs  # noqa: E402
+from deg_feasibility import (  # noqa: E402
+    REFERENCE_PARAMS, THESIS_FIRST_YEAR, ValidationError, first_year, npv, sensitivity, unit_costs,
+)
 
 
 def test_reference_case_within_method_tolerances():
@@ -32,9 +34,31 @@ def test_units_consistency_doubling_diesel_price():
     assert c["blasting"] == base["blasting"]
 
 
-def test_docs_example_npv():
-    assert npv([-100, 60, 60], "0.10").quantize(D("0.01")) == D("4.13")
-    assert npv([-100, 50, 50], D("0.10")).quantize(D("0.01")) == D("-13.22")
+def test_thesis_first_year_matches_cash_flow_note():
+    y = THESIS_FIRST_YEAR
+    assert y["sales_clp"] == D(187719348)
+    assert y["variable_costs_clp"] == D(32254400)
+    res = first_year(**y)
+    assert res["margin_clp"] == D(155464948)
+    assert res["ceiling_clp"].quantize(D(1)) == D(125723828)
+    lower = first_year(y["sales_clp"] * D("0.8"), y["variable_costs_clp"], y["tax_rate"], y["rate"])
+    assert lower["ceiling_clp"].quantize(D(1)) == D(95362263)
+
+
+def test_first_year_ceiling_is_the_npv_break_even():
+    res = first_year(1000, 400, "0.1", "0.2")
+    fixed = D(100)
+    investment = res["ceiling_clp"] - fixed * res["factor"]
+    flow = (D(1000) - 400 - fixed) * (1 - D("0.1"))
+    assert npv([-investment, flow], "0.2") == pytest.approx(D(0))
+
+
+@pytest.mark.parametrize("args", [(-1, 0, 0.07, 0.15), (1, -1, 0.07, 0.15), (1, 0, 1, 0.15),
+                                  (1, 0, -0.1, 0.15), (1, 0, 0.07, -1), (1, 0, 0.07, 11),
+                                  ("x", 0, 0.07, 0.15)])
+def test_first_year_rejects_invalid(args):
+    with pytest.raises(ValidationError):
+        first_year(*args)
 
 
 def test_npv_zero_rate_is_sum():

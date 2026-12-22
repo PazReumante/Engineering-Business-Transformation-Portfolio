@@ -1,6 +1,6 @@
 # 05 Metodología
 
-**Etiqueta de evidencia:** histórico (declarado) para el método del estudio; reconstrucción para las fórmulas escritas en [método](../method.md).
+**Etiqueta de evidencia:** trabajo original: el método del estudio y sus fórmulas, escritos en [método](../method.md).
 
 ## Método del estudio
 

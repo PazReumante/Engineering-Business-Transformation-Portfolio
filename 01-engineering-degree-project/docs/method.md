@@ -74,7 +74,7 @@ El flujo de caja usa el valor redondeado 8.488 CLP/t (Tesis §6.12).
 
 ## 3. Evaluación económica
 
-Insumos del flujo (Tesis §6.12). Los importes absolutos de inversión, ventas, costos fijos, impuestos y utilidad no se reproducen aquí: pertenecen a la fuente privada y no son necesarios para el método.
+Insumos del flujo (Tesis §6.12). Las ventas y los costos variables del primer año se publican (D5, D6 y el [flujo de caja](../data/cash-flow-example.md)). Los importes de inversión inicial y costos fijos están en cuadros imagen de la tesis y aún no se transcriben.
 
 | Elemento | Regla | Estado |
 | --- | --- | --- |
@@ -92,11 +92,11 @@ La tesis no escribe la fórmula del VAN. Se aplica la definición estándar, coh
 
 `VAN = −I₀ + Σₜ FCₜ / (1 + r)ᵗ`, con `FCₜ = ingresos − costos variables − costos fijos − impuesto`
 
-La reproducción de esta lógica con datos sintéticos está en [data/cash-flow-example.md](../data/cash-flow-example.md) (base: 4,13; adverso: −13,22; tasa 10 %).
+Con las cifras de la tesis, el [flujo de caja del primer año](../data/cash-flow-example.md) da un margen de contribución de 155.464.948 CLP y un umbral de equilibrio de 125.723.828 CLP para `I₀ + 0,8087 × costos fijos`.
 
 ### 3.2 Sensibilidad
 
-**No hay análisis de sensibilidad en la fuente.** La tesis no varía precios, costos ni ley. Lo único recuperable es la sensibilidad ilustrativa sintética del ejemplo anterior. Cualquier sensibilidad sobre el caso real queda **PENDIENTE** y requeriría los cuadros de flujo.
+**No hay análisis de sensibilidad en la fuente.** La tesis no varía precios, costos ni ley. La mejora de hoy prueba el umbral con ventas de 90 % y 80 % (110.543.045 y 95.362.263 CLP, en el [flujo de caja](../data/cash-flow-example.md)). La sensibilidad del VAN completo requiere los cuadros de costos fijos e inversión.
 
 ## 4. Caso de referencia y tolerancia
 

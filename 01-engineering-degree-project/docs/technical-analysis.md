@@ -20,4 +20,4 @@ El [levantamiento geológico](field-evidence.md) describe vetas mayormente subve
 
 ## Qué cambia la conclusión económica
 
-La disponibilidad de equipos condiciona la inversión inicial. Los ingresos dependen del material comercializable y del precio, mientras los costos fijos reducen la capacidad de absorber una caída del volumen o del margen. El [ejemplo sintético](../data/cash-flow-example.md) permite repetir la lógica de descuento y observar un cambio de signo en el VAN.
+La disponibilidad de equipos condiciona la inversión inicial. Los ingresos dependen del material comercializable y del precio, mientras los costos fijos reducen la capacidad de absorber una caída del volumen o del margen. El [flujo de caja del primer año](../data/cash-flow-example.md) aplica la lógica de descuento a las cifras de la tesis y muestra cuánta holgura queda para la inversión inicial y los costos fijos.

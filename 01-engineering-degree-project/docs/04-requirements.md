@@ -1,6 +1,6 @@
 # 04 Requirements
 
-**Evidence label:** historical (declared) for R-01 to R-08; prototype (implemented and tested) for R-09 to R-11.
+**Evidence label:** original work for R-01 to R-08; today's improvement (implemented and tested) for R-09 to R-11.
 
 The study's milestones are taken from the method note ([method](method.md), section 1). They are treated as the requirements the study set itself.
 

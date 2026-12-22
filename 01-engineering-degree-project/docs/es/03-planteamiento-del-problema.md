@@ -1,6 +1,6 @@
 # 03 Planteamiento del problema
 
-**Etiqueta de evidencia:** histórico (declarado).
+**Etiqueta de evidencia:** trabajo original.
 
 ## El problema
 

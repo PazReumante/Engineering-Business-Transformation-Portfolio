@@ -1,6 +1,6 @@
 # 12 Lecciones aprendidas
 
-**Etiqueta de evidencia:** histórico (declarado) y reconstrucción.
+**Etiqueta de evidencia:** trabajo original y mejora de hoy.
 
 ## Qué funcionó
 

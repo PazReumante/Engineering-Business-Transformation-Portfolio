@@ -4,7 +4,7 @@ Seminario de título de Ingeniería en Minas realizado en Chile en 2018. El equi
 
 **Rol:** coautora del seminario de título.  
 **Enfoque oficial:** Factibilidad Técnica y Económica. **Estado del proyecto:** En curso. **Demo:** no iniciada; no hay ninguna demo en vivo.
-**Naturaleza:** histórico (declarado); el motor DEG-03 es un prototipo que reproduce los costos unitarios del estudio (8.487,73 CLP/t) dentro de las tolerancias del método.
+**Naturaleza:** trabajo original (un estudio de factibilidad de título) y mejora de hoy: el motor DEG-03 reproduce los costos unitarios del estudio (8.487,73 CLP/t) dentro de las tolerancias del método y el flujo de caja del primer año con las cifras de la tesis.
 **Versión en inglés:** [README](README.md).  
 **Evidencia principal:** [Nota técnica pública](docs/technical-analysis.md).
 
@@ -26,7 +26,7 @@ Empieza por el [resumen ejecutivo](deliverables/executive-summary.md) y revisa l
 
 ## Evidencia y aprendizajes
 
-El [levantamiento geológico documentado](docs/field-evidence.md) explica qué observaciones respaldaron el enfoque subterráneo y dónde terminaba la evidencia. El [ejemplo reproducible de flujo de caja](data/cash-flow-example.md) muestra cuánto puede cambiar la conclusión si cae el flujo esperado. Usa datos ficticios.
+El [levantamiento geológico documentado](docs/field-evidence.md) explica qué observaciones respaldaron el enfoque subterráneo y dónde terminaba la evidencia. El [flujo de caja del primer año](data/cash-flow-example.md) aplica las cifras de la tesis y muestra cuánta holgura queda si caen las ventas.
 
 La principal lección fue tratar la continuidad de la veta y el rendimiento económico como supuestos que requieren comprobaciones distintas. El mapeo permite acotar el diseño conceptual. Una proyección de caja permite evaluar el escenario antes de comprometer inversión.
 
@@ -58,8 +58,8 @@ Límites: el motor no reproduce el flujo de caja original (cuadros pendientes, v
 
 ## Etiquetas de evidencia
 
-Histórico (declarado), artefacto inspeccionado, reconstrucción, simulación y prototipo. Cada sección indica cuál aplica.
+Trabajo original (el estudio de la tesis, su método y sus cifras), reconstrucción con datos públicos (no se usa en este caso) y mejora de hoy (el motor DEG-03 y el umbral de equilibrio del primer año). Cada sección indica cuál aplica.
 
 ## Confidencialidad
 
-Este caso proviene de un estudio minero real. Para resguardar la confidencialidad de la empresa y de la faena, no se publican sus nombres ni los archivos originales. La coautoría se cita sin nombre. El motor de cálculo reproduce los costos unitarios informados en ese estudio (8.487,73 CLP/t) dentro de las tolerancias del método; las demás cifras son valores ilustrativos que siguen el mismo método.
+Este caso proviene de un estudio minero real. Para resguardar la confidencialidad de la empresa y de la faena, no se publican sus nombres ni los archivos originales. La coautoría se cita sin nombre. El motor de cálculo reproduce los costos unitarios informados en ese estudio (8.487,73 CLP/t) dentro de las tolerancias del método; los insumos son los valores escritos en la tesis.

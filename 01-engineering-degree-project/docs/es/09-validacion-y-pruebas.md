@@ -1,10 +1,10 @@
 # 09 Validación y pruebas
 
-**Etiqueta de evidencia:** histórico (declarado) y reconstrucción (contraste documental).
+**Etiqueta de evidencia:** trabajo original y mejora de hoy (contraste de las cifras de la tesis, D1 a D8).
 
 ## Cómo se validó el resultado
 
-- En su momento: evaluación académica de la tesis (declarado). Su contenido no se publica.
+- En su momento: evaluación académica de la tesis. Su contenido no se publica.
 - En este portafolio: los cálculos de costo unitario se recalcularon a mano en [método](../method.md); el total publicado y el recalculado difieren por un monto de redondeo. Es un contraste documental, no una prueba automatizada.
 
 ## Cobertura de requisitos

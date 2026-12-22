@@ -1,6 +1,6 @@
 # 12 Lessons learned
 
-**Evidence label:** historical (declared) and reconstruction.
+**Evidence label:** original work and today's improvement.
 
 ## What worked
 

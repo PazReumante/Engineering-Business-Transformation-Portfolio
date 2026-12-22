@@ -1,6 +1,6 @@
 # 05 Methodology
 
-**Evidence label:** historical (declared) for the study method; reconstruction for the formulas written down in [method](method.md).
+**Evidence label:** original work: the study method and its formulas, written down in [method](method.md).
 
 ## Method of the study
 
