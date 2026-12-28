@@ -1,19 +1,18 @@
 # 10 Business impact
 
-**Evidence label:** original work, and today's improvement for the first-year break-even ceiling.
+**Evidence label:** original work, and today's improvement for the first-year sales sensitivity.
 
 ## Results
 
 | Result | Evidence | Limit |
 |---|---|---|
-| Positive NPV and an IRR above the discount rate reported by the study | Thesis cash flow; fixed costs and initial investment are in image tables still to be transcribed | Depends on 2018 assumptions and available equipment; one table is unreadable (see [method](method.md), D7) |
+| First-year NPV of CLP 37,067,071 and IRR of 174 % at a 15 % discount rate | Thesis cash flow, transcribed and recomputed in the [cash flow](../data/cash-flow-example.md) | Depends on 2018 prices, costs and available equipment; ten source discrepancies are recorded in [method](method.md), section 5 |
 | Recommendation of selective underground mining | [Technical note](technical-analysis.md) | Geological certainty limited by lack of drilling |
 
 ## What was not measured
 
 - No execution of the proposal is documented, so no operating impact, saving or revenue was measured.
-- No sensitivity of the real case to price, cost or grade exists.
-- With the thesis figures, the first year keeps NPV at or above zero while the initial investment plus 0.8087 × fixed costs stays under CLP 125.7 million ([cash flow](../data/cash-flow-example.md)).
+- The study has no sensitivity analysis. Today's improvement adds one: NPV stays positive until sales fall 24.4 %, and fixed costs can rise 60.0 % before NPV reaches zero ([cash flow](../data/cash-flow-example.md)).
 
 Previous: [Validation and testing](09-validation-and-testing.md). Next: [Live demo](11-live-demo.md).
 

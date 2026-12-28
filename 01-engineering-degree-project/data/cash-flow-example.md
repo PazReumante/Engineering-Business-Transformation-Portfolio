@@ -1,57 +1,81 @@
 # Flujo de caja del primer año con las cifras de la tesis
 
-**Etiqueta de evidencia:** trabajo original (cifras de la tesis) y mejora de hoy (umbral de equilibrio).
+**Etiqueta de evidencia:** trabajo original (flujo de caja de la tesis, Tabla 6.12.2) y mejora de hoy (recálculo y sensibilidad).
 
 ## Español
 
-Las cifras salen del flujo de caja de la tesis (§6.12), recalculadas a partir de sus productos (véase [método](../docs/method.md), D5 y D6). La evaluación considera el primer año, con una tasa de descuento de 15 % y un impuesto de 7 % sobre la utilidad bruta.
+### Trabajo original
 
-| Elemento | Cálculo | CLP |
-| --- | --- | ---: |
-| Ventas | 3.420 t × 53.819 CLP/t + 24 t × 152.432 CLP/t | 187.719.348 |
-| Costos variables | 3.800 t extraídas × 8.488 CLP/t | 32.254.400 |
-| Margen de contribución | ventas − costos variables | 155.464.948 |
-| Factor de un año | (1 − 0,07) / (1 + 0,15) | 0,8087 |
-| Umbral de equilibrio | margen × factor | 125.723.828 |
+El flujo de caja de la tesis evalúa el primer año de un proyecto de 15 meses, con una tasa de descuento de 15 % y un impuesto de primera categoría de 7 % sobre la utilidad antes de impuestos. Los valores son los escritos en la Tabla 6.12.2.
 
-Con un año de flujos, `VAN = −I₀ + (ventas − costos variables − costos fijos) × (1 − 0,07) / 1,15`. El VAN se mantiene en cero o por encima mientras `I₀ + 0,8087 × costos fijos ≤ 125.723.828 CLP`. Esa es la holgura que el proyecto tenía para cubrir la inversión inicial y los costos fijos del año.
+| Concepto | Año 0 (CLP) | Año 1 (CLP) |
+| --- | ---: | ---: |
+| Ingreso por ventas: 3.420 t a 53.819 CLP/t y 24 t a 152.432 CLP/t | 0 | 187.719.336 |
+| Costos variables: 3.800 t extraídas a 8.488 CLP/t | 0 | −32.253.260 |
+| Costos fijos: salarios, alimentación, habitación y EPP | 0 | −76.450.020 |
+| Utilidad antes de impuestos | 0 | 79.016.056 |
+| Impuesto (7 %) | 0 | −5.531.124 |
+| Utilidad después de impuestos | 0 | 73.484.932 |
+| Inversión inicial: reparación de caminos y campamento | −26.832.870 | 0 |
 
-La mejora de hoy prueba el umbral con ventas más bajas, sin cambiar los costos variables:
+| Indicador | Valor |
+| --- | ---: |
+| VAN al 15 % (CLP) | 37.067.071 |
+| TIR | 174 % |
 
-| Ventas | Ventas (CLP) | Margen (CLP) | Umbral (CLP) |
-| --- | ---: | ---: | ---: |
-| 100 % | 187.719.348 | 155.464.948 | 125.723.828 |
-| 90 % | 168.947.413 | 136.693.013 | 110.543.045 |
-| 80 % | 150.175.478 | 117.921.078 | 95.362.263 |
+### Mejora de hoy
 
-Una caída de 20 % en las ventas reduce la holgura en 30,4 millones de CLP. El margen llega a cero solo si las ventas caen 82,8 %, porque los costos variables equivalen al 17,2 % de las ventas.
+**Recálculo.** Con las ventas y los costos variables recalculados desde sus productos (187.719.348 y 32.254.400 CLP; véase [método](../docs/method.md), D5 y D6), el VAN es 37.066.159 CLP y la TIR, 173,9 %. La diferencia con la tabla es de 912 CLP y no cambia la conclusión.
 
-En una hoja de cálculo, con las ventas en B2 y los costos variables en B3, el umbral es `=(B2-B3)*(1-7%)/(1+15%)`. El mismo cálculo está en `first_year` de [model.py](../src/deg_feasibility/model.py) y lo comprueban las pruebas del caso.
+**Sensibilidad a las ventas.** La tesis no la incluye. Las ventas cambian por precio o por tonelaje, con los costos variables, los costos fijos y la inversión de la tabla:
+
+| Ventas | Ventas (CLP) | Utilidad después de impuestos (CLP) | VAN (CLP) | TIR |
+| --- | ---: | ---: | ---: | ---: |
+| 100 % | 187.719.348 | 73.483.883 | 37.066.159 | 173,9 % |
+| 90 % | 168.947.413 | 56.025.984 | 21.885.377 | 108,8 % |
+| 80 % | 150.175.478 | 38.568.084 | 6.704.595 | 43,7 % |
+| 70 % | 131.403.544 | 21.110.185 | −8.476.187 | −21,3 % |
+
+El VAN llega a cero con una caída de 24,4 % en las ventas. Con las ventas de la tabla, los costos fijos pueden subir 60,0 %, hasta 122.284.517 CLP, antes de que el VAN llegue a cero. Los costos fijos son el egreso mayor del año, como dice la conclusión de la tesis, y por eso son el primer supuesto que conviene confirmar.
+
+En una hoja de cálculo, con ventas en B2, costos variables en B3, costos fijos en B4 e inversión en B5, el VAN es `=-B5+(B2-B3-B4)*(1-7%)/(1+15%)` y la TIR, `=(B2-B3-B4)*(1-7%)/B5-1`. El mismo cálculo está en `first_year` de [model.py](../src/deg_feasibility/model.py) y lo comprueban las pruebas del caso.
 
 ## English
 
-**Evidence label:** original work (thesis figures) and today's improvement (break-even ceiling).
+**Evidence label:** original work (the thesis cash flow, Table 6.12.2) and today's improvement (recomputation and sensitivity).
 
-The figures come from the thesis cash flow (§6.12), recomputed from its products (see [method](../docs/method.md), D5 and D6). The evaluation covers the first year, with a 15 % discount rate and a 7 % tax on gross profit.
+### Original work
 
-| Item | Calculation | CLP |
-| --- | --- | ---: |
-| Sales | 3,420 t × 53,819 CLP/t + 24 t × 152,432 CLP/t | 187,719,348 |
-| Variable costs | 3,800 t extracted × 8,488 CLP/t | 32,254,400 |
-| Contribution margin | sales − variable costs | 155,464,948 |
-| One-year factor | (1 − 0.07) / (1 + 0.15) | 0.8087 |
-| Break-even ceiling | margin × factor | 125,723,828 |
+The thesis cash flow evaluates the first year of a 15-month project, with a 15 % discount rate and a 7 % first-category tax on profit before tax. The values are those written in Table 6.12.2.
 
-With one year of flows, `NPV = −I₀ + (sales − variable costs − fixed costs) × (1 − 0.07) / 1.15`. NPV stays at or above zero while `I₀ + 0.8087 × fixed costs ≤ 125,723,828 CLP`. That is the room the project had to cover the initial investment and the year's fixed costs.
+| Item | Year 0 (CLP) | Year 1 (CLP) |
+| --- | ---: | ---: |
+| Sales: 3,420 t at 53,819 CLP/t and 24 t at 152,432 CLP/t | 0 | 187,719,336 |
+| Variable costs: 3,800 t extracted at 8,488 CLP/t | 0 | −32,253,260 |
+| Fixed costs: wages, food, housing and PPE | 0 | −76,450,020 |
+| Profit before tax | 0 | 79,016,056 |
+| Tax (7 %) | 0 | −5,531,124 |
+| Profit after tax | 0 | 73,484,932 |
+| Initial investment: repair of roads and camp | −26,832,870 | 0 |
 
-Today's improvement tests the ceiling with lower sales and the same variable costs:
+| Indicator | Value |
+| --- | ---: |
+| NPV at 15 % (CLP) | 37,067,071 |
+| IRR | 174 % |
 
-| Sales | Sales (CLP) | Margin (CLP) | Ceiling (CLP) |
-| --- | ---: | ---: | ---: |
-| 100 % | 187,719,348 | 155,464,948 | 125,723,828 |
-| 90 % | 168,947,413 | 136,693,013 | 110,543,045 |
-| 80 % | 150,175,478 | 117,921,078 | 95,362,263 |
+### Today's improvement
 
-A 20 % fall in sales cuts the room by CLP 30.4 million. The margin reaches zero only if sales fall 82.8 %, because variable costs equal 17.2 % of sales.
+**Recomputation.** With sales and variable costs recomputed from their products (187,719,348 and 32,254,400 CLP; see [method](../docs/method.md), D5 and D6), NPV is CLP 37,066,159 and IRR is 173.9 %. The difference from the table is CLP 912 and does not change the conclusion.
 
-In a spreadsheet, with sales in B2 and variable costs in B3, the ceiling is `=(B2-B3)*(1-7%)/(1+15%)`. The same calculation is `first_year` in [model.py](../src/deg_feasibility/model.py), and the case tests check it.
+**Sales sensitivity.** The thesis does not include one. Sales change through price or tonnage, with the variable costs, fixed costs and investment of the table:
+
+| Sales | Sales (CLP) | Profit after tax (CLP) | NPV (CLP) | IRR |
+| --- | ---: | ---: | ---: | ---: |
+| 100 % | 187,719,348 | 73,483,883 | 37,066,159 | 173.9 % |
+| 90 % | 168,947,413 | 56,025,984 | 21,885,377 | 108.8 % |
+| 80 % | 150,175,478 | 38,568,084 | 6,704,595 | 43.7 % |
+| 70 % | 131,403,544 | 21,110,185 | −8,476,187 | −21.3 % |
+
+NPV reaches zero with a 24.4 % fall in sales. With the table's sales, fixed costs can rise 60.0 %, to CLP 122,284,517, before NPV reaches zero. Fixed costs are the largest outflow of the year, as the thesis conclusion says, so they are the first assumption to confirm.
+
+In a spreadsheet, with sales in B2, variable costs in B3, fixed costs in B4 and investment in B5, NPV is `=-B5+(B2-B3-B4)*(1-7%)/(1+15%)` and IRR is `=(B2-B3-B4)*(1-7%)/B5-1`. The same calculation is `first_year` in [model.py](../src/deg_feasibility/model.py), and the case tests check it.

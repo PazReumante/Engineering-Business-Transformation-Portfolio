@@ -15,12 +15,12 @@
 
 ## Próximas mejoras
 
-Hecho en este portafolio: el motor DEG-03 reproduce los costos unitarios de referencia dentro de la tabla de tolerancias e incluye una función de sensibilidad de una variable.
+Hecho en este portafolio: el motor DEG-03 reproduce los costos unitarios de referencia dentro de la tabla de tolerancias y el flujo de caja de la tesis, y agrega una función de sensibilidad de una variable y la sensibilidad del primer año a las ventas.
 
 Pendiente:
 
-- Modelar el flujo de caja completo cuando se transcriban los cuadros fuente, lo que también cerraría D7 y D8.
-- Extender el análisis de sensibilidad a precio y ley, que dependen de ese flujo de caja.
+- Separar la sensibilidad a las ventas en precio y ley, con los pasos de tarifa de la tesis.
+- Preguntar al comprador cómo se contaron las 24 t de ley 7 %, lo que cerraría D8.
 
 Anterior: [Demo en vivo](11-demo-en-vivo.md). Volver al [resumen del caso](../../README.es.md).
 

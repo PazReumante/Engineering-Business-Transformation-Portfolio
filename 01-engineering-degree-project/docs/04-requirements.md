@@ -1,6 +1,6 @@
 # 04 Requirements
 
-**Evidence label:** original work for R-01 to R-08; today's improvement (implemented and tested) for R-09 to R-11.
+**Evidence label:** original work for R-01 to R-08; today's improvement (implemented and tested) for R-09 to R-12.
 
 The study's milestones are taken from the method note ([method](method.md), section 1). They are treated as the requirements the study set itself.
 
@@ -17,6 +17,7 @@ The study's milestones are taken from the method note ([method](method.md), sect
 | R-09 | The DEG-03 engine must reproduce the unit-cost and cash-flow rules of the method note within the stated tolerances. | prototype (implemented) |
 | R-10 | The engine uses the reference values reported in the study; no confidential record (site name, original files) enters the repository. | prototype (implemented) |
 | R-11 | The engine must add sensitivity analysis, which the source study lacks. | prototype (implemented) |
+| R-12 | The engine must reproduce the thesis first-year cash flow, NPV and IRR, and test them against sales. | prototype (implemented) |
 
 Previous: [Problem statement](03-problem-statement.md). Next: [Methodology](05-methodology.md).
 

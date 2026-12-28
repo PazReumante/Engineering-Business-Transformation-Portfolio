@@ -4,7 +4,7 @@ Degree seminar in Mining Engineering carried out in Chile in 2018. The team stud
 
 **Project ID:** DEG  
 **Individual contribution:** co-author of the degree seminar; the co-author is cited without a name and the share of work is not declared.  
-**Nature of the work:** original work (a degree feasibility study) and today's improvement: the DEG-03 engine reproduces the study's unit costs (8,487.73 CLP/t) within the method's tolerances and the first-year cash flow from the thesis figures. See [Evidence labels](#evidence-labels).  
+**Nature of the work:** original work (a degree feasibility study) and today's improvement: the DEG-03 engine reproduces the study's unit costs (8,487.73 CLP/t) within the method's tolerances and the thesis cash flow (NPV CLP 37,067,071, IRR 174 %), and adds a sales sensitivity the study did not have. See [Evidence labels](#evidence-labels).  
 **Project status:** In Progress  
 **Demo:** not started. No demo is live. See [Live demo](docs/11-live-demo.md).  
 **Main evidence:** [Method, formulas and reference case](docs/method.md)  
@@ -67,17 +67,17 @@ API:
 - `unit_costs(params=None) -> dict`: drilling, blasting, loading, haulage and total (`Decimal`, CLP/t). Without an argument it uses `REFERENCE_PARAMS`.
 - `npv(cashflows, rate) -> Decimal`: `CF0` at t = 0; `rate` as a fraction (0.10 = 10 %).
 - `sensitivity(params, var, values) -> list`: recomputes the total for each value of one parameter; returns `value`, `total` and `delta_vs_base`.
-- `first_year(sales_clp, variable_costs_clp, tax_rate, rate) -> dict`: contribution margin and NPV break-even ceiling for one year; `THESIS_FIRST_YEAR` holds the thesis inputs.
+- `first_year(sales_clp, variable_costs_clp, fixed_costs_clp, investment_clp, tax_rate, rate) -> dict`: profit before tax, tax, net profit, NPV and IRR for one year; `THESIS_CASH_FLOW` holds the values of the thesis table and `THESIS_FIRST_YEAR` the same inputs with sales and variable costs recomputed.
 
 Invalid inputs (missing, unknown, non-numeric, non-finite, booleans or out of range) raise `ValidationError`.
 
-Limits: the engine does not reproduce the original cash flow (tables pending, see method sections 3 and 5) and does not replace an economic evaluation; source discrepancies D1–D8 are kept as recorded.
+Limits: the engine reproduces the thesis cash flow and does not replace an updated economic evaluation; source discrepancies D1–D10 are kept as recorded (method section 5).
 
 ## Evidence labels
 
 - **Original work:** the thesis study, its method and its figures. The thesis files stay private.
 - **Rebuilt on public data:** the original method applied to a real public dataset. Not used in this case.
-- **Today's improvement:** what I would build now (the DEG-03 engine and the first-year break-even ceiling).
+- **Today's improvement:** what I would build now (the DEG-03 engine and the first-year sales sensitivity).
 
 ## Confidentiality
 
