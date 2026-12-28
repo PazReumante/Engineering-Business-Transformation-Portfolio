@@ -47,7 +47,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## BPA: Business Process Automation
 
 - **Status:** project in progress. Demo not started. Case not published.
-- **What exists today:** a KPI dictionary for seven fictitious service contracts. It is a simulation: the figures are examples computed from synthetic parameters, nothing was measured on real data. See [the project README](../../04-business-process-automation/README.md).
+- **What exists today:** a KPI dictionary for plant compliance and safety, and the ETL, migration and KPI code that computes it from public EPA and OSHA records, with automated tests. See [the project README](../../04-business-process-automation/README.md).
 - **What you will be able to do once the demo exists:** not yet defined. The dictionary is meant to let every figure of a later demo be recomputed by hand.
 - **Usage instructions:** to be written when a demo exists.
 

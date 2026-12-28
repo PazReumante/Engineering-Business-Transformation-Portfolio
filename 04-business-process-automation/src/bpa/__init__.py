@@ -1,4 +1,4 @@
-"""BPA-02: synthetic ETL, versioned migration and KPI calculation.
+"""BPA-02: ETL, versioned migration and KPI calculation on public EPA and OSHA records.
 
-All data handled here is 100 % synthetic (see docs/PRIVACY.md at the repo root).
+Sources and licences: data/README.md. KPI definitions: docs/kpi-dictionary.md.
 """

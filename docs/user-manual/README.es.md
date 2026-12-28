@@ -47,7 +47,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## BPA: Automatización de Procesos de Negocio
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un diccionario de KPI para siete contratos de servicio ficticios. Es una simulación: las cifras son ejemplos calculados con parámetros sintéticos y no se midió nada con datos reales. Ver [el README del proyecto](../../04-business-process-automation/README.md).
+- **Qué existe hoy:** un diccionario de KPI de cumplimiento y seguridad de plantas, y el código de ETL, migración y KPI que lo calcula con registros públicos de la EPA y de OSHA, con pruebas automáticas. Véase [el README del proyecto](../../04-business-process-automation/README.es.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. El diccionario busca que cada cifra de una demo posterior pueda recalcularse a mano.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 
