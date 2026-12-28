@@ -7,7 +7,9 @@
 Nothing public in this repository (files, pull requests, commits, demos, logs) may name
 employers, clients, mines, financial institutions or third-party individuals. Use
 generic descriptors instead. Private originals (thesis, spreadsheets, slides, CV,
-FIN-RISK-01) are sources only and are never copied here. All demo data is 100 % synthetic.
+FIN-RISK-01) are sources only and are never copied here. Every dataset in this repository is
+real: a public dataset cited with its source and licence, or my own work with every name removed.
+No dataset is invented or generated.
 
 ### Allowed generic descriptors (examples)
 
@@ -42,7 +44,9 @@ certified compliance with any of them and is not legal advice.
 Nada público en este repositorio (archivos, PR, commits, demos, logs) puede nombrar
 empresas empleadoras, clientes, minas, entidades financieras ni personas terceras. Se usan
 descriptores genéricos. Los originales privados (tesis, Excel, PPT, CV, FIN-RISK-01) son
-solo fuente y nunca se copian aquí. Todos los datos de demo son 100 % sintéticos.
+solo fuente y nunca se copian aquí. Todos los datos de este repositorio son reales: un
+conjunto de datos público citado con su fuente y licencia, o mi propio trabajo sin ningún nombre.
+Ningún dato se inventa ni se genera.
 
 ### Descriptores genéricos permitidos (ejemplos)
 

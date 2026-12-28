@@ -1,6 +1,6 @@
 # 05 Metodología
 
-**Etiqueta de evidencia:** histórico (declarado) para el método del estudio; reconstrucción para las fórmulas escritas en [método](../method.md).
+**Etiqueta de evidencia:** trabajo original: el método del estudio y sus fórmulas, escritos en [método](../method.md).
 
 ## Método del estudio
 
@@ -22,7 +22,7 @@ Ocho hitos: dimensionamiento, selección del método de extracción, plan minero
 
 ## Debilidades conocidas
 
-La nota de método registra ocho discrepancias en la fuente (redondeos, un número inconsistente de barrenos, diferencias de tonelaje sin explicar). Dos siguen sin resolver y quedan pendientes. La fuente no contiene análisis de sensibilidad.
+La nota de método registra diez discrepancias en la fuente (redondeos, un número inconsistente de barrenos, una diferencia de tonelaje explicada en parte, un paso de tarifa y dos cifras con otro nombre en el texto). El cuadro de flujo de caja resuelve la duda sobre la TIR. La fuente no contiene análisis de sensibilidad; la mejora de hoy lo agrega.
 
 ## Referencias
 

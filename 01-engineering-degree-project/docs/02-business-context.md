@@ -1,6 +1,6 @@
 # 02 Business context
 
-**Evidence label:** historical (declared).
+**Evidence label:** original work.
 
 - **Industry and setting:** small-scale copper mining in Chile. The site is described only as a small-scale copper mining operation; neither the mine nor any company is named.
 - **Situation:** earlier extraction attempts at the deposit did not prosper. The study assessed whether an investment was justified before committing capital.

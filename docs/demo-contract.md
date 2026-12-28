@@ -16,7 +16,7 @@ Website integration (entry from a Live Lab, the website reading `projects.yaml`)
 
 - Each requirement has a stable ID (`DC-NN`). IDs are never reused or renumbered; removing a requirement leaves its ID retired.
 - Quality is non-compensatory: a demo is accepted only when **every applicable** requirement is PASS. There is no score or average.
-- A requirement is N/A only where the "N/A allowed" column says so, and the justification must be written in the checklist. ES/EN, accessibility, privacy, synthetic data and honest status are never N/A.
+- A requirement is N/A only where the "N/A allowed" column says so, and the justification must be written in the checklist. ES/EN, accessibility, privacy, real data and honest status are never N/A.
 - The demo owner self-checks and labels the result as a self-check. A reviewer (QA) checks again independently and links evidence for each ID. A self-check is never counted as a QA PASS.
 - Copy the checklist in [Appendix A](#appendix-a-per-demo-checklist) into the demo's QA evidence (one copy per demo and per version checked).
 
@@ -54,7 +54,7 @@ Source column: the §11.6 point the requirement comes from (1 to 8, in the order
 |---|---|---|---|---|
 | DC-03 | A short problem statement (who has the problem, what decision or task it supports) is visible before or next to the interaction. | Read the first screen. | Screenshot or quoted text. | No |
 | DC-04 | Interaction instructions say what to do and what result to expect. | A tester who has not seen the demo before follows only the instructions and reaches the result. | Tester note: steps followed and outcome. | No |
-| DC-05 | A synthetic sample dataset (DC-21) loads by default or with one action. The visitor never has to upload anything to see the demo work. | Open the demo in a clean session and load the sample. | Steps and the result reached. | No |
+| DC-05 | A sample of the case's real dataset (DC-21) loads by default or with one action. The visitor never has to upload anything to see the demo work. | Open the demo in a clean session and load the sample. | Steps and the result reached. | No |
 | DC-06 | The demo produces an observable, checkable result from the sample (table, chart, decision, report), not just a decorative screen. | Run the main flow on the sample and compare the output with the expected result recorded in the demo's tests or fixture. | Expected vs. obtained output. | No |
 | DC-07 | The demo works without business credentials, logins or personal data. | Run the full flow in a private window with no accounts. | Note confirming no login was requested. | No |
 
@@ -74,15 +74,14 @@ Source column: the §11.6 point the requirement comes from (1 to 8, in the order
 | ID | Requirement | How QA verifies | Evidence | N/A allowed |
 |---|---|---|---|---|
 | DC-14 | The demo labels what it is, using exactly one of the categories below. The label is visible on the demo itself, not only in the case study. | Read the demo page. | Label text. | No |
-| DC-15 | The demo states the limits of its model or process and of every metric it shows. A metric shown by the demo is computed on the synthetic demo data and is labelled as such. No historical result or result from a former employer is presented as a demo output. | Compare every number on screen with its source, and check the label and limitation text. | List of metrics with their source and the label shown. | No |
-| DC-16 | Synthetic data is labelled as synthetic everywhere it appears: on screen, in exports, downloads and charts. | Export or download every output the demo offers and inspect it. | Files inspected and the label found in each. | No |
+| DC-15 | The demo states the limits of its model or process and of every metric it shows. A metric shown by the demo is computed on the real dataset named in its data note. No historical result or result from a former employer is presented as a demo output. | Compare every number on screen with its source, and check the label and limitation text. | List of metrics with their source and the label shown. | No |
+| DC-16 | The source of the data is named everywhere it appears: on screen, in exports, downloads and charts. | Export or download every output the demo offers and inspect it. | Files inspected and the label found in each. | No |
 
 Artefact categories (from §11.6 and the common rules):
 
-- **Historical product**: the original artefact, shown as it was. Not expected at launch: originals are private, and demo data must be synthetic (DC-21), so a launch demo can at most describe a historical product in its case study.
-- **Reconstruction**: a new rebuild of a lost or private artefact, from declared requirements, using synthetic data.
-- **Simulation**: synthetic data and process that model a situation; no claim about the real system.
-- **Prototype**: a new proposal that has not been used in operation.
+- **Original work**: what I built at the time, shown as it worked. When the original file is private or lost, it is rebuilt from my own description of how it worked.
+- **Rebuilt on public data**: the original method applied to a real public dataset.
+- **Today's improvement**: what I would build now on the same problem, run on a real public dataset.
 - **Operational application**: in real use. Only with evidence of that use; none is expected at launch.
 
 ### 5. Responsive, accessible, bilingual
@@ -98,7 +97,7 @@ Artefact categories (from §11.6 and the common rules):
 | ID | Requirement | How QA verifies | Evidence | N/A allowed |
 |---|---|---|---|---|
 | DC-20 | Code, sample data, run instructions and configuration are versioned in a public repository. Runtime and dependencies are pinned. Configuration is documented (for example `.env.example`) with no real values. | Inspect the repository at the version shown by the demo. | Commit SHA and file paths. | No |
-| DC-21 | Demo data is **100 % synthetic, generated from scratch** by a versioned, deterministic generator with a fixed seed, kept in the repository. No dataset is real, public, sampled, derived or anonymised from real records. Public literature (standards, textbooks, papers) may inform parameter ranges and is cited as a reference, but no records are copied from it. A data note next to the data states: generator, seed, parameters and the source of each parameter range. | Run the generator twice from a clean clone and compare outputs byte for byte; read the data note; check that every dataset the demo loads comes from the generator. | Command, seed, hash of both runs and list of datasets loaded. | No |
+| DC-21 | Demo data is **real**: a public dataset with a licence that allows publication, or my own work with every name removed. No record is invented, generated or simulated. A data note next to the data states: source, licence, download date, every transformation and the script that applies it, kept in the repository. | Run the script from a clean clone on the downloaded source and compare outputs byte for byte; read the data note; check that every dataset the demo loads is named in it. | Command, hash of the output and list of datasets loaded. | No |
 | DC-22 | The demo has documented install, run and test commands, and they work from a clean clone. | Fresh clone, then follow the README exactly. | Commands and output (exit code). | No |
 | DC-23 | Automated tests cover at least: the rules and KPIs of the core logic (unit tests), a smoke test of the demo, the main flow end to end, the error and reset paths, and negative and boundary inputs. The tests run in CI. | Read the test list and the CI run for the version shown. | CI run link and the test list mapped to these categories. | No |
 | DC-24 | The demo has its own acceptance criteria (specific to the project, in addition to this contract), written before QA starts. | Check that the criteria exist and that each has a PASS, FAIL, NOT VERIFIED or N/A result. | Link to the criteria and results. | No |
@@ -132,7 +131,7 @@ A demo that is not deployed can reach `in_review` with these values. It cannot b
 | ID | Requirement | How QA verifies | Evidence | N/A allowed |
 |---|---|---|---|---|
 | DC-29 | No secrets in code, git history, built assets or configuration. | Three scans, each with its own evidence: (1) **source**: `python3 scripts/ci/scan_secrets.py` on the version shown (tracked files only); (2) **history**: `python3 scripts/ci/scan_secrets.py --history` on a clone with full history (`git clone` without `--depth`, or `git fetch --unshallow`), which scans every line added in every commit reachable from all refs (`--all`), so secrets that were committed and later deleted are found; (3) **build**: a secret scan of the built assets, and of the deployed assets if the demo is deployed. The CI `secrets-scan` job runs (1) and (2) on every PR and on `main`. If a scan cannot be run, that part is NOT VERIFIED, never PASS. | For each of the three scans: command or tool and its version, the target (commit SHA; for history, the revisions scanned and the commit count printed; for build, the build artefact or URL), and the summary line with the number of findings. | No |
-| DC-30 | No private information is shown or shipped: no original company files, figures, personal data or identifying metadata, and no names of employers, clients, mines, financial entities or third persons (use generic descriptors, for example "multinational water services company"). Every dataset, screenshot, export and log comes from the synthetic generator (DC-21). | Run the CI forbidden-terms scan, inspect every downloadable artefact, and search the output for currency amounts, names and company identifiers. | Scan output and a list of the artefacts inspected. | No |
+| DC-30 | No private information is shown or shipped: no original company files, figures, personal data or identifying metadata, and no names of employers, clients, mines, financial entities or third persons (use generic descriptors, for example "multinational water services company"). Every dataset, screenshot, export and log comes from a source named in the data note (DC-21). | Run the CI forbidden-terms scan, inspect every downloadable artefact, and search the output for currency amounts, names and company identifiers. | Scan output and a list of the artefacts inspected. | No |
 | DC-31 | No visitor data is sent to external services. By default, every request the demo makes goes to its own origin. Any third-party request (CDN, fonts, analytics, model API) needs an explicit decision documented in an ADR and approved by Paz, and is disclosed to the visitor. | Record every network request in browser devtools during the full flow, and list each origin contacted. | List of request origins, and for each third party the ADR that allows it. | No |
 | DC-32 | Visitor input is processed in the browser session (or in an isolated session) and is not stored or logged. Logs never contain visitor input or private data. | Read the code paths for input handling and logging; repeat the flow and check that nothing persists after reset or reload. | Code references and the test result. | Only if the demo takes no visitor input (justify) |
 
@@ -145,7 +144,7 @@ Note on DC-31: loading a runtime from a public CDN (for example Pyodide from jsd
 | 1. Entry to the demo; links back to case and code | DC-01, DC-02 (website entry deferred, see below) |
 | 2. Problem, instructions, sample dataset, observable result; no credentials or personal data | DC-03 to DC-07 |
 | 3. Loading, error, empty, reset; input limits and validation; no decorative controls | DC-08 to DC-13 |
-| 4. Historical, reconstruction, simulation, prototype, operational; limits of model and metrics | DC-14 to DC-16 |
+| 4. Original work, rebuilt on public data, today's improvement; limits of model and metrics | DC-14 to DC-16 |
 | 5. Responsive, keyboard, contrast, understandable text, ES/EN | DC-17 to DC-19 |
 | 6. Versioned code, data, instructions, configuration; tests and acceptance criteria | DC-20 to DC-24 |
 | 7. URL, repository, version, status, last check; real status when unavailable | DC-25 to DC-28 |
@@ -169,7 +168,7 @@ They become requirements only through a PR to this contract (new `DC-NN` IDs), r
 - **No stack, hosting or tool is imposed.** Tools named in "How QA verifies" are examples of methods, not dependencies. The QA evidence records the tool and version actually used.
 - **Website integration deferred.** Alternatives considered: (a) keep website entry as a requirement with N/A allowed: rejected, because it invites an N/A on every demo and blurs what this stage requires; (b) keep it in the checklist marked "deferred": rejected, because it adds a fifth result that is not PASS, FAIL, NOT VERIFIED or N/A; (c) chosen: rewrite DC-01, DC-25 to DC-27 against the project README and list the website items outside the requirements. Consequence: adding the website later is a contract change with new IDs, not a reinterpretation of existing ones. Verification: no `DC-NN` requirement or checklist line requires the website.
 - **NOT VERIFIED as a fourth result.** Alternatives considered: (a) record an unrunnable check as FAIL: rejected, because it claims a defect that was not observed; (b) leave the line blank: rejected, because a blank is easy to read as PASS. Consequence: a demo whose checks cannot all be run is not accepted, and the blocker is visible with owner and action. Verification: the result table, the overall-result rule and the checklist all list the four results.
-- **Demo data only synthetic.** Alternatives considered: (a) allow public datasets with a compatible licence: rejected, because the portfolio rules require 100 % synthetic demo data, and public datasets can carry real names, sites or figures that conflict with the privacy rule; (b) anonymised real data: rejected for the same reason and because anonymisation is hard to prove. Consequence: each demo needs a generator and a data note that cites where its parameter ranges come from. Verification: DC-21 and DC-30 allow no data source other than the generator.
+- **Demo data only real.** Revised 2026-12-22 by the repository owner: every case must rest on real data. Alternatives considered: (a) synthetic data from a seeded generator: rejected, because invented data cannot support a claim about real work; (b) public datasets with a licence that allows publication, or the owner's own work with every name removed: chosen. Consequence: each demo needs a data note with source, licence, download date and transformations, and the privacy scan (DC-30) still runs on every artefact. Verification: DC-21 and DC-30 allow no data source that the data note does not name.
 - **DC-29 history check made explicit.** DC-29 required "no secrets in history" but its method and evidence only covered the source and the build, and the existing scanner reads `git ls-files` (current tree only). Alternatives considered: (a) drop "history" from the requirement: rejected, because a secret committed and later deleted is still public in the git history; (b) require an external scanner (for example gitleaks): rejected for now, because it adds a dependency and a pinned binary to CI for a check that the existing standard-library scanner can do with the same patterns; it can be added later through an ADR if the pattern list proves too narrow; (c) chosen: add `--history` to `scripts/ci/scan_secrets.py` and run it in CI with full history. Consequence: CI checks out the full history in the `secrets-scan` job; the scanner uses the same high-confidence patterns as the source scan, so it does not replace GitHub secret scanning. Verification: `python3 -m unittest discover -s tests/ci` includes a test where a secret is committed and then deleted, and the history scan finds it while the source scan does not.
 - **Demos not deployed yet (review observation on DC-25 and DC-28).** DC-01 allows a demo without a URL, but DC-25 and DC-28 were written only for deployed demos. Alternatives considered: (a) allow N/A for DC-25 and DC-28: rejected, because honest status must never be N/A; (b) chosen: define the values for a demo that is not deployed (see [Demos not deployed yet](#demos-not-deployed-yet)), with words instead of invented URLs or dates. Verification: no row of that table asks for a value that does not exist before deployment.
 - **Preventive measure.** When a requirement lists several objects (for example "code, history, built assets or configuration"), the "How QA verifies" and "Evidence" columns must name a check for each object, and the checklist line names them too. The author of a change applies this check to every new or changed requirement before opening the PR, and the reviewer repeats it.
@@ -187,7 +186,7 @@ DC-01 [ ] entry from project README ................... evidence:
 DC-02 [ ] links back to case study and code ........... evidence:
 DC-03 [ ] problem statement ........................... evidence:
 DC-04 [ ] interaction instructions .................... evidence:
-DC-05 [ ] synthetic sample, no upload needed .......... evidence:
+DC-05 [ ] real sample, no upload needed ............... evidence:
 DC-06 [ ] observable, checkable result ................ evidence:
 DC-07 [ ] no credentials or personal data ............. evidence:
 DC-08 [ ] loading state ............................... evidence:
@@ -198,12 +197,12 @@ DC-12 [ ] reset to sample ............................. evidence:
 DC-13 [ ] no decorative controls ...................... evidence:
 DC-14 [ ] artefact category label ..................... evidence:
 DC-15 [ ] model and metric limits ..................... evidence:
-DC-16 [ ] synthetic data labelled everywhere .......... evidence:
+DC-16 [ ] data source named everywhere ................ evidence:
 DC-17 [ ] responsive 360/768/1280 ..................... evidence:
 DC-18 [ ] keyboard, focus, contrast, names ............ evidence:
 DC-19 [ ] ES/EN complete .............................. evidence:
 DC-20 [ ] versioned and pinned ........................ evidence:
-DC-21 [ ] 100 % synthetic, deterministic generator .... evidence:
+DC-21 [ ] real data with source and data note ......... evidence:
 DC-22 [ ] works from clean clone ...................... evidence:
 DC-23 [ ] tests in CI ................................. evidence:
 DC-24 [ ] project-specific acceptance criteria ........ evidence:

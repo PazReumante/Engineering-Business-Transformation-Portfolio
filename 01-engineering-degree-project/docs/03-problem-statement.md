@@ -1,6 +1,6 @@
 # 03 Problem statement
 
-**Evidence label:** historical (declared).
+**Evidence label:** original work.
 
 ## The problem
 

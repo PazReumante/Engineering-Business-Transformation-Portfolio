@@ -19,9 +19,9 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## How to read the portfolio
 
 - Each project folder has a `README.md` with its case summary and links to its documents.
-- Every claim is labelled as **historical (declared)**, **inspected artefact**, **reconstruction**, **simulation** or **prototype**. A simulation or prototype makes no claim about a real system.
-- Data in the repository is either public, with its source and licence, or generated from scratch and labelled as such. Private originals are never published.
-- A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a synthetic sample.
+- Every claim is labelled as **original work**, **rebuilt on public data** or **today's improvement**.
+- Every dataset in the repository is real: public, with its source and licence, or my own work without names. Private originals are never published.
+- A demo is only released after it passes every applicable requirement of the [demo contract](../demo-contract.md). The demo will be reached from its project in this repository and will link back to its case study and source code. It will need no login, no personal data and no upload: it loads a sample of the case's real data.
 
 ## DEG: Engineering Degree Project
 
@@ -54,8 +54,8 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## AI: Applied AI for Business Operations
 
 - **Status:** project ongoing. Demo not started. Case not published.
-- **What exists today:** one document of academic evidence about a 2024 group project (draft, pending quality review). The business case, code, tests and demo are not written yet. See [the project README](../../05-applied-ai-for-business-operations/README.md).
-- **What you will be able to do once the demo exists:** not yet defined. The planned business case is a prototype on synthetic data, compared with a baseline and reviewed by a person.
+- **What exists today:** one document of academic evidence about a 2024 group project, and a business case on a public log of road traffic fines: a rule and a model that order unpaid fines for follow-up, with code, tests and results. The demo is not written yet. See [the project README](../../05-applied-ai-for-business-operations/README.md).
+- **What you will be able to do once the demo exists:** see the follow-up list for a year of real fines, with the reason for each position, and compare the rule with the model.
 - **Usage instructions:** to be written when a demo exists.
 
 ## Out of scope for the current stage

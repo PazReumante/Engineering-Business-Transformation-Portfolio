@@ -1,6 +1,6 @@
 # AI-01 — Evidencia académica: Asteroid Prediction (MOID)
 
-> Tipo de evidencia: **histórico declarado + artefacto inspeccionado (solo lectura de metadatos y README)**.
+> Etiqueta de evidencia: **trabajo original** (proyecto grupal; aquí se describen su repositorio y su README).
 > No se reproduce ni se reentrena nada aquí. No se citan métricas: no se verificaron.
 
 ## 1. Qué es
@@ -31,7 +31,7 @@ Nota: además, el repo versiona un `moid_model.pkl` (~56 MB). **No se carga** (r
 ## 4. Qué se hará en AI-01 con esto
 
 - La evidencia académica queda como **enlace** con la etiqueta "proyecto grupal 4Geeks 2024".
-- El caso AI del portfolio usará **datos 100 % sintéticos generados desde cero** (con semilla), con baseline reportado, split antes de transformar y model/data card; no depende de este dataset.
+- El caso de negocio de IA (AI-02) usa un registro público real de multas de tráfico, con regla de referencia, división por tiempo antes de cualquier ajuste y model/data card; no depende de este dataset.
 
 ## 5. Limitaciones y pendientes
 

@@ -19,9 +19,9 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## Cómo leer el portafolio
 
 - Cada carpeta de proyecto tiene un `README.md` con el resumen del caso y enlaces a sus documentos.
-- Cada afirmación está etiquetada como **histórica (declarada)**, **artefacto inspeccionado**, **reconstrucción**, **simulación** o **prototipo**. Una simulación o un prototipo no afirma nada sobre un sistema real.
-- Los datos del repositorio son públicos, con su fuente y su licencia, o están generados desde cero y etiquetados como tales. Los originales privados nunca se publican.
-- Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra sintética.
+- Cada afirmación está etiquetada como **trabajo original**, **reconstrucción con datos públicos** o **mejora de hoy**.
+- Todos los datos del repositorio son reales: públicos, con su fuente y su licencia, o mi propio trabajo sin nombres. Los originales privados nunca se publican.
+- Una demo solo se publica tras cumplir todos los requisitos aplicables del [contrato de demos](../demo-contract.md) (en inglés). Se accederá a ella desde su proyecto en este repositorio y enlazará a su caso y a su código fuente. No necesitará inicio de sesión, datos personales ni subir archivos: carga una muestra de los datos reales del caso.
 
 ## DEG: Proyecto de Titulación de Ingeniería
 
@@ -54,8 +54,8 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## AI: IA Aplicada a Operaciones de Negocio
 
 - **Estado:** proyecto continuo. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un documento de evidencia académica sobre un proyecto grupal de 2024 (borrador, pendiente de revisión de calidad). El caso de negocio, el código, los tests y la demo aún no están escritos. Ver [el README del proyecto](../../05-applied-ai-for-business-operations/README.md).
-- **Qué podrás hacer cuando exista la demo:** aún no está definido. El caso de negocio previsto es un prototipo con datos sintéticos, comparado con una línea base y revisado por una persona.
+- **Qué existe hoy:** un documento de evidencia académica sobre un proyecto grupal de 2024 y un caso de negocio sobre un registro público de multas de tráfico: una regla y un modelo que ordenan las multas sin pagar para su seguimiento, con código, pruebas y resultados. La demo aún no está escrita. Ver [el README del proyecto](../../05-applied-ai-for-business-operations/README.md).
+- **Qué podrás hacer cuando exista la demo:** ver la lista de seguimiento de un año de multas reales, con el motivo de cada posición, y comparar la regla con el modelo.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 
 ## Fuera de alcance en la etapa actual

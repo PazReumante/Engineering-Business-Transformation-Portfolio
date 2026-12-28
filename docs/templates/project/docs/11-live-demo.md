@@ -10,11 +10,11 @@
 
 ## Scope
 
-{{What the demo shows and what it does not. Label it: historical product, reconstruction, simulation, prototype or operational application.}}
+{{What the demo shows and what it does not. Label it: original work, rebuilt on public data or today's improvement.}}
 
 ## Limitations
 
-- {{Limits of the model or process and of every metric shown. All demo data is synthetic.}}
+- {{Limits of the model or process and of every metric shown. All demo data is real and its source is named.}}
 
 ## How to use it
 

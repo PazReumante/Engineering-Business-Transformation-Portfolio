@@ -8,7 +8,7 @@ Abierta a roles en Data Science, IA, Business Intelligence, Automatización de P
 
 Cinco casos de estudio que salen de mi formación y de mi trabajo profesional, cada uno con código ejecutable y pruebas automáticas. Tres para abrir primero:
 
-- **IA aplicada:** para detectar excepciones operativas críticas, un conjunto de reglas escritas detectó 35 de 45 con 57 alertas; un modelo entrenado detectó las mismas 35 con 64 alertas, y una regla basada solo en la severidad detectó 39 pero envió 195 a revisión. Me quedé con las reglas. [Resultados](05-applied-ai-for-business-operations/docs/results.es.md)
+- **IA aplicada:** con 8.422 multas de tráfico reales y sin pagar de un registro público, seguir primero los importes más altos puso 581 multas que terminan en cobro entre las primeras 842 de la lista, frente a 522 con un modelo entrenado y 476 sin orden. Me quedé con la regla. [Resultados](05-applied-ai-for-business-operations/docs/results.es.md)
 - **Herramienta SCADA:** el filtro en Excel que construí en 2018 para una planta de osmosis inversa, recreado en Python y como libro con macros, aplicado a datos públicos de osmosis de agua de mar, junto con lo que añadiría hoy: indicadores normalizados y una regla de limpieza contrastada con 18 limpiezas reales. [2018 y hoy](02-scada-operational-data-processing-toolkit/docs/case-2018-then-and-now.es.md)
 - **Control operativo y financiero:** el método con que en 2026 separé una planilla compartida en un control operativo y un control financiero, con mis archivos originales publicados sin nombres de empresa, más diez controles automáticos sobre un registro público real de 150.370 casos que encuentran lo que el control fila a fila no podía ver. [Qué detecté y qué hice](03-real-estate-operations-optimisation/README.es.md#qué-detecté-qué-hice-y-cómo-lo-mejoraría)
 
@@ -20,7 +20,7 @@ Cinco casos de estudio que salen de mi formación y de mi trabajo profesional, c
 | [Herramienta de procesamiento de datos operativos SCADA](02-scada-operational-data-processing-toolkit/README.md) | Tratamiento de agua | Automatización de datos | En curso | Filtro de 2018 recreado en Python y en un libro con macros, sobre datos públicos de osmosis inversa, con indicadores normalizados y pruebas |
 | [Optimización de operaciones inmobiliarias](03-real-estate-operations-optimisation/README.es.md) | Inmobiliario | Operaciones de negocio | En curso | Mis archivos de control operativo y financiero de 2026 sin nombres de empresa, y controles automáticos de hoy sobre un registro de eventos público, con pruebas |
 | [Automatización de procesos de negocio](04-business-process-automation/README.es.md) | Varios sectores | Mejora de procesos | En curso | Diccionario de KPI, prototipo de ETL y migración, con pruebas |
-| [IA aplicada a operaciones de negocio](05-applied-ai-for-business-operations/README.es.md) | Transversal | Inteligencia artificial | Continuo | Evidencia académica y un prototipo de priorización de excepciones, con pruebas |
+| [IA aplicada a operaciones de negocio](05-applied-ai-for-business-operations/README.es.md) | Transversal | Inteligencia artificial | Continuo | Evidencia académica y un orden de seguimiento de multas sin pagar sobre un registro público, con pruebas |
 
 **Estado** es el estado oficial de [projects.yaml](projects.yaml), que siempre recoge exactamente estos cinco proyectos. **Construido hasta ahora** resume la tabla [Lo que existe hoy](#lo-que-existe-hoy). La herramienta SCADA trabaja con datos públicos de planta, también en sus pruebas, y el caso inmobiliario con un registro de eventos público; los demás prototipos usan datos sintéticos construidos para este portafolio.
 
@@ -64,7 +64,7 @@ Los principios detrás de los proyectos, y dónde se ve cada uno:
 
 - **Evidencia antes que supuestos.** Cada afirmación lleva una etiqueta: histórico, artefacto inspeccionado, reconstrucción, simulación o prototipo.
 - **Estandarizar antes de automatizar.** El flujo de BPA lleva siete formatos de origen a uno solo antes de calcular cualquier KPI.
-- **Simplicidad antes que complejidad.** En el caso de IA aplicada, un modelo entrenado no superó a un conjunto de reglas escritas, así que se quedaron las reglas.
+- **Simplicidad antes que complejidad.** En el caso de IA aplicada, un modelo entrenado no superó a una regla simple con datos reales, así que se quedó la regla.
 - **Reproducibilidad antes que demostración.** Las cifras pueden recalcularse con el código y los datos de este repositorio; una demo se publica solo cuando cumple el [contrato de demos](docs/demo-contract.md).
 - **Mejora continua.** El caso SCADA pone mi filtro de 2018 junto a lo que construiría hoy.
 - **Mantenibilidad desde el diseño.** Dependencias fijadas, pruebas automáticas y verificaciones de CI en cada cambio.
@@ -99,7 +99,7 @@ Contrastado con el árbol del repositorio el 2026-12-14. Etiquetas de estado: **
 | RE: diez controles automáticos que cruzan operación, finanzas y pagos, con hallazgos y pruebas | [Versión de hoy](03-real-estate-operations-optimisation/version-today-control-checks/README.es.md) | prototipo (datos públicos); revisión pendiente |
 | BPA: diccionario de KPI de siete contratos ficticios, ETL, migración y código de KPI con pruebas; caso anónimo de recuperación | [Diccionario de KPI](04-business-process-automation/docs/kpi-dictionary.md), [ETL y migración](04-business-process-automation/docs/etl-migracion.es.md), [caso de recuperación](04-business-process-automation/docs/service-recovery-case.md) | simulación / prototipo |
 | IA: evidencia de un proyecto académico en grupo (2024) | [Evidencia académica](05-applied-ai-for-business-operations/docs/academic-evidence.md) | histórico (declarado); borrador, revisión pendiente |
-| IA: caso de negocio (priorización de excepciones): conjunto sintético, reglas de referencia, modelo y evaluación | [Model card](05-applied-ai-for-business-operations/docs/model-card.es.md), [data card](05-applied-ai-for-business-operations/docs/data-card.es.md) | prototipo (datos sintéticos); revisión pendiente |
+| IA: caso de negocio (orden de seguimiento de multas sin pagar): registro público de multas, regla de referencia, modelo y evaluación | [Model card](05-applied-ai-for-business-operations/docs/model-card.es.md), [data card](05-applied-ai-for-business-operations/docs/data-card.es.md) | reconstrucción con datos públicos |
 | Casos de estudio con doce secciones para SCADA, RE, BPA e IA | ninguna | pendiente |
 | Una demo en vivo por proyecto | ninguna; todos los `demo_status` de [projects.yaml](projects.yaml) están sin iniciar | pendiente |
 | Documentación de implementación e impacto de negocio de cada caso | solo donde se enlaza arriba; el resto de secciones no está escrito | pendiente |

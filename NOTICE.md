@@ -25,7 +25,7 @@ This repository has three distinct regimes. Each path belongs to exactly one.
   texts, `docs/`, `assets/` (figures, diagrams, images), `data/`,
   `deliverables/`, `references/` (own commentary).
 - `docs/` (including architecture decision records) and all `README.md` files.
-- Any dataset, even synthetic, unless a file inside it states otherwise.
+- Any dataset of my own, unless a file inside it states otherwise.
 
 ## Third-party material
 

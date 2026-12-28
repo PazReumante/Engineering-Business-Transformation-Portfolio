@@ -1,6 +1,6 @@
 # 06 System architecture
 
-**Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
+**Evidence label:** {{original work | rebuilt on public data | today's improvement}}
 
 <!-- TEMPLATE: if the project has no software or system component, write one sentence saying so and why, instead of padding this section. -->
 

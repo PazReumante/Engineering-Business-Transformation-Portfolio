@@ -1,6 +1,6 @@
 # 06 System architecture
 
-**Evidence label:** reconstruction (of the study's logic) and prototype (planned engine).
+**Evidence label:** original work (the study's logic) and today's improvement (the DEG-03 engine).
 
 There was no software system in the original study. The "architecture" is the chain of technical decisions:
 

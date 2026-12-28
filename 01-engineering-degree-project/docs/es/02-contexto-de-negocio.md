@@ -1,6 +1,6 @@
 # 02 Contexto de negocio
 
-**Etiqueta de evidencia:** histórico (declarado).
+**Etiqueta de evidencia:** trabajo original.
 
 - **Sector y entorno:** pequeña minería de cobre en Chile. La faena se describe solo como faena minera de cobre a pequeña escala; no se nombra la mina ni ninguna empresa.
 - **Situación:** los intentos previos de extracción en el yacimiento no prosperaron. El estudio evaluó si una inversión estaba justificada antes de comprometer capital.

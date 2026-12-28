@@ -6,7 +6,7 @@
 
 **Project ID:** {{DEG | SCADA | RE | BPA | AI}}  
 **Individual contribution:** {{Your actual role, e.g. author, co-author, analyst. Cite co-authors.}}  
-**Nature of the work:** {{historical | reconstruction | simulation | prototype}}. See [Evidence labels](#evidence-labels).  
+**Nature of the work:** {{original work | rebuilt on public data | today's improvement}}. See [Evidence labels](#evidence-labels).  
 **Project status:** {{Same value as in projects.yaml}}  
 **Demo:** {{Real demo status in words, with a link only when it is live. See [Live demo](docs/11-live-demo.md).}}  
 **Main evidence:** {{Link to the strongest document or artefact in this folder}}
@@ -48,12 +48,10 @@ Figures and diagrams are listed in [assets](assets/README.md).
 
 Every claim in this case belongs to one of these categories. Each document says which one applies.
 
-- **Historical (declared):** what happened, as stated by the author. No original artefact is published.
-- **Inspected artefact:** an original artefact was reviewed; only an anonymised summary is published.
-- **Reconstruction:** a new rebuild of a private or lost artefact, using synthetic data.
-- **Simulation:** synthetic data and process that model the situation. No claim about the real system.
-- **Prototype:** a new proposal that has not been used in operation.
+- **Original work:** what I built at the time and how it was used. When the original file is private or lost, it is rebuilt from my own description of how it worked.
+- **Rebuilt on public data:** the original method applied to a real public dataset.
+- **Today's improvement:** what I would build now on the same problem, run on a real public dataset.
 
 ## Confidentiality
 
-No original company files, names, figures or personal data are published. Data in this folder is synthetic, generated from scratch, or public, and is labelled as such.
+No original company files, names, figures or personal data are published. Every dataset in this folder is real: a public dataset with its source and licence, or my own work without names.

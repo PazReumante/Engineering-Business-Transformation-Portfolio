@@ -2,7 +2,7 @@
 
 **Tipo de evidencia:** reconstrucción documental. Las fórmulas y los parámetros salen de la lectura del texto de un seminario de título de Ingeniería en Minas (2018, faena minera de cobre a pequeña escala), que es una fuente privada y no se incluye en este repositorio. Este documento no atribuye a ningún empleo real resultados simulados ni identifica personas, empresas o la faena.
 
-**Convenciones de trazabilidad.** Cada regla cita la sección del texto de la tesis (`Tesis §`). Los cuadros de la tesis que son imágenes (flujo de caja, resumen de costos, tarifas) no se pudieron extraer como texto; lo que dependa únicamente de ellos queda como **PENDIENTE** y no se infiere.
+**Convenciones de trazabilidad.** Cada regla cita la sección del texto de la tesis (`Tesis §`). Los cuadros de la tesis que son imágenes (régimen de explotación, tarifas, flujo de caja) se transcribieron a mano desde la tesis (Tablas 6.12, 6.12.1 y 6.12.2).
 
 ## 1. Método de estudio
 
@@ -74,17 +74,17 @@ El flujo de caja usa el valor redondeado 8.488 CLP/t (Tesis §6.12).
 
 ## 3. Evaluación económica
 
-Insumos del flujo (Tesis §6.12). Los importes absolutos de inversión, ventas, costos fijos, impuestos y utilidad no se reproducen aquí: pertenecen a la fuente privada y no son necesarios para el método.
+Insumos del flujo (Tesis §6.12, Tablas 6.12, 6.12.1 y 6.12.2). Todos los importes se publican en el [flujo de caja](../data/cash-flow-example.md).
 
 | Elemento | Regla | Estado |
 | --- | --- | --- |
-| Ingresos | `Σ (t_vendidas_ley × precio_ley)`, con tarifa por ley de dos tramos (2,5 % y 7 %) de un comprador estatal; el precio sube por cada 1 % de ley adicional | Tramos y tonelajes anuales en el texto; tarifas en cuadro imagen → PENDIENTE |
+| Ingresos | `Σ (t_vendidas_ley × precio_ley)`, con tarifa por ley de dos tramos (2,5 % y 7 %) de un comprador estatal; el precio sube por cada 1 % de ley adicional | Tarifas de la Tabla 6.12.1: 53.819 CLP/t a 2,5 %, +28.175 CLP/t por cada 1 % adicional y 152.432 CLP/t a 7 %; promedio de las cuatro últimas tarifas del año, con un castigo de 10 % aplicado a las toneladas extraídas |
 | Costos variables | `t_extraídas × C_u` (la tesis usa 3.800 t/año × 8.488 CLP/t) | Fórmula trazada (Tesis §6.12) |
-| Costos fijos | suma anual de salarios, alimentación, gastos comunes y EPP | Cuadros imagen → importes PENDIENTE |
+| Costos fijos | suma anual de salarios, alimentación, habitación y EPP | 76.450.020 CLP (Tabla 6.12.2) |
 | Impuesto | 7 % sobre utilidades brutas (régimen minero 2018–2019) | Tasa trazada (Tesis §6.12) |
-| Inversión inicial | reparación de caminos y campamento existentes; sin financiamiento externo | Importe omitido a propósito |
+| Inversión inicial | reparación de caminos y campamento existentes; sin financiamiento externo | 26.832.870 CLP (Tabla 6.12.2) |
 | Tasa de descuento | 15 % anual | Trazada (Tesis §6.12) |
-| Horizonte | 15 meses de vida; la evaluación considera el primer año | Trazado (Tesis §6.12) |
+| Horizonte | 15 meses de vida, 20 días por mes, 316,67 t por mes; la evaluación considera el primer año | Trazado (Tabla 6.12) |
 
 ### 3.1 VAN y TIR
 
@@ -92,11 +92,11 @@ La tesis no escribe la fórmula del VAN. Se aplica la definición estándar, coh
 
 `VAN = −I₀ + Σₜ FCₜ / (1 + r)ᵗ`, con `FCₜ = ingresos − costos variables − costos fijos − impuesto`
 
-La reproducción de esta lógica con datos sintéticos está en [data/cash-flow-example.md](../data/cash-flow-example.md) (base: 4,13; adverso: −13,22; tasa 10 %).
+Con un solo período, `TIR = FC₁ / I₀ − 1`. Con los valores escritos en la Tabla 6.12.2, el cálculo da un VAN de 37.067.071 CLP y una TIR de 173,9 %, igual a la tabla (174 %). Con ventas y costos variables recalculados desde sus productos (D5, D6), el VAN es 37.066.159 CLP. El detalle está en el [flujo de caja del primer año](../data/cash-flow-example.md) y en `first_year` de [model.py](../src/deg_feasibility/model.py).
 
 ### 3.2 Sensibilidad
 
-**No hay análisis de sensibilidad en la fuente.** La tesis no varía precios, costos ni ley. Lo único recuperable es la sensibilidad ilustrativa sintética del ejemplo anterior. Cualquier sensibilidad sobre el caso real queda **PENDIENTE** y requeriría los cuadros de flujo.
+**No hay análisis de sensibilidad en la fuente.** La tesis no varía precios, costos ni ley. La mejora de hoy varía las ventas entre 100 % y 70 %: el VAN llega a cero con una caída de 24,4 % y los costos fijos pueden subir 60,0 % antes de que eso ocurra (véase el [flujo de caja](../data/cash-flow-example.md)). Precio y ley actúan sobre el VAN a través de las ventas.
 
 ## 4. Caso de referencia y tolerancia
 
@@ -123,11 +123,13 @@ Se registran sin corregirlas:
 | D4 | Consumo del minicargador: 2,916 gal/h = 11,04 l/h, la tesis usa 11,01 | < 0,2 CLP/t |
 | D5 | Ventas: `3.420 × 53.819 + 24 × 152.432` da 187.719.348; la tesis escribe 187.719.336 | Diferencia de 12 CLP |
 | D6 | Costos variables: 3.800 × 8.488 da 32.254.400; la tesis escribe 32.253.260 | Diferencia de 1.140 CLP |
-| D7 | TIR escrita «11 5%» (legible como 115 %) frente a una tasa de descuento de 15 %; no se puede confirmar sin el cuadro | **PENDIENTE** |
-| D8 | Se extraen 3.800 t pero se venden 3.444 t en el año; el texto no explica la diferencia | **PENDIENTE** |
+| D7 | El texto escribe una TIR de 115 %; la Tabla 6.12.2 escribe 174 % | Resuelta: el recálculo da 173,9 %, el valor de la tabla |
+| D8 | Se extraen 3.800 t pero se venden 3.444 t en el año | Explicada en parte: el castigo de 10 % de la Tabla 6.12.1 da 316,67 × 0,9 = 285 t/mes, es decir 3.420 t/año a 2,5 %. La tesis no indica de dónde salen las 24 t a 7 % |
+| D9 | `53.819 + 4,5 × 28.175` daría 180.607 CLP/t para la ley de 7 %; la tabla escribe 152.432, que corresponde a 3,5 pasos de 1 % | Se mantiene el valor escrito |
+| D10 | El texto llama «total de impuestos» a 37.067.071 CLP, que es el VAN de la tabla; el impuesto de la tabla es 5.531.124 CLP | Se usa el valor de la tabla |
 
 ## 6. Pendientes y límites
 
-- Cuadros imagen (resumen de costos, tarifas, flujo de caja): transcripción manual necesaria para cerrar D7, D8 y los importes.
-- No existe sensibilidad en la fuente (§3.2).
+- D8 y D9 dependen de cómo la tesis tomó las tarifas; el modelo usa los valores escritos.
+- No existe sensibilidad en la fuente; la de hoy está en §3.2.
 - La aprobación regulatoria y la ejecución del plan de cierre no están acreditadas (véase [technical-analysis.md](technical-analysis.md)).

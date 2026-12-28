@@ -1,14 +1,14 @@
 # 10 Business impact
 
-**Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
+**Evidence label:** {{original work | rebuilt on public data | today's improvement}}
 
 ## Results
 
 | Result | Evidence | Limit |
 |---|---|---|
-| {{What changed}} | {{Where the evidence is, or "declared by the author"}} | {{What was not measured or confirmed}} |
+| {{What changed}} | {{Where the evidence is, or "my account"}} | {{What was not measured or confirmed}} |
 
-<!-- TEMPLATE: never invent metrics. A number from a former employer that is not public is omitted. A number computed on synthetic data is labelled "synthetic". -->
+<!-- TEMPLATE: never invent metrics. A number from a former employer that is not public is omitted. A number computed on a public dataset names that dataset. -->
 
 ## What was not measured
 

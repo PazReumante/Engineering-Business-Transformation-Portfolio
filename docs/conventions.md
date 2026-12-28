@@ -37,7 +37,7 @@ The index always has exactly five projects. `scripts/` and `tests/` hold the rep
 | `assets/` | Only with figures | The project's own diagrams and screenshots, with an `assets/README.md` index giving source and alt text |
 | `src/` | Only with code | Project code |
 | `demo/` | Only with a demo | Demo code, or configuration and a link to the associated public repository |
-| `data/` | Only with data | Public or authorised synthetic examples only, with a `README.md` giving provenance, generator, seed and licence |
+| `data/` | Only with data | Real data only: public datasets or my own work without names, with a `README.md` giving source, licence, download date and every transformation |
 | `tests/` | Only with code | Tests appropriate to the project; they run in CI |
 | `.env.example` | Only with configuration | Documented variables with placeholder values; never real secrets |
 | Dependency manifest | Only with code | The real file for the chosen stack (for example `requirements.txt` or `package.json` with its lockfile), with pinned versions |
@@ -100,9 +100,9 @@ Extra technical notes go in `docs/` without a number and are linked from the sec
 
 ## 4. Documentation rules
 
-- **One claim, one label.** Each section starts with an evidence label: historical (declared), inspected artefact, reconstruction, simulation or prototype. The project README explains the labels.
+- **One claim, one label.** Each section starts with an evidence label: original work (what I built at the time), rebuilt on public data (the original method applied to a real public dataset) or today's improvement (what I would build now). The project README explains the labels.
 - **No invented facts.** No experience, authorship, metric or result without evidence. If something was not measured, say so in `10-business-impact.md`.
-- **Privacy.** No original company files, names, figures or personal data. Data is synthetic and generated from scratch, or public, and is labelled as such wherever it appears.
+- **Privacy and real data.** No original company files, names, figures or personal data. Every dataset is real: a public dataset cited with its source and licence, or my own work without names. No dataset is invented, generated or simulated.
 - **Project status and demo status are different.** Both come from `projects.yaml`. `11-live-demo.md` shows the real demo status in words and has no link until the demo is live.
 - **Links.** Use relative links inside the repository. Each section links to the previous and next section. Never link to a folder that does not exist.
 - **Language.** File names and template headings are in English. The body text of each document may be Spanish or English, but uses one language throughout. Visitor-facing demo text is ES/EN.

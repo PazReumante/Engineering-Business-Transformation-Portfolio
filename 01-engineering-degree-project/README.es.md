@@ -4,7 +4,7 @@ Seminario de título de Ingeniería en Minas realizado en Chile en 2018. El equi
 
 **Rol:** coautora del seminario de título.  
 **Enfoque oficial:** Factibilidad Técnica y Económica. **Estado del proyecto:** En curso. **Demo:** no iniciada; no hay ninguna demo en vivo.
-**Naturaleza:** histórico (declarado); el motor DEG-03 es un prototipo que reproduce los costos unitarios del estudio (8.487,73 CLP/t) dentro de las tolerancias del método.
+**Naturaleza:** trabajo original (un estudio de factibilidad de título) y mejora de hoy: el motor DEG-03 reproduce los costos unitarios del estudio (8.487,73 CLP/t) dentro de las tolerancias del método y el flujo de caja de la tesis (VAN de 37.067.071 CLP, TIR de 174 %), y suma una sensibilidad a las ventas que el estudio no tenía.
 **Versión en inglés:** [README](README.md).  
 **Evidencia principal:** [Nota técnica pública](docs/technical-analysis.md).
 
@@ -26,7 +26,7 @@ Empieza por el [resumen ejecutivo](deliverables/executive-summary.md) y revisa l
 
 ## Evidencia y aprendizajes
 
-El [levantamiento geológico documentado](docs/field-evidence.md) explica qué observaciones respaldaron el enfoque subterráneo y dónde terminaba la evidencia. El [ejemplo reproducible de flujo de caja](data/cash-flow-example.md) muestra cuánto puede cambiar la conclusión si cae el flujo esperado. Usa datos ficticios.
+El [levantamiento geológico documentado](docs/field-evidence.md) explica qué observaciones respaldaron el enfoque subterráneo y dónde terminaba la evidencia. El [flujo de caja del primer año](data/cash-flow-example.md) transcribe el cuadro de la tesis y muestra cuánto resiste el VAN si caen las ventas o suben los costos fijos.
 
 La principal lección fue tratar la continuidad de la veta y el rendimiento económico como supuestos que requieren comprobaciones distintas. El mapeo permite acotar el diseño conceptual. Una proyección de caja permite evaluar el escenario antes de comprometer inversión.
 
@@ -54,12 +54,12 @@ pip install -r requirements.txt
 python -m pytest tests -v
 ```
 
-Límites: el motor no reproduce el flujo de caja original (cuadros pendientes, ver método §3 y §5) ni sustituye una evaluación económica; las discrepancias D1–D8 de la fuente se mantienen tal como se registraron.
+Límites: el motor reproduce el flujo de caja de la tesis y no sustituye una evaluación económica actualizada; las discrepancias D1–D10 de la fuente se mantienen tal como se registraron (método §5).
 
 ## Etiquetas de evidencia
 
-Histórico (declarado), artefacto inspeccionado, reconstrucción, simulación y prototipo. Cada sección indica cuál aplica.
+Trabajo original (el estudio de la tesis, su método y sus cifras), reconstrucción con datos públicos (no se usa en este caso) y mejora de hoy (el motor DEG-03 y la sensibilidad del primer año a las ventas). Cada sección indica cuál aplica.
 
 ## Confidencialidad
 
-Este caso proviene de un estudio minero real. Para resguardar la confidencialidad de la empresa y de la faena, no se publican sus nombres ni los archivos originales. La coautoría se cita sin nombre. El motor de cálculo reproduce los costos unitarios informados en ese estudio (8.487,73 CLP/t) dentro de las tolerancias del método; las demás cifras son valores ilustrativos que siguen el mismo método.
+Este caso proviene de un estudio minero real. Para resguardar la confidencialidad de la empresa y de la faena, no se publican sus nombres ni los archivos originales. La coautoría se cita sin nombre. El motor de cálculo reproduce los costos unitarios informados en ese estudio (8.487,73 CLP/t) dentro de las tolerancias del método; los insumos son los valores escritos en la tesis.

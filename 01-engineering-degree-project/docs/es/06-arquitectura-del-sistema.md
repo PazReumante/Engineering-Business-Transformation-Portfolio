@@ -1,6 +1,6 @@
 # 06 Arquitectura del sistema
 
-**Etiqueta de evidencia:** reconstrucción (de la lógica del estudio) y prototipo (motor planificado).
+**Etiqueta de evidencia:** trabajo original (la lógica del estudio) y mejora de hoy (el motor DEG-03).
 
 El estudio original no incluyó un sistema de software. La «arquitectura» es la cadena de decisiones técnicas:
 

@@ -8,7 +8,7 @@ Esta síntesis se basa en un seminario de título de Ingeniería en Minas de 201
 | ¿Qué sostenía la factibilidad económica? | El flujo de caja proyectó ingresos por comercialización, costos fijos y variables e inversión inicial. La disponibilidad de equipos existentes era un supuesto relevante. | Los resultados dependen de los precios, costos y condiciones del escenario histórico. |
 | ¿Qué cubrió el estudio ambiental? | Evaluación académica de impactos y propuesta de cierre de faena. | El estudio no acredita aprobación regulatoria ni ejecución del plan. |
 
-El estudio informó un VAN positivo y una TIR superior a su tasa de descuento. Esta versión omite las cifras originales. Para revisar la solidez del resultado sería necesario reconciliar los montos del cuadro de flujo de caja con los descritos en el texto y comprobar la sensibilidad a precios y costos.
+El estudio informó un VAN de 37.067.071 CLP y una TIR de 174 % para el primer año, con una tasa de descuento de 15 %. El recálculo con las mismas entradas da el mismo resultado; las diferencias entre el texto y el cuadro están registradas en el [método](method.md), §5. La mejora de hoy muestra que el VAN sigue positivo hasta una caída de 24,4 % en las ventas.
 
 Consulta la [descripción del flujo](workflow.md) y la [nota sobre los datos](../data/metadata.md).
 
@@ -20,4 +20,4 @@ El [levantamiento geológico](field-evidence.md) describe vetas mayormente subve
 
 ## Qué cambia la conclusión económica
 
-La disponibilidad de equipos condiciona la inversión inicial. Los ingresos dependen del material comercializable y del precio, mientras los costos fijos reducen la capacidad de absorber una caída del volumen o del margen. El [ejemplo sintético](../data/cash-flow-example.md) permite repetir la lógica de descuento y observar un cambio de signo en el VAN.
+La disponibilidad de equipos condiciona la inversión inicial. Los ingresos dependen del material comercializable y del precio, mientras los costos fijos reducen la capacidad de absorber una caída del volumen o del margen. El [flujo de caja del primer año](../data/cash-flow-example.md) transcribe el cuadro de la tesis y muestra cuánto pueden subir los costos fijos (60,0 %) antes de que el VAN llegue a cero.

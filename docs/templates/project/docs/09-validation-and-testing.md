@@ -1,10 +1,10 @@
 # 09 Validation and testing
 
-**Evidence label:** {{historical | inspected artefact | reconstruction | simulation | prototype}}
+**Evidence label:** {{original work | rebuilt on public data | today's improvement}}
 
 ## How the result was validated
 
-{{For a historical case: how the work was checked at the time, as declared. For new code: the tests in ../tests/.}}
+{{For original work: how the work was checked at the time. For new code: the tests in ../tests/.}}
 
 ## Requirement coverage
 

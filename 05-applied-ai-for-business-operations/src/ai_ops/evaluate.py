@@ -1,74 +1,104 @@
-"""Evaluation: primary metric = recall of the critical class, with precision and false positives."""
+"""Evaluation of two follow-up orders for unpaid fines: the amount rule and a logistic model.
+
+Primary metric: area under the ROC curve (AUC) on the test year, the chance that a fine
+which ended in credit collection is placed above one that did not. Also reported: the
+share of collection-bound fines in the first 10, 20 and 30 % of the queue.
+"""
+from __future__ import annotations
+
 import argparse
 import json
 import random
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import baseline
-from .dataset import generate, split
+from .dataset import DATA_FILE, Record, load, split
 from .model import LogisticModel
 
-PRECISION_TOLERANCE = 0.05  # the model must not lose more precision than this vs the baseline
+SEED = 42  # only for the bootstrap; the data and the split have no randomness
+N_BOOT = 200
+QUEUE_SHARES = (0.10, 0.20, 0.30)
+EPOCHS = 600
 
 
-def metrics(y_true, y_pred):
-    tp = sum(1 for t, p in zip(y_true, y_pred) if t and p)
-    fp = sum(1 for t, p in zip(y_true, y_pred) if not t and p)
-    fn = sum(1 for t, p in zip(y_true, y_pred) if t and not p)
-    tn = len(y_true) - tp - fp - fn
-    return {
-        "recall": tp / (tp + fn) if tp + fn else 0.0,
-        "precision": tp / (tp + fp) if tp + fp else 0.0,
-        "false_positives": fp, "false_negatives": fn, "tp": tp, "tn": tn,
-        "fp_rate": fp / (fp + tn) if fp + tn else 0.0,
-    }
+def auc(y_true: Sequence[int], scores: Sequence[float]) -> float:
+    """ROC AUC with tied scores sharing their average rank."""
+    pairs = sorted(zip(scores, y_true))
+    rank_sum, i, n = 0.0, 0, len(pairs)
+    while i < n:
+        j = i
+        while j < n and pairs[j][0] == pairs[i][0]:
+            j += 1
+        rank_sum += (i + j + 1) / 2 * sum(t for _, t in pairs[i:j])
+        i = j
+    pos = sum(y_true)
+    neg = n - pos
+    if not pos or not neg:
+        raise ValueError("AUC needs both outcomes in the data")
+    return (rank_sum - pos * (pos + 1) / 2) / (pos * neg)
 
 
-def recall_ci(y_true, y_pred, seed, n_boot=500):
-    """95 % bootstrap interval of recall (seeded)."""
+def top_share(y_true: Sequence[int], scores: Sequence[float], ids: Sequence[str],
+              share: float) -> float:
+    """Share of collection-bound fines among the first ``share`` of the queue.
+
+    Ties are broken by case identifier, so the order is the same on every run.
+    """
+    k = max(1, int(len(y_true) * share))
+    order = sorted(range(len(y_true)), key=lambda i: (-scores[i], ids[i]))[:k]
+    return sum(y_true[i] for i in order) / k
+
+
+def auc_difference_ci(y_true: Sequence[int], model: Sequence[float], rule: Sequence[float],
+                      seed: int = SEED, n_boot: int = N_BOOT) -> Tuple[float, float]:
+    """95 % bootstrap interval of AUC(model) - AUC(rule), resampling fines (seeded)."""
     rng = random.Random(seed)
-    pairs = [(t, p) for t, p in zip(y_true, y_pred) if t]
-    vals = []
-    for _ in range(n_boot):
-        s = [rng.choice(pairs) for _ in pairs]
-        vals.append(sum(p for _, p in s) / len(s))
-    vals.sort()
-    return vals[int(0.025 * n_boot)], vals[int(0.975 * n_boot) - 1]
+    n = len(y_true)
+    diffs: List[float] = []
+    while len(diffs) < n_boot:
+        idx = [rng.randrange(n) for _ in range(n)]
+        y = [y_true[i] for i in idx]
+        if 0 < sum(y) < n:
+            diffs.append(auc(y, [model[i] for i in idx]) - auc(y, [rule[i] for i in idx]))
+    diffs.sort()
+    return diffs[int(0.025 * n_boot)], diffs[int(0.975 * n_boot) - 1]
 
 
-def run(n=6000, seed=42):
-    rows = generate(n, seed)
-    train, val, test = split(rows, seed)  # split BEFORE any transformation
-    model = LogisticModel().fit(train)
-    model.tune_threshold(val)
-    y = [r["critical"] for r in test]
-    preds = {
-        "majority": baseline.predict_majority(test),
-        "severity_only": baseline.predict_severity_only(test),
-        "protocol_rules (baseline)": baseline.predict(test),
-        "logistic_model": model.predict(test),
-    }
-    res = {k: metrics(y, p) for k, p in preds.items()}
-    for k in ("protocol_rules (baseline)", "logistic_model"):
-        res[k]["recall_ci95"] = recall_ci(y, preds[k], seed)
-    b, m = res["protocol_rules (baseline)"], res["logistic_model"]
-    model_wins = (m["recall"] > b["recall"]
-                  and m["precision"] >= b["precision"] - PRECISION_TOLERANCE)
+def run(records: Optional[List[Record]] = None, path: Path = DATA_FILE,
+        n_boot: int = N_BOOT, epochs: int = EPOCHS) -> Dict[str, object]:
+    rows = load(path) if records is None else records
+    train, val, test = split(rows)  # split by year BEFORE any fitting
+    model = LogisticModel(epochs=epochs).fit(train)
+    y = [int(r["collection"]) for r in test]  # type: ignore[call-overload]
+    ids = [str(r["case_id"]) for r in test]
+    scores = {"amount_rule (baseline)": baseline.score(test), "logistic_model": model.score(test)}
+    res: Dict[str, Dict[str, float]] = {}
+    for name, s in scores.items():
+        res[name] = {"auc": auc(y, s)}
+        for share in QUEUE_SHARES:
+            res[name]["top_%d%%" % round(share * 100)] = top_share(y, s, ids, share)
+    low, high = auc_difference_ci(y, scores["logistic_model"], scores["amount_rule (baseline)"],
+                                  n_boot=n_boot)
+    model_wins = low > 0.0  # fixed before looking at the test year
+    val_y = [int(r["collection"]) for r in val]  # type: ignore[call-overload]
     return {
-        "seed": seed, "n": n,
         "split": {"train": len(train), "val": len(val), "test": len(test)},
-        "critical_rate_test": sum(y) / len(y),
-        "threshold": model.threshold,
+        "collection_rate": {name: sum(int(r["collection"]) for r in part) / len(part)  # type: ignore[call-overload]
+                            for name, part in (("train", train), ("val", val), ("test", test))},
+        "validation_auc": {"amount_rule (baseline)": auc(val_y, baseline.score(val)),
+                           "logistic_model": auc(val_y, model.score(val))},
         "results": res,
-        "selected": "logistic_model" if model_wins else "protocol_rules (baseline)",
+        "auc_difference_ci95": [low, high],
+        "selected": "logistic_model" if model_wins else "amount_rule (baseline)",
         "human_review_required": True,
     }
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--n", type=int, default=6000)
-    ap.add_argument("--seed", type=int, default=42)
-    out = run(**vars(ap.parse_args()))
+    ap.add_argument("--data", type=Path, default=DATA_FILE, help="events.csv.gz of the public log")
+    out = run(path=ap.parse_args().data)
     print(json.dumps(out, indent=2, sort_keys=True))
 
 

@@ -1,6 +1,6 @@
 # 05 Methodology
 
-**Evidence label:** historical (declared) for the study method; reconstruction for the formulas written down in [method](method.md).
+**Evidence label:** original work: the study method and its formulas, written down in [method](method.md).
 
 ## Method of the study
 
@@ -22,7 +22,7 @@ Eight milestones: sizing, extraction-method selection, mine plan, equipment and 
 
 ## Known weaknesses
 
-The method note records eight discrepancies in the source (rounding, an inconsistent number of drill holes, unexplained tonnage differences). Two are unresolved and marked pending. There is no sensitivity analysis in the source.
+The method note records ten discrepancies in the source (rounding, an inconsistent number of drill holes, a tonnage difference only partly explained, a tariff step and two mislabelled figures in the text). The IRR question is resolved by the cash-flow table. There is no sensitivity analysis in the source; today's improvement adds one.
 
 ## References
 

@@ -8,10 +8,10 @@ In 2018 and 2019, at a water treatment company whose name is kept confidential, 
 
 | Folder | What it holds | Evidence label |
 |---|---|---|
-| [`version-2019-excel-dashboard/`](version-2019-excel-dashboard/README.md) | Excel workbook with macros and the 2019 structure: a dashboard that links to seven contract sheets, each with its administrator and its KPIs, all fed by formulas from one master sheet, with buttons to move between sheets and to load the month's data | Reconstruction on public data |
-| [`version-today-pipeline/`](version-today-pipeline/README.md) | Long table, validation and Python code that build the same KPIs, and a self-contained HTML dashboard | Prototype on public data |
+| [`version-2019-excel-dashboard/`](version-2019-excel-dashboard/README.md) | Excel workbook with macros and the 2019 structure: a dashboard that links to seven contract sheets, each with its administrator and its KPIs, all fed by formulas from one master sheet, with buttons to move between sheets and to load the month's data | Rebuilt on public data |
+| [`version-today-pipeline/`](version-today-pipeline/README.md) | Long table, validation and Python code that build the same KPIs, and a self-contained HTML dashboard | Today's improvement, on public data |
 
-How the original file worked and how it was used is **historical (declared)**: it is my account, and no original is published.
+How the original file worked and how it was used is **original work**, told by me; the original file was lost.
 
 ![Frequency and severity rates of the seven contracts in 2019, each with the portfolio rate as a dashed line](version-today-pipeline/dashboard-today.png)
 

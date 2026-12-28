@@ -8,7 +8,7 @@ by the MIT license in [LICENSE](LICENSE), as delimited in [NOTICE.md](NOTICE.md)
 - case-study texts,
 - narrative documentation (including `README.md` files and `docs/`),
 - figures, diagrams and images,
-- own datasets (including synthetic demo data).
+- own datasets (my own work published without names).
 
 No licence is granted to copy, redistribute, adapt, translate or publish this
 content without prior written permission from the copyright holder. Viewing the

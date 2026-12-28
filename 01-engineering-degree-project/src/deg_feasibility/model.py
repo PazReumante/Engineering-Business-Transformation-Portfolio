@@ -13,7 +13,8 @@ from typing import Any, Iterable, Mapping
 
 getcontext().prec = 28
 
-__all__ = ["REFERENCE_PARAMS", "ValidationError", "unit_costs", "npv", "sensitivity"]
+__all__ = ["REFERENCE_PARAMS", "ValidationError", "unit_costs", "npv", "sensitivity",
+           "first_year", "THESIS_CASH_FLOW", "THESIS_FIRST_YEAR"]
 
 
 class ValidationError(ValueError):
@@ -164,3 +165,54 @@ def sensitivity(params: Mapping[str, Any] | None, var: str,
         out.append({"value": _to_decimal(var, v), "total": total,
                     "delta_vs_base": total - base_total})
     return out
+
+
+
+# Cash flow of the thesis, Table 6.12.2, as written (CLP, first year).
+THESIS_CASH_FLOW: dict[str, Decimal] = {
+    "sales_clp": Decimal(187719336),
+    "variable_costs_clp": Decimal(32253260),
+    "fixed_costs_clp": Decimal(76450020),
+    "investment_clp": Decimal(26832870),
+    "tax_rate": Decimal("0.07"),
+    "rate": Decimal("0.15"),
+}
+
+# Same inputs with sales and variable costs recomputed from their products:
+# 3,420 t x 53,819 CLP/t + 24 t x 152,432 CLP/t, and 3,800 t x 8,488 CLP/t
+# (method.md 5, D5 and D6).
+THESIS_FIRST_YEAR: dict[str, Decimal] = {
+    **THESIS_CASH_FLOW,
+    "sales_clp": Decimal(3420) * 53819 + Decimal(24) * 152432,
+    "variable_costs_clp": Decimal(3800) * 8488,
+}
+
+
+def first_year(sales_clp: Any, variable_costs_clp: Any, fixed_costs_clp: Any,
+               investment_clp: Any, tax_rate: Any, rate: Any) -> dict[str, Decimal]:
+    """One-year cash flow, NPV and IRR as in the thesis (method.md 3.1).
+
+    Profit before tax = sales - variable costs - fixed costs; tax applies to
+    that profit; NPV = -investment + net profit / (1 + rate); with one
+    period, IRR = net profit / investment - 1. Money in CLP, rates as
+    fractions.
+    """
+    s = _to_decimal("sales_clp", sales_clp)
+    v = _to_decimal("variable_costs_clp", variable_costs_clp)
+    f = _to_decimal("fixed_costs_clp", fixed_costs_clp)
+    i0 = _to_decimal("investment_clp", investment_clp)
+    t = _to_decimal("tax_rate", tax_rate)
+    r = _to_decimal("rate", rate)
+    if min(s, v, f) < 0:
+        raise ValidationError("sales and costs must be >= 0")
+    if i0 <= 0:
+        raise ValidationError("investment_clp must be > 0")
+    if not Decimal(0) <= t < Decimal(1):
+        raise ValidationError(f"tax_rate {t} outside [0, 1)")
+    if r <= Decimal(-1) or r > Decimal(10):
+        raise ValidationError(f"rate {r} outside (-1, 10]")
+    before_tax = s - v - f
+    tax = before_tax * t
+    net = before_tax - tax
+    return {"profit_before_tax_clp": before_tax, "tax_clp": tax, "net_profit_clp": net,
+            "npv_clp": npv([-i0, net], r), "irr": net / i0 - 1}

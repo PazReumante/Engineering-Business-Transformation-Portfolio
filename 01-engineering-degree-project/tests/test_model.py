@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from deg_feasibility import REFERENCE_PARAMS, ValidationError, npv, sensitivity, unit_costs  # noqa: E402
+from deg_feasibility import (  # noqa: E402
+    REFERENCE_PARAMS, THESIS_CASH_FLOW, THESIS_FIRST_YEAR, ValidationError, first_year, npv, sensitivity, unit_costs,
+)
 
 
 def test_reference_case_within_method_tolerances():
@@ -32,9 +34,34 @@ def test_units_consistency_doubling_diesel_price():
     assert c["blasting"] == base["blasting"]
 
 
-def test_docs_example_npv():
-    assert npv([-100, 60, 60], "0.10").quantize(D("0.01")) == D("4.13")
-    assert npv([-100, 50, 50], D("0.10")).quantize(D("0.01")) == D("-13.22")
+def test_thesis_cash_flow_reproduces_table_6_12_2():
+    res = first_year(**THESIS_CASH_FLOW)
+    assert res["profit_before_tax_clp"] == D(79016056)
+    assert res["tax_clp"].quantize(D(1)) == D(5531124)
+    assert res["net_profit_clp"].quantize(D(1)) == D(73484932)
+    assert res["npv_clp"].quantize(D(1)) == D(37067071)
+    assert (res["irr"] * 100).quantize(D(1)) == D(174)
+
+
+def test_recomputed_inputs_and_sales_sensitivity():
+    y = THESIS_FIRST_YEAR
+    assert y["sales_clp"] == D(187719348)
+    assert y["variable_costs_clp"] == D(32254400)
+    assert first_year(**y)["npv_clp"].quantize(D(1)) == D(37066159)
+    low = first_year(**dict(y, sales_clp=y["sales_clp"] * D("0.8")))
+    assert low["npv_clp"].quantize(D(1)) == D(6704595)
+    lower = first_year(**dict(y, sales_clp=y["sales_clp"] * D("0.7")))
+    assert lower["npv_clp"] < 0
+
+
+@pytest.mark.parametrize("args", [(-1, 0, 0, 1, 0.07, 0.15), (1, -1, 0, 1, 0.07, 0.15),
+                                  (1, 0, -1, 1, 0.07, 0.15), (1, 0, 0, 0, 0.07, 0.15),
+                                  (1, 0, 0, 1, 1, 0.15), (1, 0, 0, 1, -0.1, 0.15),
+                                  (1, 0, 0, 1, 0.07, -1), (1, 0, 0, 1, 0.07, 11),
+                                  ("x", 0, 0, 1, 0.07, 0.15)])
+def test_first_year_rejects_invalid(args):
+    with pytest.raises(ValidationError):
+        first_year(*args)
 
 
 def test_npv_zero_rate_is_sum():
