@@ -42,7 +42,7 @@ Este caso publica solo los KPIs que se pueden alimentar con registros públicos 
 | K08 | Muestras dentro de norma | Muestras dentro del límite / muestras analizadas x 100 | 100 % | Premios NACWA 2020, que cubren 2019 |
 | K09 | Cierre de hallazgos | Citaciones cerradas / citaciones emitidas x 100 | 100 % | Inspecciones de OSHA a cada planta, 2015 a 2019 |
 | K10 | Índice de frecuencia | Casos con días perdidos x 1.000.000 / horas trabajadas | 8,6 o menos | OSHA Form 300A 2019 |
-| K11 | Índice de gravedad | Días perdidos x 1.000.000 / horas trabajadas | 438,9 o menos | OSHA Form 300A 2019 |
+| K11 | Índice de gravedad | Días perdidos x 1.000.000 / horas trabajadas | 435,2 o menos | OSHA Form 300A 2019 |
 
 Finanzas (K01 a K03), mantenimiento (K04 a K06) y Plan de Normalización (K07) quedan fuera del caso. Las agencias publican sus finanzas de toda la agencia, no de cada planta, y el mantenimiento y el Plan de Normalización son registros internos del operador. Busqué presupuestos, órdenes de trabajo y certificaciones de las siete plantas y de sus agencias, y ninguna publica estas cifras por planta para 2019. Dejarlos con fórmula y sin cifra no aporta, y rellenarlos con valores inventados no sería cierto.
 
@@ -50,7 +50,7 @@ De dónde sale cada meta:
 
 - **K08:** [40 CFR 122.41(a)](https://www.law.cornell.edu/cfr/text/40/122.41): el permiso de descarga obliga a cumplir todas sus condiciones.
 - **K09:** el 100 % significa que todo hallazgo emitido queda cerrado. En el diseño original, el material de formación de la empresa para administradores de contrato, que revisé, fija además 60 días como plazo máximo de una acción abierta; solo se publica este resumen (**artefacto inspeccionado**). Las inspecciones de OSHA no registran ese plazo, así que el caso no lo mide.
-- **K10, K11:** el índice 2019 de los 101 establecimientos de aguas servidas (NAICS 221320) con 100.000 horas o más del mismo archivo de OSHA (281 casos y 14.365 días en 32.732.273 horas), el grupo del que salieron las siete plantas.
+- **K10, K11:** el índice 2019 de los 100 establecimientos de aguas servidas (NAICS 221320) con 100.000 horas o más del mismo archivo de OSHA, sin los de mis empleadores (280 casos y 14.185 días en 32.593.896 horas), el grupo del que salieron las siete plantas.
 
 ## Datos
 
@@ -70,7 +70,7 @@ Los siete contratos, A a G, son siete plantas de tratamiento de aguas servidas d
 | F | 8,0 | 376,4 |
 | G | 3,1 | 74,8 |
 | Cartera | 10,4 | 490,0 |
-| Meta (sector 2019) | 8,6 o menos | 438,9 o menos |
+| Meta (sector 2019) | 8,6 o menos | 435,2 o menos |
 
 B, C, F y G cumplen las dos metas de seguridad; A, D y E no cumplen ninguna. El contrato C queda justo en la meta de frecuencia (8,6).
 

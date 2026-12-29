@@ -26,7 +26,7 @@ The status values below come from [`projects.yaml`](../../projects.yaml), the si
 ## DEG: Engineering Degree Project
 
 - **Status:** project in progress. Demo not started. Case not published.
-- **What exists today:** a case summary written in Spanish about a 2018 academic feasibility study, with an executive summary, a technical note, a workflow description, field-evidence notes and a worked cash-flow example that uses fictitious data. Start at [the project README](../../01-engineering-degree-project/README.md).
+- **What exists today:** the case of a 2018 academic feasibility study, with its twelve documentation sections in English and Spanish, and a technical note, a workflow description, field-evidence notes and a method note in Spanish. The DEG-03 engine reproduces the study's unit costs and the first-year cash flow from the thesis tables (NPV CLP 37,067,071, IRR 174 %), and adds a sales sensitivity. Start at [the project README](../../01-engineering-degree-project/README.md).
 - **What you will be able to do once the demo exists:** not yet defined: the repository defines no demo scope for this project. The result of the study is an academic projection; the documentation does not confirm that the proposal was carried out.
 - **Usage instructions:** to be written when a demo exists.
 

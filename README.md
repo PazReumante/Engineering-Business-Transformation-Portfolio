@@ -21,10 +21,10 @@ Five case studies drawn from my studies and professional work, each with runnabl
 | [Engineering Degree Project](01-engineering-degree-project/README.md) | Mining | Technical and Economic Feasibility | In Progress | Twelve sections in EN and ES; feasibility engine prototype with tests |
 | [SCADA Operational Data Processing Toolkit](02-scada-operational-data-processing-toolkit/README.md) | Water Treatment | Data Automation | In Progress | 2018 filter recreated in Python and a macro workbook, on public RO data, with normalised indicators and tests |
 | [Real Estate Operations Optimisation](03-real-estate-operations-optimisation/README.md) | Real Estate | Business Operations | In Progress | My 2026 operational and financial control files without company names, and today's automatic checks on a public event log, with tests |
-| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration prototype, with tests |
+| [Business Process Automation](04-business-process-automation/README.md) | Multiple Industries | Process Improvement | In Progress | KPI dictionary, ETL and migration on public EPA and OSHA records, with tests |
 | [Applied AI for Business Operations](05-applied-ai-for-business-operations/README.md) | Cross-Industry | Artificial Intelligence | Ongoing | Academic evidence and a follow-up order for unpaid fines on a public log, with tests |
 
-**Status** is the official status from [projects.yaml](projects.yaml), which always lists exactly these five projects. **Built so far** summarises the [What exists today](#what-exists-today) table. The SCADA toolkit runs on public plant data, its tests included, and the Real Estate case runs on a public event log; the other prototypes run on synthetic data built for this portfolio.
+**Status** is the official status from [projects.yaml](projects.yaml), which always lists exactly these five projects. **Built so far** summarises the [What exists today](#what-exists-today) table. Every case runs on real data: public records with their source and licence, such as plant data, an event log, fines and EPA and OSHA records, or the figures of my own thesis.
 
 ---
 

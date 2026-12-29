@@ -425,7 +425,8 @@ def _sources(b: _Book, ws: Worksheet, plants: Sequence[Plant], sector: Sector) -
     for col, number in enumerate([sector.hours, sector.dafw_cases, sector.dafw_days], 5):
         ws.write_number(x, col, number, b.bold)
     ws.write(x + 2, 0, "La fila Sector da la meta de K10 y K11: el índice del sector en el mismo año "
-                       "y archivo. Fuentes de las demás metas: hoja KPIs.", b.note)
+                       "y archivo, sin los establecimientos de los empleadores de la autora. "
+                       "Fuentes de las demás metas: hoja KPIs.", b.note)
     z = x + 4
     ws.write(z, 0, "Permiso de descarga (K08): NACWA, premios Peak Performance 2020, que reconocen el "
                    "año 2019. Oro: ninguna infracción del permiso en el año. Platino: 100 % de "

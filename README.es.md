@@ -19,10 +19,10 @@ Cinco casos de estudio que salen de mi formación y de mi trabajo profesional, c
 | [Proyecto de título de ingeniería](01-engineering-degree-project/README.es.md) | Minería | Factibilidad técnica y económica | En curso | Doce secciones en ES y EN; prototipo del motor de factibilidad con pruebas |
 | [Herramienta de procesamiento de datos operativos SCADA](02-scada-operational-data-processing-toolkit/README.md) | Tratamiento de agua | Automatización de datos | En curso | Filtro de 2018 recreado en Python y en un libro con macros, sobre datos públicos de osmosis inversa, con indicadores normalizados y pruebas |
 | [Optimización de operaciones inmobiliarias](03-real-estate-operations-optimisation/README.es.md) | Inmobiliario | Operaciones de negocio | En curso | Mis archivos de control operativo y financiero de 2026 sin nombres de empresa, y controles automáticos de hoy sobre un registro de eventos público, con pruebas |
-| [Automatización de procesos de negocio](04-business-process-automation/README.es.md) | Varios sectores | Mejora de procesos | En curso | Diccionario de KPI, prototipo de ETL y migración, con pruebas |
+| [Automatización de procesos de negocio](04-business-process-automation/README.es.md) | Varios sectores | Mejora de procesos | En curso | Diccionario de KPI, ETL y migración con registros públicos de la EPA y de OSHA, con pruebas |
 | [IA aplicada a operaciones de negocio](05-applied-ai-for-business-operations/README.es.md) | Transversal | Inteligencia artificial | Continuo | Evidencia académica y un orden de seguimiento de multas sin pagar sobre un registro público, con pruebas |
 
-**Estado** es el estado oficial de [projects.yaml](projects.yaml), que siempre recoge exactamente estos cinco proyectos. **Construido hasta ahora** resume la tabla [Lo que existe hoy](#lo-que-existe-hoy). La herramienta SCADA trabaja con datos públicos de planta, también en sus pruebas, y el caso inmobiliario con un registro de eventos público; los demás prototipos usan datos sintéticos construidos para este portafolio.
+**Estado** es el estado oficial de [projects.yaml](projects.yaml), que siempre recoge exactamente estos cinco proyectos. **Construido hasta ahora** resume la tabla [Lo que existe hoy](#lo-que-existe-hoy). Todos los casos trabajan con datos reales: registros públicos con su fuente y su licencia, como datos de planta, un registro de eventos, multas y registros de la EPA y de OSHA, o las cifras de mi propia tesis.
 
 ---
 

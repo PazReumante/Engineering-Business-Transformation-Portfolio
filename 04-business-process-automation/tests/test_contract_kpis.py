@@ -19,6 +19,7 @@ from openpyxl import load_workbook  # noqa: E402
 
 from contract_kpis import __main__ as cli  # noqa: E402
 from contract_kpis import agencies, catalogue, dashboard, pipeline, sources, vba_build, workbook_2019  # noqa: E402
+from bpa.extract import EXCLUDED_ESTABLISHMENTS  # noqa: E402
 
 CASE = Path(__file__).resolve().parents[1] / "contract-kpi-scorecard"
 EXTRACT = CASE / "data" / "osha_300a_2019_selected.csv"
@@ -67,7 +68,7 @@ class TestCatalogue(unittest.TestCase):
     def test_safety_goals_are_the_sector_rates(self):
         s = sources.read_sector(SECTOR)
         self.assertEqual((s.establishments, s.hours, s.dafw_cases, s.dafw_days),
-                         (101, 32732273, 281, 14365))
+                         (100, 32593896, 280, 14185))
         self.assertEqual(round(s.dafw_cases * 1e6 / s.hours, 1), catalogue.BY_CODE["K10"].threshold)
         self.assertEqual(round(s.dafw_days * 1e6 / s.hours, 1), catalogue.BY_CODE["K11"].threshold)
 
@@ -116,6 +117,11 @@ class TestSources(unittest.TestCase):
         self.assertEqual((s.establishments, s.hours, s.dafw_cases, s.dafw_days), (2, 200000, 4, 10))
         with self.assertRaises(ValueError):
             sources.sector([raw_row(3, naics_code="221310.00")])
+
+    def test_sector_leaves_out_the_authors_former_employers(self):
+        excluded = sorted(EXCLUDED_ESTABLISHMENTS)[0]
+        s = sources.sector([raw_row(1), raw_row(excluded)])
+        self.assertEqual((s.establishments, s.hours), (1, 100000))
 
     def test_sector_file_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
