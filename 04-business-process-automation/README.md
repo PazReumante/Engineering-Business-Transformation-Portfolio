@@ -45,8 +45,7 @@ The 30 BPA-02 tests check every row rule, the merge of double-published values, 
 1. [KPI dictionary](docs/kpi-dictionary.md) (BPA-01, [ES](docs/kpi-dictionary.es.md))
 2. [ETL, migration and KPI calculation](docs/etl-migration.md) (BPA-02, [ES](docs/etl-migracion.es.md))
 3. [Data sources, licences and selection rules](data/README.md) ([ES](data/README.es.md))
-4. [Anonymous access-recovery case, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Its rebuild on public data waits for its source case to be confirmed.
-5. [Contract KPI scorecard, 2019 version and today's version](contract-kpi-scorecard/README.md) (BPA-04, [ES](contract-kpi-scorecard/README.es.md)). Rebuild of a lost file of mine, on public OSHA and NACWA data.
+4. [Contract KPI scorecard, 2019 version and today's version](contract-kpi-scorecard/README.md) (BPA-04, [ES](contract-kpi-scorecard/README.es.md)). Rebuild of a lost file of mine, on public OSHA and NACWA data.
 
 The twelve standard documentation sections (see [conventions](../docs/conventions.md)) are not written yet.
 

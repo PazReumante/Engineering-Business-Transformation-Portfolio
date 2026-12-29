@@ -45,8 +45,7 @@ Las 30 pruebas de BPA-02 comprueban cada regla de fila, la fusión de los valore
 1. [Diccionario de KPI](docs/kpi-dictionary.es.md) (BPA-01, [EN](docs/kpi-dictionary.md))
 2. [ETL, migración y cálculo de KPI](docs/etl-migracion.es.md) (BPA-02, [EN](docs/etl-migration.md))
 3. [Fuentes de datos, licencias y reglas de selección](data/README.es.md) ([EN](data/README.md))
-4. [Caso anónimo de recuperación de acceso, AS-IS/TO-BE](docs/service-recovery-case.md) (BPA-03). Su reconstrucción con datos públicos espera que se confirme el caso de origen.
-5. [Cuadro de KPIs por contrato, versión 2019 y versión de hoy](contract-kpi-scorecard/README.es.md) (BPA-04, [EN](contract-kpi-scorecard/README.md)). Reconstrucción de un archivo mío perdido, con datos públicos de OSHA y NACWA.
+4. [Cuadro de KPIs por contrato, versión 2019 y versión de hoy](contract-kpi-scorecard/README.es.md) (BPA-04, [EN](contract-kpi-scorecard/README.md)). Reconstrucción de un archivo mío perdido, con datos públicos de OSHA y NACWA.
 
 Las doce secciones estándar de documentación (véanse las [convenciones](../docs/conventions.md)) aún no están escritas.
 
