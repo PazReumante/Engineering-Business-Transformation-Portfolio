@@ -1,107 +1,164 @@
-"""KPI calculation per docs/kpi-dictionary.md (v0.3): KPI-01, 03, 07, 08.
+"""KPI calculation per docs/kpi-dictionary.md (v1.0): KPI-01 to KPI-06.
 
-Ratios aggregate as sum(numerators) / sum(denominators) (dictionary §4), never
-as an average of ratios. Everything is computed with exact integers/Fractions;
-rounding happens only in ``present`` (dictionary §7.5). Denominator 0 -> N/A.
+Ratios aggregate as sum(numerators) / sum(denominators) (dictionary section 4),
+never as an average of ratios. Everything is exact (integers and Fractions);
+rounding happens only in ``present``. A KPI whose denominator is 0 is not emitted.
 """
 import datetime as dt
+import sqlite3
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
+from typing import Callable, Dict, Iterable, List, Tuple
 
-DICTIONARY_VERSION = "0.3"
-CORRECTION_WINDOW_DAYS = 60  # KPI-07 observation window
+from . import sources as S
 
-# dictionary §2: contract -> resolution SLA in hours (synthetic)
-SLA_HOURS = {"C-01": 8, "C-02": 12, "C-03": 24, "C-04": 6, "C-05": 24, "C-06": 12, "C-07": 8}
+DICTIONARY_VERSION = "1.0"
+PER_MILLION_HOURS = 1_000_000
 
-NA = "N/A"
+EPA_KPIS = (
+    ("KPI-01", "Effluent limit compliance", "%"),
+    ("KPI-02", "On-time reporting", "%"),
+    ("KPI-03", "Measurement coverage", "%"),
+)
+OSHA_KPIS = (
+    ("KPI-04", "Lost-time case frequency", "cases per 1,000,000 h"),
+    ("KPI-05", "Lost-time severity", "days per 1,000,000 h"),
+    ("KPI-06", "Recordable case frequency", "cases per 1,000,000 h"),
+)
+NAMES = {k: (name, unit) for k, name, unit in EPA_KPIS + OSHA_KPIS}
 
 
 @dataclass(frozen=True)
 class Kpi:
     kpi: str
-    scope: str                 # contract id or "PORTFOLIO"
-    month: str
+    source: str
+    scope_type: str     # plant | naics | portfolio
+    scope: str
+    period: str
     numerator: int
     denominator: int
-    unit: str                  # "%", "h", "business_days"
-    status: str                # OK | N/A | PROVISIONAL | CONFIG_FALTANTE
-    value: object = None       # Fraction (exact) or None when N/A
 
-    def present(self):
-        if self.value is None:
-            return NA
-        digits = 2 if self.unit == "h" else 1
-        return f"{float(self.value):.{digits}f}"
+    @property
+    def value(self) -> Fraction:
+        factor = 100 if NAMES[self.kpi][1] == "%" else PER_MILLION_HOURS
+        return Fraction(self.numerator, self.denominator) * factor
 
-
-def _mk(kpi, scope, month, num, den, unit, status="OK", factor=1):
-    if status == "CONFIG_FALTANTE":
-        return Kpi(kpi, scope, month, 0, 0, unit, status, None)
-    if den == 0:
-        return Kpi(kpi, scope, month, 0, 0, unit, NA, None)
-    return Kpi(kpi, scope, month, num, den, unit, status, Fraction(num, den) * factor)
+    def present(self) -> str:
+        """One decimal, rounded half up from the exact value."""
+        v = self.value
+        return str((Decimal(v.numerator) / Decimal(v.denominator))
+                   .quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
-def business_days_between(start, end):
-    """Mon-Fri days in (start, end]; synthetic holiday list is empty (§3.1)."""
-    n, d = 0, start
-    while d < end:
-        d += dt.timedelta(days=1)
-        if d.weekday() < 5:
-            n += 1
-    return n
+def fiscal_year(day: dt.date) -> str:
+    """US federal fiscal year: October to September, named after the year it ends."""
+    return f"FY{day.year + 1 if day.month >= 10 else day.year}"
 
 
-def _net_min(opened, closed, paused):
-    o, c = dt.datetime.fromisoformat(opened), dt.datetime.fromisoformat(closed)
-    return int((c - o).total_seconds() // 60) - paused
+# ------------------------------------------------------------------ EPA KPIs
+def _epa_rows(conn: sqlite3.Connection) -> List[Tuple]:
+    return conn.execute(
+        "SELECT permit, period_end, limit_type, limit_value, value, nodi, days_late, violations "
+        "FROM dmr_values").fetchall()
 
 
-def _contracts(conn):
-    return sorted({r[0] for r in conn.execute(
-        "SELECT contract_id FROM tickets UNION SELECT contract_id FROM invoices")})
+def _epa_tests(row) -> Dict[str, Tuple[bool, bool]]:
+    """Return ``{kpi: (in denominator, in numerator)}`` for one DMR value."""
+    _, _, limit_type, limit, value, nodi, days_late, violations = row
+    viol = set(violations.split(",")) if violations else set()
+    limited = limit_type == "ENF" and limit is not None and value is not None
+    required = nodi not in S.NODI_NOT_REQUIRED
+    return {
+        "KPI-01": (limited, limited and S.EFFLUENT_VIOLATION not in viol),
+        "KPI-02": (True, days_late == 0 and not (viol & S.NON_RECEIPT)
+                   and (value is not None or nodi != "")),
+        "KPI-03": (required, required and (value is not None or nodi in S.NODI_ANALYSED)),
+    }
 
 
-def compute(conn, month, as_of):
-    """Return ``{(kpi, scope): Kpi}`` for ``month`` ("YYYY-MM") observed at ``as_of`` (date)."""
-    out = {}
-    contracts = _contracts(conn)
-    tk = conn.execute(
-        "SELECT contract_id, opened_at, closed_at, paused_min, status, priority FROM tickets "
-        "WHERE substr(closed_at,1,7)=?", (month,)).fetchall()
-    for c in contracts:
-        if c not in SLA_HOURS:
-            for k, u in (("KPI-01", "%"), ("KPI-03", "h"), ("KPI-07", "%"),
-                         ("KPI-08", "business_days")):
-                out[(k, c)] = _mk(k, c, month, 0, 0, u, "CONFIG_FALTANTE")
-            continue
-        sla = SLA_HOURS[c] * 60
-        # population: closed only (cancelled and duplicate tickets excluded, KPI-01)
-        nets = [(_net_min(r[1], r[2], r[3]), r[5])
-                for r in tk if r[0] == c and r[4] == "closed"]
-        out[("KPI-01", c)] = _mk("KPI-01", c, month, sum(1 for n, _ in nets if n <= sla),
-                                 len(nets), "%", factor=100)
-        mttr = [n for n, p in nets if p != "consulta" and n > 0]
-        out[("KPI-03", c)] = _mk("KPI-03", c, month, sum(mttr), len(mttr), "h",
-                                 factor=Fraction(1, 60))
-        inv = conn.execute(
-            "SELECT period_close, issued_on, corrected FROM invoices "
-            "WHERE contract_id=? AND substr(issued_on,1,7)=?", (c, month)).fetchall()
-        window_open = any(
-            dt.date.fromisoformat(i[1]) + dt.timedelta(days=CORRECTION_WINDOW_DAYS) > as_of
-            for i in inv)
-        out[("KPI-07", c)] = _mk("KPI-07", c, month, sum(1 for i in inv if not i[2]), len(inv),
-                                 "%", "PROVISIONAL" if window_open else "OK", 100)
-        days = [business_days_between(dt.date.fromisoformat(i[0]), dt.date.fromisoformat(i[1]))
-                for i in inv]
-        out[("KPI-08", c)] = _mk("KPI-08", c, month, sum(days), len(days), "business_days")
-    for k, u, f in (("KPI-01", "%", 100), ("KPI-03", "h", Fraction(1, 60)),
-                    ("KPI-07", "%", 100), ("KPI-08", "business_days", 1)):
-        parts = [out[(k, c)] for c in contracts
-                 if out[(k, c)].status != "CONFIG_FALTANTE"]
-        status = "PROVISIONAL" if any(p.status == "PROVISIONAL" for p in parts) else "OK"
-        out[(k, "PORTFOLIO")] = _mk(k, "PORTFOLIO", month,
-                                    sum(p.numerator for p in parts),
-                                    sum(p.denominator for p in parts), u, status, f)
+def _accumulate(items: Iterable[Tuple[str, str, str, bool, bool]]):
+    acc: Dict[Tuple[str, str, str], List[int]] = {}
+    for kpi, scope, period, in_den, in_num in items:
+        if in_den:
+            cell = acc.setdefault((kpi, scope, period), [0, 0])
+            cell[0] += int(in_num)
+            cell[1] += 1
+    return acc
+
+
+def compute_epa(conn: sqlite3.Connection) -> List[Kpi]:
+    items = []
+    for row in _epa_rows(conn):
+        fy = fiscal_year(dt.date.fromisoformat(row[1]))
+        for kpi, (in_den, in_num) in _epa_tests(row).items():
+            items.append((kpi, row[0], fy, in_den, in_num))
+    acc = _accumulate(items)
+    out = [Kpi(k, "epa_dmr", "plant", scope, period, n, d)
+           for (k, scope, period), (n, d) in sorted(acc.items())]
+    return out + _portfolio(out, "epa_dmr")
+
+
+# ----------------------------------------------------------------- OSHA KPIs
+OSHA_NUMERATORS: Dict[str, Callable[[Tuple], int]] = {
+    "KPI-04": lambda r: r[3],
+    "KPI-05": lambda r: r[4],
+    "KPI-06": lambda r: r[3] + r[5] + r[6],
+}
+
+
+def compute_osha(conn: sqlite3.Connection) -> List[Kpi]:
+    rows = conn.execute(
+        "SELECT establishment, year, naics, dafw_cases, dafw_days, djtr_cases, other_cases, "
+        "hours FROM safety_summaries ORDER BY CAST(establishment AS INTEGER)").fetchall()
+    out = []
+    for kpi, num in OSHA_NUMERATORS.items():
+        for r in rows:
+            out.append(Kpi(kpi, "osha_300a", "plant", r[0], str(r[1]), num(r), r[7]))
+        groups: Dict[Tuple[str, str], List[int]] = {}
+        for r in rows:
+            cell = groups.setdefault((r[2], str(r[1])), [0, 0])
+            cell[0] += num(r)
+            cell[1] += r[7]
+        out += [Kpi(kpi, "osha_300a", "naics", naics, year, n, d)
+                for (naics, year), (n, d) in sorted(groups.items())]
+    return out + _portfolio([k for k in out if k.scope_type == "plant"], "osha_300a")
+
+
+def _portfolio(parts: List[Kpi], source: str) -> List[Kpi]:
+    acc: Dict[Tuple[str, str], List[int]] = {}
+    for k in parts:
+        cell = acc.setdefault((k.kpi, k.period), [0, 0])
+        cell[0] += k.numerator
+        cell[1] += k.denominator
+    return [Kpi(kpi, source, "portfolio", "PORTFOLIO", period, n, d)
+            for (kpi, period), (n, d) in sorted(acc.items())]
+
+
+def compute(conn: sqlite3.Connection) -> List[Kpi]:
+    return compute_epa(conn) + compute_osha(conn)
+
+
+# ------------------------------------------------------------- quality check
+OPERATORS: Dict[str, Callable[[Decimal, Decimal], bool]] = {
+    "<=": lambda v, lim: v <= lim, "<": lambda v, lim: v < lim,
+    ">=": lambda v, lim: v >= lim, ">": lambda v, lim: v > lim,
+    "=": lambda v, lim: v == lim,
+}
+
+
+def limit_check(conn: sqlite3.Connection) -> Dict[str, int]:
+    """Recompute every enforceable limit and compare with EPA's effluent-violation flag."""
+    out = {"agree": 0, "flag_only": 0, "recomputed_only": 0}
+    for op, limit, value, violations in conn.execute(
+            "SELECT limit_op, limit_value, value, violations FROM dmr_values "
+            "WHERE limit_type='ENF' AND limit_value IS NOT NULL AND value IS NOT NULL"):
+        exceeded = not OPERATORS[op](Decimal(value), Decimal(limit))
+        flagged = S.EFFLUENT_VIOLATION in violations.split(",")
+        if exceeded == flagged:
+            out["agree"] += 1
+        elif flagged:
+            out["flag_only"] += 1
+        else:
+            out["recomputed_only"] += 1
     return out

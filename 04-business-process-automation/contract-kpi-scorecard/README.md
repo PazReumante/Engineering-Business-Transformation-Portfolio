@@ -42,7 +42,7 @@ This case publishes only the KPIs that each plant's public records can feed, and
 | K08 | Samples within limits | Samples within the limit / samples analysed x 100 | 100 % | NACWA awards 2020, which cover 2019 |
 | K09 | Findings closure | Citation items closed / citation items issued x 100 | 100 % | OSHA inspections of each plant, 2015 to 2019 |
 | K10 | Frequency rate | Cases with days away x 1,000,000 / hours worked | 8.6 or less | OSHA Form 300A 2019 |
-| K11 | Severity rate | Days away x 1,000,000 / hours worked | 438.9 or less | OSHA Form 300A 2019 |
+| K11 | Severity rate | Days away x 1,000,000 / hours worked | 435.2 or less | OSHA Form 300A 2019 |
 
 Finance (K01 to K03), maintenance (K04 to K06) and the normalisation plan (K07) are left out of the case. The agencies publish their finances for the whole agency, not for each plant, and maintenance and the normalisation plan are the operator's internal records. I looked for budgets, work orders and certifications of the seven plants and their agencies, and none publishes these figures per plant for 2019. Keeping them with a formula and no figure adds nothing, and filling them with made-up values would not be true.
 
@@ -50,7 +50,7 @@ Where each goal comes from:
 
 - **K08:** [40 CFR 122.41(a)](https://www.law.cornell.edu/cfr/text/40/122.41): the discharge permit requires compliance with all its conditions.
 - **K09:** the 100 % means that every finding issued is closed. In the original design, the company's training material for contract administrators, which I reviewed, also sets 60 days as the longest an action may stay open; only this summary is published (**inspected artefact**). OSHA inspections do not record that deadline, so the case does not measure it.
-- **K10, K11:** the 2019 rate of the 101 wastewater establishments (NAICS 221320) with 100,000 hours or more in the same OSHA file (281 cases and 14,365 days in 32,732,273 hours), the group the seven plants were chosen from.
+- **K10, K11:** the 2019 rate of the 100 wastewater establishments (NAICS 221320) with 100,000 hours or more in the same OSHA file, leaving out those of my employers (280 cases and 14,185 days in 32,593,896 hours), the group the seven plants were chosen from.
 
 ## Data
 
@@ -70,7 +70,7 @@ The seven contracts, A to G, are seven US wastewater treatment plants, one per c
 | F | 8.0 | 376.4 |
 | G | 3.1 | 74.8 |
 | Portfolio | 10.4 | 490.0 |
-| Goal (2019 sector) | 8.6 or less | 438.9 or less |
+| Goal (2019 sector) | 8.6 or less | 435.2 or less |
 
 B, C, F and G meet both safety goals; A, D and E meet neither. Contract C sits exactly on the frequency goal (8.6).
 

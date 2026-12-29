@@ -1,302 +1,144 @@
-# BPA-01 — Diccionario de KPI de 7 contratos ficticios
+# BPA-01: KPI dictionary for plant compliance and safety
 
-> **Datos:** simulación. Los contratos, plantas, umbrales y cifras de ejemplo se crearon para
-> ilustrar el método y no proceden de ningún empleador ni cliente ([reglas de privacidad](../../docs/PRIVACY.md)).
+- **Project:** BPA (Business Process Automation)
+- **Version:** 1.0. It replaces version 0.3, which defined KPIs for seven contracts with design data.
+- **Evidence label:** rebuilt on public data. The KPIs come from my experience in operations and maintenance reporting; the figures come from public EPA and OSHA records ([data sources](../data/README.md)).
+- **Spanish version:** [kpi-dictionary.es.md](kpi-dictionary.es.md)
 
-- **Proyecto:** BPA (Business Process Automation)
-- **Versión:** 0.3 (corrige los defectos de revisión de la sección 10; revisión independiente pendiente)
-- **Estado de evidencia:** simulación (no es histórico declarado, ni artefacto inspeccionado)
+## 1. Purpose and scope
 
-## 1. Propósito y alcance
+The dictionary fixes, for each KPI, its formula, numerator, denominator, unit, granularity, period, source columns and exceptions, so that every figure BPA-02 writes to [`kpi_values.csv`](../data/kpi_values.csv) can be recomputed by hand from the source rows.
 
-Definir de forma inequívoca los KPI con los que un proceso de reporte operativo y de
-facturación automatizado mediría siete contratos de servicios industriales ficticios. El
-diccionario permite que cualquier cálculo del demo sea reproducible: cada KPI declara
-fórmula, numerador, denominador, unidad, granularidad, periodo, fuente y regla de excepción.
+It covers two questions an operations manager of several plants answers every month: does each plant meet its discharge permit and report on time, and how often and how seriously are people hurt at work. Two public sources answer them with different structures:
 
-Fuera de alcance: valores reales, límites regulatorios reales, nombres de empresas, clientes,
-plantas o personas.
+| Source | Unit of analysis | Period | Scope |
+|---|---|---|---|
+| EPA discharge monitoring reports (DMR) | One reported value: permit, outfall, parameter, statistic and monitoring period | US fiscal year (October to September) | 23 sanitary treatment plants of Nevada, FY2013 to FY2019 |
+| OSHA Form 300A | One establishment's annual summary | Calendar year | 863 US water supply and sewage treatment establishments (NAICS 2213), 2019 |
 
-## 2. Contratos y plantas ficticios
+Version 0.3 also covered tickets, preventive maintenance, deliverables and billing. No public dataset records those processes for real plants, so they are out of scope in version 1.0.
 
-Los umbrales son parámetros sintéticos (columna «Objetivo SLA»), elegidos solo para el demo.
+## 2. Conventions
 
-| ID contrato | Planta ficticia | Tipo de servicio (genérico) | Horas programadas/mes | Objetivo SLA resolución (h) | Peso contractual |
-| --- | --- | --- | --- | --- | --- |
-| C-01 | Planta Aurora | Operación de planta de tratamiento de agua | 720 | 8 | 0,20 |
-| C-02 | Planta Brisa | Operación de planta de tratamiento de agua | 720 | 12 | 0,15 |
-| C-03 | Planta Cumbre | Mantenimiento de equipos de proceso | 600 | 24 | 0,10 |
-| C-04 | Planta Delta | Operación y mantenimiento de bombeo | 720 | 6 | 0,20 |
-| C-05 | Planta Estero | Mantenimiento de equipos de proceso | 500 | 24 | 0,10 |
-| C-06 | Planta Faro | Operación de planta de tratamiento de agua | 720 | 12 | 0,15 |
-| C-07 | Planta Gaviota | Operación y mantenimiento de bombeo | 650 | 8 | 0,10 |
+- Every ratio is computed exactly from whole-number counts; it is rounded only when written, to one decimal, half up.
+- A KPI with a denominator of 0 is not written. No cell in `kpi_values.csv` is empty.
+- Granularity: **plant** (an EPA permit or an OSHA establishment), **naics** (OSHA industry code) and **portfolio** (all plants of the source).
+- An EPA monitoring period belongs to the fiscal year in which it ends.
 
-El «peso contractual» suma 1,00 y se usa **solo** para el KPI compuesto de la sección 5
-cuando no existe un denominador natural común. Los ratios individuales se ponderan por su
-propio denominador (sección 4).
+## 3. Aggregation rule
 
-## 3. Convenciones
+A ratio KPI for a group of plants is the sum of the numerators over the sum of the denominators. It is never the average of the plants' ratios, because the average gives a plant with 9 values the same weight as one with 376.
 
-| Convención | Regla |
-| --- | --- |
-| Periodo base | Mes calendario, zona horaria de la planta ficticia; corte al último segundo del mes. |
-| Granularidades | `evento` (ticket, OT, factura), `planta-día`, `contrato-mes`, `portafolio-mes`. |
-| Unidades | Porcentaje en [0, 100] con un decimal; horas con dos decimales; días con un decimal. |
-| Nulos | Un KPI con denominador 0 se reporta `N/A`, nunca 0 % ni 100 %. |
-| Parámetros | Los de la sección 3.1 son obligatorios; si falta alguno, el KPI afectado se reporta `N/A` con estado `CONFIG_FALTANTE`. No hay valores por defecto implícitos. |
-| Trazabilidad | Cada KPI cita su fuente lógica (sección 6) y la versión del diccionario. |
-| Datos | Solo datos sintéticos generados desde cero para el demo. |
+Worked example, KPI-01 in FY2017. Nineteen plants had enforceable limits with values that year. One of them, NV0023574, met 0 of its 9 limited values; the other eighteen met between 80.0 % and 100 %.
 
-### 3.1 Parámetros sintéticos obligatorios
+| Method | Result |
+|---|---|
+| Sum of numerators over sum of denominators: 2,891 of 2,961 values | **97.6 %** |
+| Average of the 19 plant ratios | 91.9 % |
 
-Contrato de configuración del demo. Todos los valores son ficticios.
+The average understates the portfolio by 5.7 points because of a plant with 0.3 % of the values. `test_portfolio_is_weighted_not_averaged` checks both figures.
 
-| Parámetro | Usado en | Valor sintético | Si falta |
-| --- | --- | --- | --- |
-| Zona horaria de corte | Periodo base, todos | UTC−03:00 fija, sin horario de verano, para las 7 plantas | Los KPI del contrato son `N/A` / `CONFIG_FALTANTE` |
-| Tolerancia de ventana de OT | KPI-04 | ± 2 días corridos | KPI-04 `N/A` / `CONFIG_FALTANTE` |
-| Plazo de entrega del informe | KPI-06 | Hasta las 23:59:59 del 5.º día laborable del mes siguiente | KPI-06 `N/A` / `CONFIG_FALTANTE` |
-| Calendario laborable | KPI-06, KPI-08 | Lunes a viernes, sin festivos (lista de festivos sintética vacía) | KPI-06 y KPI-08 `N/A` / `CONFIG_FALTANTE` |
-| Rango de control de calidad | KPI-09 | Índice sintético adimensional: [40, 60] en C-01, C-02, C-06; [30, 70] en C-04, C-07; no aplica en C-03 y C-05 | C-03 y C-05: KPI-09 no aplicable por diseño (`N/A`, estado `NO_APLICA`, no es defecto). En contratos aplicables, falta de rango en cualquier muestra o parte del contrato = configuración ausente: el KPI del contrato es `N/A` / `CONFIG_FALTANTE` (no se calcula con las muestras restantes). Casos: C-01 con rango en todas las muestras → se calcula; C-01 con rango ausente en parte o en todas las muestras → `N/A` / `CONFIG_FALTANTE`. |
+## 4. KPI catalogue
 
-## 4. Reglas de agregación (ponderación de ratios)
+### KPI-01: Effluent limit compliance
 
-Regla general: **un ratio agregado = Σ numeradores / Σ denominadores**. Está prohibido
-promediar ratios por contrato sin ponderar, porque ocultaría el tamaño de cada contrato.
+| Field | Definition |
+|---|---|
+| Question | Of the values that had to meet a limit, how many met it? |
+| Formula | numerator / denominator × 100 |
+| Denominator | Values with an enforceable limit (`LIMIT_TYPE_CODE` = `ENF` and a limit value) and a reported value |
+| Numerator | Those values without an effluent violation (`E90`) |
+| Unit and granularity | % by plant and fiscal year, and portfolio |
+| Exceptions | Alert limits (`ALR`) are left out: by EPA's definition they never cause a violation. Values reported only, with no limit, are left out. |
 
-Ejemplo sintético: C-01 cumple 90 de 100 tickets (90,0 %) y C-03 cumple 4 de 5 (80,0 %).
+### KPI-02: On-time reporting
 
-- Correcto (ponderado por tickets): (90 + 4) / (100 + 5) = 89,5 %.
-- Incorrecto (promedio simple): (90,0 + 80,0) / 2 = 85,0 %.
+| Field | Definition |
+|---|---|
+| Question | Of all the values a permit required, how many reached EPA on time? |
+| Formula | numerator / denominator × 100 |
+| Denominator | Every monitoring value of the plant in the period |
+| Numerator | Values received with `DAYS_LATE` = 0 (an empty field counts as 0), with a value or a NODI code, and without a non-receipt violation (`D80` or `D90`) |
+| Unit and granularity | % by plant and fiscal year, and portfolio |
+| Exceptions | None. A value never received counts in the denominator only. |
 
-Esta regla se aplica a **todos** los ratios, incluido KPI-06. El peso contractual de la
-sección 2 no sustituye al denominador en ningún ratio.
+### KPI-03: Measurement coverage
 
-Ejemplo preventivo (KPI-06): siete contratos, un informe exigible cada uno, y solo C-01
-entregado en plazo. Correcto: 1 / 7 = 14,2857 %. Incorrecto (peso contractual de C-01):
-20,0 %.
+| Field | Definition |
+|---|---|
+| Question | When there was something to measure, was it measured? |
+| Formula | numerator / denominator × 100 |
+| Denominator | Values whose NODI code does not say the measurement was not required: `C` no discharge, `9` conditional monitoring not required, `7` no influent, `2` operation shutdown, `F` insufficient flow |
+| Numerator | Those with a reported value, or with NODI `B` (below detection limit) or `Q` (not quantifiable), which mean the sample was analysed |
+| Unit and granularity | % by plant and fiscal year, and portfolio |
+| Exceptions | Codes such as `E` failed to sample, `D` lost sample or `G` equipment failure stay in the denominator: the measurement was due and was not made. |
 
-Para KPI en horas o días (no ratios), la agregación es la media ponderada por el número de
-eventos: Σ(valor × eventos) / Σ eventos.
+### KPI-04: Lost-time case frequency
 
-## 5. Catálogo de KPI
+| Field | Definition |
+|---|---|
+| Question | How many injuries or illnesses kept people away from work, per million hours worked? |
+| Formula | `total_dafw_cases` × 1,000,000 / `total_hours_worked` |
+| Unit and granularity | Cases per 1,000,000 h, by establishment, NAICS code and portfolio, 2019 |
+| Exceptions | A summary with no hours is rejected by the ETL and does not count. So is one with more hours than the largest workforce of its size band could work in a year: 19 people × 8,760 h in band 1, 249 × 8,760 h in band 2. Four 2019 summaries fail that test. |
 
-Formato común: cada ficha incluye ID, nombre, tipo, fórmula, numerador, denominador, unidad,
-granularidad, periodo, fuente, ponderación y regla de excepción.
+### KPI-05: Lost-time severity
 
-### KPI-01 — Cumplimiento de SLA de resolución
+| Field | Definition |
+|---|---|
+| Question | How many workdays were lost, per million hours worked? |
+| Formula | `total_dafw_days` × 1,000,000 / `total_hours_worked` |
+| Unit and granularity | Days per 1,000,000 h, by establishment, NAICS code and portfolio, 2019 |
+| Exceptions | As KPI-04. |
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-01 = tickets_resueltos_en_plazo / tickets_cerrados × 100` |
-| Numerador | Tickets cerrados en el mes cuyo tiempo de resolución neto ≤ objetivo SLA del contrato |
-| Denominador | Tickets cerrados en el mes, excluidos solo los «cancelado» y los duplicados |
-| Unidad | % |
-| Granularidad | Calculado por contrato-mes; agregado a portafolio-mes |
-| Periodo | Mes calendario, por fecha de cierre del ticket |
-| Fuente | Registro de tickets de operación (S1) |
-| Ponderación | Por número de tickets cerrados (denominador) |
-| Excepción | Población única: se excluyen solo los tickets «cancelado» y duplicados. Los tickets con pausa por causa del cliente siguen siendo elegibles: entran siempre al denominador y solo entran al numerador si su tiempo neto (tiempo abierto − tiempo pausado) ≤ objetivo SLA. Caso: objetivo 8 h, abierto 10 h con 3 h pausadas → neto 7 h, cumple (numerador y denominador). Caso: abierto 13 h con 3 h pausadas → neto 10 h > 8 h, solo denominador. Caso: ticket cancelado → fuera de ambos. |
+### KPI-06: Recordable case frequency
 
-### KPI-02 — Disponibilidad de planta
+| Field | Definition |
+|---|---|
+| Question | How many recordable injuries or illnesses of any kind, per million hours worked? |
+| Formula | (`total_dafw_cases` + `total_djtr_cases` + `total_other_cases`) × 1,000,000 / `total_hours_worked` |
+| Unit and granularity | Cases per 1,000,000 h, by establishment, NAICS code and portfolio, 2019 |
+| Exceptions | As KPI-04. |
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-02 = (horas_programadas − horas_parada_no_planificada) / horas_programadas × 100` |
-| Numerador | Horas programadas menos horas de parada no planificada |
-| Denominador | Horas programadas de operación en el mes (sección 2) |
-| Unidad | % |
-| Granularidad | Planta-día, consolidado a contrato-mes |
-| Periodo | Mes calendario |
-| Fuente | Registro de estados de equipo y paradas (S2) |
-| Ponderación | Por horas programadas (denominador) |
-| Excepción | Paradas planificadas, fuerza mayor documentada y paradas por indicación del cliente no restan disponibilidad. |
+## 5. Portfolio results
 
-### KPI-03 — Tiempo medio de resolución (MTTR)
+EPA, 23 sanitary plants of Nevada:
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Promedio (no ratio) |
-| Fórmula | `KPI-03 = Σ horas_resolución_neta / n_incidentes_resueltos` |
-| Numerador | Suma de horas netas de resolución de incidentes cerrados |
-| Denominador | Número de incidentes cerrados |
-| Unidad | horas |
-| Granularidad | Contrato-mes |
-| Periodo | Mes calendario, por fecha de cierre |
-| Fuente | Registro de tickets de operación (S1) |
-| Ponderación | Media ponderada por número de incidentes al agregar a portafolio |
-| Excepción | Se excluyen incidentes con tiempo neto ≤ 0 (error de captura, enviados a revisión de calidad de datos) y los de prioridad «consulta». |
+| Fiscal year | KPI-01 | KPI-02 | KPI-03 |
+|---|---|---|---|
+| FY2013 | 99.6 % (1,344 / 1,350) | 73.9 % (8,242 / 11,147) | 99.4 % (7,109 / 7,152) |
+| FY2014 | 99.9 % (1,350 / 1,352) | 87.1 % (9,472 / 10,874) | 99.7 % (7,086 / 7,108) |
+| FY2015 | 99.4 % (1,394 / 1,403) | 88.7 % (9,976 / 11,246) | 99.1 % (7,455 / 7,522) |
+| FY2016 | 99.9 % (2,174 / 2,176) | 89.9 % (12,847 / 14,288) | 93.7 % (9,286 / 9,912) |
+| FY2017 | 97.6 % (2,891 / 2,961) | 88.9 % (15,695 / 17,656) | 96.6 % (11,901 / 12,314) |
+| FY2018 | 97.8 % (2,949 / 3,015) | 91.9 % (16,164 / 17,583) | 93.3 % (12,206 / 13,084) |
+| FY2019 | 98.3 % (2,802 / 2,850) | 93.2 % (16,202 / 17,381) | 94.6 % (12,101 / 12,786) |
 
-### KPI-04 — Cumplimiento de mantenimiento preventivo
+OSHA, 2019, 134,485,984 hours worked:
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-04 = OT_preventivas_ejecutadas_en_ventana / OT_preventivas_programadas × 100` |
-| Numerador | Órdenes de trabajo preventivas ejecutadas dentro de su ventana (± tolerancia fijada por contrato) |
-| Denominador | Órdenes de trabajo preventivas programadas con vencimiento en el mes |
-| Unidad | % |
-| Granularidad | Contrato-mes |
-| Periodo | Mes calendario, por fecha de vencimiento de la OT |
-| Fuente | Sistema de órdenes de trabajo (S3) |
-| Ponderación | Por número de OT programadas |
-| Excepción | OT reprogramadas por el cliente con evidencia se mueven al mes nuevo; OT sin equipo asociado se excluyen y se registran como defecto de datos. |
+| Scope | KPI-04 | KPI-05 | KPI-06 |
+|---|---|---|---|
+| NAICS 221310, water supply and irrigation | 11.7 | 338.7 | 25.3 |
+| NAICS 221320, sewage treatment | 9.5 | 454.5 | 24.9 |
+| Portfolio | 11.1 (1,487 cases) | 372.7 (50,121 days) | 25.2 (3,390 cases) |
 
-### KPI-05 — Antigüedad del backlog de órdenes vencidas
+## 6. Quality check on EPA's violation flag
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-05 = OT_abiertas_vencidas_más_de_30_días / OT_abiertas_totales × 100` |
-| Numerador | OT abiertas al cierre de mes con más de 30 días de vencimiento |
-| Denominador | OT abiertas al cierre de mes |
-| Unidad | % (menor es mejor) |
-| Granularidad | Contrato-mes (foto al último día) |
-| Periodo | Corte al cierre del mes |
-| Fuente | Sistema de órdenes de trabajo (S3) |
-| Ponderación | Por OT abiertas |
-| Excepción | OT en espera de repuesto con pedido confirmado se excluyen del numerador hasta 60 días. |
+KPI-01 uses EPA's `E90` flag. BPA-02 also recomputes every enforceable limit from the value, the operator and the limit, and compares the two (`kpis.limit_check`):
 
-### KPI-06 — Puntualidad del informe mensual
+| Result | Values |
+|---|---|
+| Flag and recomputation agree | 15,063 |
+| `E90` set but the value meets the limit as written | 10 |
+| The value breaks the limit as written but no `E90` is set | 34 |
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-06 = informes_entregados_en_plazo / informes_exigibles × 100` |
-| Numerador | Informes exigibles entregados dentro del plazo (sección 3.1) |
-| Denominador | Informes exigibles en el periodo (1 por contrato-mes más los adicionales pactados), sin los aplazados |
-| Unidad | % |
-| Granularidad | Contrato-mes; agregado a portafolio |
-| Periodo | Mes calendario |
-| Fuente | Registro de entregables (S4) |
-| Ponderación | Siempre por informes exigibles (denominador): Σ numeradores / Σ denominadores. No se usa el peso contractual. |
-| Excepción | Un informe aplazado por escrito por el cliente se excluye del numerador y del denominador, aunque se entregue después; así numerador ≤ denominador y el resultado nunca supera 100 %. Caso: 7 exigibles, 1 aplazado, 3 en plazo → 3 / 6 = 50,0 %. Si todos están aplazados, denominador 0 → `N/A`. |
+The 44 differences are 0.3 % of the values checked. They are kept as EPA published them. The check counts them so that an analyst can review them against the permit before relying on a single plant's figure.
 
-### KPI-07 — Exactitud de facturación
+## 7. Traceability
 
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-07 = facturas_sin_ajuste / facturas_emitidas × 100` |
-| Numerador | Facturas emitidas en el mes que no requirieron nota de corrección en los 60 días siguientes |
-| Denominador | Facturas emitidas en el mes |
-| Unidad | % |
-| Granularidad | Contrato-mes |
-| Periodo | Mes de emisión, con ventana de observación de 60 días (el KPI se consolida con retraso) |
-| Fuente | Registro de facturación (S5) |
-| Ponderación | Por número de facturas emitidas |
-| Excepción | Ajustes por cambios de tarifa pactados posteriormente no cuentan como error. Mientras la ventana siga abierta el valor se marca `PROVISIONAL`. |
-
-### KPI-08 — Plazo de cierre de facturación
-
-| Campo | Definición |
-| --- | --- |
-| Tipo | Promedio (no ratio) |
-| Fórmula | `KPI-08 = Σ días_(emisión − cierre_de_periodo) / n_facturas` |
-| Numerador | Suma de días laborables entre el cierre del periodo y la emisión de cada factura |
-| Denominador | Número de facturas emitidas |
-| Unidad | días laborables |
-| Granularidad | Contrato-mes |
-| Periodo | Mes de emisión |
-| Fuente | Registro de facturación (S5) |
-| Ponderación | Media ponderada por número de facturas |
-| Excepción | Facturas bloqueadas por falta de datos del cliente se excluyen y se cuentan aparte (`facturas_bloqueadas`). |
-
-### KPI-09 — Cobertura de controles de calidad dentro de rango
-
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio |
-| Fórmula | `KPI-09 = muestras_dentro_de_rango / muestras_analizadas × 100` |
-| Numerador | Muestras de control cuyo resultado queda dentro del rango sintético definido en el parámetro del contrato |
-| Denominador | Muestras de control analizadas en el mes |
-| Unidad | % |
-| Granularidad | Planta-día, consolidado a contrato-mes |
-| Periodo | Mes calendario, por fecha de toma de muestra |
-| Fuente | Registro de resultados de control (S6) |
-| Ponderación | Por número de muestras analizadas |
-| Excepción | Muestras invalidadas por error de laboratorio documentado se excluyen. Los rangos son parámetros ficticios, nunca límites reales. |
-
-### KPI-10 — Cobertura de automatización del proceso
-
-| Campo | Definición |
-| --- | --- |
-| Tipo | Ratio (KPI del propio proyecto BPA) |
-| Fórmula | `KPI-10 = pasos_automatizados / pasos_totales_del_proceso × 100` |
-| Numerador | Pasos del proceso AS-IS ejecutados sin intervención manual en el TO-BE |
-| Denominador | Pasos totales del proceso en el mapa |
-| Unidad | % |
-| Granularidad | Proceso (reporte mensual, facturación) |
-| Periodo | Por versión del mapa de proceso |
-| Fuente | Mapa de proceso AS-IS/TO-BE del proyecto (S7) |
-| Ponderación | Por pasos; ponderación opcional por tiempo manual estimado si está declarado |
-| Excepción | Pasos de aprobación humana obligatoria (control) se cuentan como no automatizables y salen del denominador. |
-
-### KPI-C — Índice compuesto de desempeño contractual (opcional)
-
-| Campo | Definición |
-| --- | --- |
-| Tipo | Índice ponderado |
-| Fórmula | `KPI-C = Σ_c∈E (w_c × S_c) / Σ_c∈E w_c`, con `S_c = Σ_k∈D_c (v_k × KPI_k) / Σ_k∈D_c v_k` y pesos base `v` = 0,35 (KPI-01), 0,25 (KPI-02), 0,20 (KPI-04), 0,10 (KPI-06), 0,10 (KPI-07) |
-| Numerador | Suma de puntuaciones `S_c` ponderadas por `w_c` (sección 2) sobre los contratos incluidos `E` |
-| Denominador | Σ w_c de los contratos incluidos `E` (pesos efectivos; vale 1,00 solo si no se excluye ninguno) |
-| Unidad | puntos 0–100 |
-| Granularidad | Portafolio-mes |
-| Periodo | Mes calendario |
-| Fuente | Derivado de KPI-01, 02, 04, 06 y 07 |
-| Ponderación | Los pesos internos 0,35/0,25/0,20/0,10/0,10 son supuestos del demo; suman 1,00 |
-| Excepción | `D_c` = componentes de C no `N/A`; si faltan algunos, sus pesos `v` se renormalizan entre los restantes y se marca `REDISTRIBUIDO`. Si todos los componentes de un contrato son `N/A`, `S_c` es `N/A` y el contrato sale de `E`. Los contratos `PARCIAL` también salen de `E`. Si `E` queda vacío, `KPI-C` = `N/A`. Estado `PROVISIONAL`: si algún componente incluido es `PROVISIONAL` (KPI-07 con ventana abierta), `KPI-C` es `PROVISIONAL`. Caso: C-01 `PARCIAL`, los demás S_c = 100 → (0,80 × 100) / 0,80 = 100 (no 80). Caso: solo KPI-07 de C-02 `N/A`, resto 100 → S_c = 100 con `REDISTRIBUIDO`. |
-
-## 6. Fuentes lógicas de datos
-
-| ID | Fuente | Contenido | Origen en el demo |
-| --- | --- | --- | --- |
-| S1 | Registro de tickets de operación | Ticket, apertura, cierre, pausas, estado | Generador sintético |
-| S2 | Registro de estados de equipo | Horas de operación y paradas | Generador sintético |
-| S3 | Sistema de órdenes de trabajo | OT, tipo, vencimiento, ejecución | Generador sintético |
-| S4 | Registro de entregables | Informes, fecha de entrega, plazo | Generador sintético |
-| S5 | Registro de facturación | Facturas, emisión, notas de corrección | Generador sintético |
-| S6 | Registro de resultados de control | Muestras, resultado, rango | Generador sintético |
-| S7 | Mapa de proceso AS-IS/TO-BE | Pasos y su grado de automatización | Documentación del proyecto |
-
-## 7. Reglas de excepción transversales
-
-1. **Defecto de datos:** un registro con campos obligatorios vacíos o incoherentes (fechas
-   invertidas, valores negativos) se aparta, se cuenta en `registros_rechazados` y no entra
-   en numerador ni denominador.
-2. **Cambio de definición:** cualquier cambio de fórmula incrementa la versión del diccionario
-   y recalcula el histórico del demo; no se comparan periodos con versiones distintas.
-3. **Valores atípicos:** no se eliminan; se marcan y se reportan con y sin el valor atípico.
-4. **Periodos incompletos:** un contrato con menos del 50 % del periodo observado se marca
-   `PARCIAL` y se excluye del agregado de portafolio.
-5. **Redondeo:** solo al presentar; los cálculos intermedios conservan precisión completa.
-
-## 8. Trazabilidad y reglas de uso
-
-| Regla | Fuente / justificación |
-| --- | --- |
-| Datos 100 % sintéticos, sin nombres reales | `docs/PRIVACY.md` (reglas de privacidad del portafolio) |
-| Ratios agregados como Σ numeradores / Σ denominadores | Criterio de calidad del entregable: «ponderar ratios» |
-| Cada KPI con fórmula, numerador, denominador, unidad, granularidad, periodo, fuente y excepción | Criterio de aceptación del entregable |
-| Contenido marcado como simulación | Regla común: distinguir histórico, reconstrucción, simulación y prototipo |
-| Pesos del índice compuesto y rangos de calidad | Supuestos ficticios del demo, sin respaldo en datos reales |
-
-## 9. Limitaciones
-
-- Es un diccionario de definiciones: no incluye datos ni resultados medidos.
-- Los umbrales, pesos y plazos son supuestos de demostración; no deben usarse como referencia
-  de ningún contrato o regulación real.
-- La versión 0.3 aún no tiene revisión independiente.
-- La verificación de términos privados requiere la lista privada configurada por un
-  responsable autorizado; este documento no la contiene ni la publica.
-
-## 10. Registro de cambios y medidas preventivas
-
-| Defecto de revisión | Corrección v0.2 | Medida preventiva |
-| --- | --- | --- |
-| D1 · KPI-06 con peso contractual | Ponderación por denominador y ejemplo 1/7 frente a 20 % | Toda ficha de ratio debe declarar `Σ num / Σ den`; revisar que ninguna ficha contradiga la sección 4 |
-| D2 · Población ambigua en KPI-01 y KPI-06 | Población única y casos con resultado esperado | Cada regla de excepción lleva un caso con resultado esperado y comprueba numerador ≤ denominador |
-| D3 · KPI-C sin tratar exclusiones y estados | Pesos efectivos, renormalización, `N/A` y `PROVISIONAL` con ejemplos | Todo índice compuesto define denominador efectivo, ausencia total y propagación de estados |
-| D4 · Parámetros sin declarar | Sección 3.1 y regla `CONFIG_FALTANTE`; v0.3 unifica KPI-09 (`NO_APLICA` frente a `CONFIG_FALTANTE`) y aclara numerador de KPI-01 | Cada parámetro citado en una ficha debe aparecer en la sección 3.1 |
+| KPI | Code | Test |
+|---|---|---|
+| KPI-01 to KPI-03 | `kpis.compute_epa` | `test_kpi01_matches_an_independent_count`, `test_portfolio_is_weighted_not_averaged` |
+| KPI-04 to KPI-06 | `kpis.compute_osha` | `test_osha_rates` |
+| Rounding | `Kpi.present` | `test_rounding_half_up` |
+| Violation flag check | `kpis.limit_check` | `test_limit_check` |

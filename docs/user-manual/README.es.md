@@ -26,7 +26,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## DEG: Proyecto de Titulación de Ingeniería
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un resumen del caso, escrito en español, sobre un estudio académico de factibilidad de 2018, con resumen ejecutivo, nota técnica, descripción del flujo de trabajo, notas de evidencia de campo y un ejemplo de flujo de caja con datos ficticios. Empieza por [el README del proyecto](../../01-engineering-degree-project/README.md).
+- **Qué existe hoy:** el caso de un estudio académico de factibilidad de 2018, con sus doce secciones de documentación en español e inglés, y una nota técnica, una descripción del flujo de trabajo, notas de evidencia de campo y una nota de método en español. El motor DEG-03 reproduce los costos unitarios del estudio y el flujo de caja del primer año con los cuadros de la tesis (VAN 37.067.071 CLP, TIR 174 %) y agrega una sensibilidad a las ventas. Empieza por [el README del proyecto](../../01-engineering-degree-project/README.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido: el repositorio no define un alcance de demo para este proyecto. El resultado del estudio es una proyección académica; la documentación no confirma que la propuesta se ejecutara.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 
@@ -47,7 +47,7 @@ Los estados de abajo provienen de [`projects.yaml`](../../projects.yaml), la ún
 ## BPA: Automatización de Procesos de Negocio
 
 - **Estado:** proyecto en curso. Demo no iniciada. Caso no publicado.
-- **Qué existe hoy:** un diccionario de KPI para siete contratos de servicio ficticios. Es una simulación: las cifras son ejemplos calculados con parámetros sintéticos y no se midió nada con datos reales. Ver [el README del proyecto](../../04-business-process-automation/README.md).
+- **Qué existe hoy:** un diccionario de KPI de cumplimiento y seguridad de plantas, y el código de ETL, migración y KPI que lo calcula con registros públicos de la EPA y de OSHA, con pruebas automáticas. Véase [el README del proyecto](../../04-business-process-automation/README.es.md).
 - **Qué podrás hacer cuando exista la demo:** aún no está definido. El diccionario busca que cada cifra de una demo posterior pueda recalcularse a mano.
 - **Instrucciones de uso:** se escribirán cuando exista una demo.
 

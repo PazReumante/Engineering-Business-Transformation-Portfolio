@@ -57,11 +57,11 @@ class Kpi:
 
 
 OPS = (">", ">=", "<", "<=")
-SECTOR_K10 = 8.6     # 281 cases x 1,000,000 / 32,732,273 hours, 101 establishments
-SECTOR_K11 = 438.9   # 14,365 days x 1,000,000 / 32,732,273 hours
-OSHA_ES = ("OSHA Form 300A 2019: índice de los 101 establecimientos de aguas servidas "
+SECTOR_K10 = 8.6     # 280 cases x 1,000,000 / 32,593,896 hours, 100 establishments
+SECTOR_K11 = 435.2   # 14,185 days x 1,000,000 / 32,593,896 hours
+OSHA_ES = ("OSHA Form 300A 2019: índice de los 100 establecimientos de aguas servidas "
            "(NAICS 221320) con 100.000 horas o más")
-OSHA_EN = ("OSHA Form 300A 2019: rate of the 101 wastewater establishments (NAICS 221320) "
+OSHA_EN = ("OSHA Form 300A 2019: rate of the 100 wastewater establishments (NAICS 221320) "
            "with 100,000 hours or more")
 
 KPIS = (
@@ -90,7 +90,7 @@ KPIS = (
         "Días perdidos x 1.000.000 / horas trabajadas",
         "Days away x 1,000,000 / hours worked",
         "Anual (OSHA); mensual en 2019", "Annual (OSHA); monthly in 2019",
-        "438,9 o menos (sector 2019)", "438.9 or less (2019 sector)",
+        "435,2 o menos (sector 2019)", "435.2 or less (2019 sector)",
         1_000_000.0, "por millón de horas", SECTOR_K11, PUBLIC, "<=", OSHA_ES, OSHA_EN),
 )
 

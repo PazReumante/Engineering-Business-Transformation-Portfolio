@@ -4,7 +4,7 @@ Three files feed the case: two OSHA extracts for K10 and K11, and `agencies_2019
 
 ## OSHA Form 300A, 2019
 
-`osha_300a_2019_selected.csv` holds seven rows, one per contract, taken unchanged from OSHA's public file of work injury and illness summaries for calendar year 2019. `osha_300a_2019_sector.csv` holds one row with the totals of the 101 establishments of step 2 below; their rates are the goals of K10 and K11.
+`osha_300a_2019_selected.csv` holds seven rows, one per contract, taken unchanged from OSHA's public file of work injury and illness summaries for calendar year 2019. `osha_300a_2019_sector.csv` holds one row with the totals of the 100 establishments of step 3 below; their rates are the goals of K10 and K11.
 
 ### Source and licence
 
@@ -16,7 +16,8 @@ Three files feed the case: two OSHA extracts for K10 and K11, and `agencies_2019
 
 1. Keep the establishments with NAICS code 221320 (sewage treatment facilities): 366 in the file.
 2. Keep those with at least 100,000 hours worked in the year: 101.
-3. Choose seven by hand, one per contract: each record names one treatment plant run by a public agency, and has at least one case with days away from work.
+3. Leave out the establishments of the author's employers, under the portfolio rule of publishing no data about them: 100. The list of OSHA identifiers is in `src/bpa/extract.py`; no name appears in the repository.
+4. Choose seven by hand, one per contract: each record names one treatment plant run by a public agency, and has at least one case with days away from work.
 
 `PYTHONPATH=src python -m contract_kpis --select "ITA Data CY 2019.csv"` repeats the extraction and the sector totals. It fails if a chosen plant is missing or appears twice, or if a count is not a whole number.
 
@@ -48,16 +49,16 @@ The fifteen columns keep OSHA's names. Counts are written as whole numbers; OSHA
 
 ### Sector totals
 
-`osha_300a_2019_sector.csv` adds up the four columns below over the 101 establishments of step 2. The seven plants are part of the 101.
+`osha_300a_2019_sector.csv` adds up the four columns below over the 100 establishments of step 3. The seven plants are part of the 100.
 
 | Column | Total |
 |---|---|
-| `establishments` | 101 |
-| `total_hours_worked` | 32,732,273 |
-| `total_dafw_cases` | 281 |
-| `total_dafw_days` | 14,365 |
+| `establishments` | 100 |
+| `total_hours_worked` | 32,593,896 |
+| `total_dafw_cases` | 280 |
+| `total_dafw_days` | 14,185 |
 
-Frequency rate: 281 x 1,000,000 / 32,732,273 = 8.6. Severity rate: 14,365 x 1,000,000 / 32,732,273 = 438.9.
+Frequency rate: 280 x 1,000,000 / 32,593,896 = 8.6. Severity rate: 14,185 x 1,000,000 / 32,593,896 = 435.2.
 
 ## K08 and K09: `agencies_2019.csv`
 

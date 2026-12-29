@@ -5,17 +5,20 @@ about 84 MB, not committed) and keeps the seven establishments listed in
 ``CONTRACTS``. ``read_selected`` reads the committed extract.
 
 ``sector`` adds up the same file over every wastewater establishment (NAICS 221320)
-with at least ``MIN_HOURS`` hours worked: the 101 establishments the seven plants were
-chosen from. Its rates are the goals of K10 and K11.
+with at least ``MIN_HOURS`` hours worked, leaving out the establishments of the
+author's former employers (``bpa.extract.EXCLUDED_ESTABLISHMENTS``): the 100
+establishments the seven plants were chosen from. Its rates are the goals of K10 and K11.
 """
 import csv
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List
 
+from bpa.extract import EXCLUDED_ESTABLISHMENTS
+
 # Contract letter -> OSHA establishment_id. Seven wastewater treatment plants
 # (NAICS 221320) that report to OSHA as a single plant, chosen by hand among the
-# 101 wastewater establishments with at least 100,000 hours worked in 2019.
+# 100 wastewater establishments with at least 100,000 hours worked in 2019.
 CONTRACTS: Dict[str, str] = {
     "A": "300468",
     "B": "311380",
@@ -117,6 +120,8 @@ def sector(rows: Iterable[Dict[str, str]]) -> Sector:
     n = hours = cases = days = 0
     for row in rows:
         if _integer(row["naics_code"]) != "221320":
+            continue
+        if _integer(row["establishment_id"]) in EXCLUDED_ESTABLISHMENTS:
             continue
         worked = int(_integer(row["total_hours_worked"]))
         if worked < MIN_HOURS:
