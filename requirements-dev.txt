@@ -1,4 +1,4 @@
 # Quality tools used by CI on every project (pinned; updated by Dependabot).
-ruff==0.17.7
-mypy==2.4.1
+ruff==0.17.8
+mypy==2.5.0
 pytest-cov==7.1.0
